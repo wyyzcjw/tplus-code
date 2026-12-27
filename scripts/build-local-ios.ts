@@ -15,6 +15,7 @@ import * as ChildProcessSpawner from "effect/process/ChildProcessSpawner";
 
 import { BuildCommandFailedError } from "./build-desktop-artifact.ts";
 import { resolveLocalPlusVersion } from "./lib/plus-version.ts";
+import { verifyPlusIpa } from "./verify-plus-ipa.ts";
 
 class LocalIosBuildError extends Schema.TaggedError<LocalIosBuildError>()("LocalIosBuildError", {
   message: Schema.String,
@@ -157,6 +158,7 @@ export const buildLocalIos = Effect.fn("buildLocalIos")(function* (options: {
   }
   yield* run("zip", ["-qry", ipaName, "Payload"], stage);
   yield* run("unzip", ["-tq", stagedIpa], stage);
+  yield* verifyPlusIpa(stagedIpa);
 
   const destination = path.join(downloads, ipaName);
   yield* fs.makeDirectory(downloads, { recursive: true });

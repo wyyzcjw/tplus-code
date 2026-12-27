@@ -138,7 +138,8 @@ export function FileComparisonDiff(props: {
     }
   }, [resolutionKind, viewChosen, canRender, isDeleted, threadRef, revealRequestId]);
 
-  const revealedRef = useRef(false);
+  const revealedTop = useRef<number | null>(null);
+  const userTop = useRef<number | null>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
   const scopeLabel =
     found?.source.kind === "branch-range" ? (
@@ -165,7 +166,14 @@ export function FileComparisonDiff(props: {
           </span>
         ) : null}
       </div>
-      <div ref={scrollRef} className="min-h-0 min-w-0 flex-1 overflow-auto">
+      <div
+        ref={scrollRef}
+        onScroll={(event) => {
+          const top = event.currentTarget.scrollTop;
+          if (revealedTop.current !== null && top !== revealedTop.current) userTop.current = top;
+        }}
+        className="min-h-0 min-w-0 flex-1 overflow-auto"
+      >
         {fileDiff && fileDiff.hunks.length > 0 ? (
           <DiffWorkerPoolProvider>
             <FileDiff
@@ -180,17 +188,25 @@ export function FileComparisonDiff(props: {
                 unsafeCSS: diffThemeCss,
                 disableFileHeader: true,
                 onPostRender: (container, _instance, phase) => {
-                  if (phase === "unmount" || revealedRef.current || !comparison.revealFirstChange) {
+                  if (phase === "unmount") {
+                    revealedTop.current = null;
+                    return;
+                  }
+                  const viewport = scrollRef.current;
+                  if (!viewport || revealedTop.current !== null || !comparison.revealFirstChange)
+                    return;
+                  if (userTop.current !== null) {
+                    viewport.scrollTop = userTop.current;
+                    revealedTop.current = viewport.scrollTop;
                     return;
                   }
                   const line = container.shadowRoot?.querySelector(
                     '[data-line][data-line-type="change-addition"], [data-line][data-line-type="change-deletion"]',
                   );
-                  const viewport = scrollRef.current;
-                  if (!line || !viewport) return;
-                  revealedRef.current = true;
+                  if (!line) return;
                   viewport.scrollTop +=
                     line.getBoundingClientRect().top - viewport.getBoundingClientRect().top;
+                  revealedTop.current = viewport.scrollTop;
                 },
               }}
             />

@@ -13,6 +13,7 @@ import {
   formatProviderUpdateRequiredNotice,
   providerUpdateChannelLags,
 } from "@t3tools/client-runtime/providerUpdateRequiredModels";
+import { shouldFlattenSingleSubProvider } from "@t3tools/client-runtime/plus/singleSubProvider";
 import { groupModelsBySubProvider } from "@t3tools/client-runtime/providerSubProviders";
 import { useNavigate } from "@tanstack/react-router";
 import { LegendList, type LegendListRef } from "@legendapp/list/react";
@@ -812,17 +813,20 @@ export const ModelPickerContent = memo(function ModelPickerContent(props: {
 
   // A provider whose models run on several backends, such as fx, lists each
   // backend as a collapsible heading. Search and Favorites stay flat.
+  const flattenSingle = usePlusFlag(props.environmentId, "plus.composer.flattenSingleSubProvider");
   const subProviderSections = (() => {
     const subProviders =
       isSearching || selectedInstanceId === "favorites"
         ? undefined
         : subProvidersByInstance.get(selectedInstanceId);
     if (!subProviders || selectedInstanceId === "favorites") return null;
-    const { ungrouped, groups } = groupModelsBySubProvider(
+    const grouped = groupModelsBySubProvider(
       filteredModels,
       subProviders,
       (model) => model.subProvider,
     );
+    if (flattenSingle && shouldFlattenSingleSubProvider(grouped)) return null;
+    const { ungrouped, groups } = grouped;
     return {
       ungrouped,
       sections: groups.map(({ subProvider, models }) => {

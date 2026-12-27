@@ -78,6 +78,7 @@ Enhancements are organized into **E-group** (adapted from
 | T36 | Multi-provider iOS usage widget                                                        | `plus.mobile.usageWidget`                                                        |
 | T37 | Two-column usage limits and pace curves                                                | `plus.usage.compactLimits`                                                       |
 | T38 | Magpie quota sources                                                                   | `plus.usage.magpie`                                                              |
+| T39 | Show models directly for a single available group                                      | `plus.composer.flattenSingleSubProvider`                                         |
 
 ### Plus
 

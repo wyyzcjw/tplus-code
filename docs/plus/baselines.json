@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-26",
+  "updatedAt": "2026-12-27",
   "releaseVersion": "v0.1.18-plus.2",
   "upstream": {
     "repo": "pingdotgg/t3code",
@@ -58,7 +58,8 @@
         "T35",
         "T36",
         "T37",
-        "T38"
+        "T38",
+        "T39"
       ],
       "commitSha": "8f8e36998df88a9332f61eeb2eb3f288c2c0218a",
       "ignoredCommits": []

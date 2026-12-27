@@ -197,3 +197,7 @@ T33–T36 位于 apps/mobile。iOS 小组件与宿主须使用同一 App Group �
 ### 额度视图与 Magpie（T37–T38）
 
 T37 复用页面时间和额度快照，不新增轮询。每组账号和窗口最多保留 8 天、120 个本地采样。T38 使用保留的 `plus-magpie-` 源 ID 和既有 HTTP 密钥存储，无新增 RPC。auto 只探测服务端回环地址，远程网关需显式填写 URL。
+
+### iOS 原生模块校验
+
+本地和 CI 生成 IPA 后运行 `node scripts/verify-plus-ipa.ts <ipa>`，从移动端自动链接清单获取非调试 Expo 模块。类可能位于主程序或动态框架，需合并检查。评分入口先探测 ExpoStoreReview 再动态导入，缺失时跳过。

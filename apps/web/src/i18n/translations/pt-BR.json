@@ -13526,5 +13526,7 @@
   "bed4c8bf297a90b3": "Um token só pode ser enviado por HTTPS ou para este computador.",
   "5c6f668981c58dec": "Conectar Magpie",
   "6de32b30416e7a4b": "Limites que um gateway Magpie informa",
-  "fdf2ff4802de2846": "Ícone na barra de menus do macOS para reabrir, ocultar ou sair, além de notificações opcionais de tarefa concluída. No Windows e no Linux, fechar para a bandeja é controlado pela opção upstream “Continuar em execução na bandeja”."
+  "fdf2ff4802de2846": "Ícone na barra de menus do macOS para reabrir, ocultar ou sair, além de notificações opcionais de tarefa concluída. No Windows e no Linux, fechar para a bandeja é controlado pela opção upstream “Continuar em execução na bandeja”.",
+  "91af9cab1c75d0ab": "Simplificar grupos únicos de modelos",
+  "d1042cd72e81a235": "Mostrar os modelos diretamente quando houver apenas um grupo, ele estiver disponível e contiver todos os modelos."
 }

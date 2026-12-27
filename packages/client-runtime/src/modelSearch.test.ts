@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vite-plus/test";
 
+import { shouldFlattenSingleSubProvider } from "./plus/singleSubProvider.ts";
+import { groupModelsBySubProvider } from "./providerSubProviders.ts";
 import { rankModelPickerSearch, scoreModelPickerSearch } from "./modelSearch.ts";
 
 describe("scoreModelPickerSearch", () => {
@@ -187,5 +189,20 @@ describe("rankModelPickerSearch", () => {
         },
       ]),
     ).toEqual(["GPT-5.6 Sol", "GPT-5.6 Sol Fast"]);
+  });
+});
+
+describe("single sub-provider model list", () => {
+  it("only removes the heading when it covers every model and is usable", () => {
+    const gateway = { name: "Gateway" };
+    const offline = { name: "Offline", unavailableReason: "Signed out" };
+    const flatten = (models: string[], providers: { name: string; unavailableReason?: string }[]) =>
+      shouldFlattenSingleSubProvider(groupModelsBySubProvider(models, providers, (name) => name));
+    expect(flatten(["Gateway", "Gateway"], [gateway])).toBe(true);
+    expect(flatten(["Gateway", "Default"], [gateway])).toBe(false);
+    expect(flatten(["Gateway"], [gateway, offline])).toBe(false);
+    expect(flatten(["Offline"], [offline])).toBe(false);
+    expect(flatten([], [gateway])).toBe(false);
+    expect(flatten([], [])).toBe(false);
   });
 });

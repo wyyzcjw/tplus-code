@@ -20,7 +20,10 @@ describe("chatgpt theme file", () => {
   });
 
   it("keeps the shipped CSS well under the host limit", () => {
-    expect(chatgptAppThemeFile.css.length).toBe(101_185);
+    expect(chatgptAppThemeFile.css).toMatch(/\.chat-markdown-codeblock\s*\{[^}]*overflow: clip;/);
+    expect(CHATGPT_THEME_CSS).toContain(
+      "[data-user-message-bubble] .chat-markdown-codeblock-header{top: 0",
+    );
     expect(CHATGPT_THEME_CSS).toContain(".ps-4:has(> [data-tool-group-scroll])");
     expect(CHATGPT_THEME_CSS.length).toBeLessThanOrEqual(THEME_CSS_MAX_LENGTH);
     expect(CHATGPT_THEME_CSS.length).toBeLessThan(70_000);

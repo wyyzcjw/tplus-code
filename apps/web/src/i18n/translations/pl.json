@@ -14380,5 +14380,7 @@
   "bed4c8bf297a90b3": "Token można wysłać tylko przez HTTPS lub do tego komputera.",
   "5c6f668981c58dec": "Połącz z Magpie",
   "6de32b30416e7a4b": "Limity zgłaszane przez bramę Magpie",
-  "fdf2ff4802de2846": "Ikona na pasku menu macOS do ponownego otwierania, ukrywania lub zamykania oraz opcjonalne powiadomienia o ukończeniu zadań. W systemach Windows i Linux zamykanie do zasobnika obsługuje opcja upstream „Działaj dalej w zasobniku systemowym”."
+  "fdf2ff4802de2846": "Ikona na pasku menu macOS do ponownego otwierania, ukrywania lub zamykania oraz opcjonalne powiadomienia o ukończeniu zadań. W systemach Windows i Linux zamykanie do zasobnika obsługuje opcja upstream „Działaj dalej w zasobniku systemowym”.",
+  "91af9cab1c75d0ab": "Uprość widok pojedynczej grupy modeli",
+  "d1042cd72e81a235": "Pokazuj modele bezpośrednio, gdy istnieje tylko jedna grupa, która jest dostępna i zawiera wszystkie modele."
 }

@@ -67,6 +67,7 @@ import {
   type ProviderGroup,
   withStoredThreadModelOptions,
 } from "../../lib/modelOptions";
+import { shouldFlattenSingleSubProvider } from "@t3tools/client-runtime/plus/singleSubProvider";
 import { groupModelsBySubProvider } from "@t3tools/client-runtime/providerSubProviders";
 import { applyProviderOptionSelection } from "../../lib/providerOptions";
 import { resolveProviderOptionDescriptors } from "../../lib/providerOptions";
@@ -318,6 +319,7 @@ export type ExistingThreadSettingsRouteParams = {
 };
 
 type ThreadSettingsSessionValue = {
+  readonly flattenSingle: boolean;
   readonly environmentId: EnvironmentId | null;
   readonly providerInstanceId?: ProviderInstanceId;
   readonly providerGroups: ReadonlyArray<ProviderGroup>;
@@ -591,6 +593,7 @@ function ThreadSettingsSessionProvider(
 
   const value = {
     environmentId,
+    flattenSingle: useMobileFlag("plus.composer.flattenSingleSubProvider", environmentId),
     ...(providerInstanceId ? { providerInstanceId } : {}),
     providerGroups,
     runtimeMode: compatibleRuntimeMode,
@@ -742,11 +745,11 @@ function subProviderCatalogItems(
   if (!group.subProviders?.length) {
     return null;
   }
-  const { ungrouped, groups } = groupModelsBySubProvider(
-    models,
-    group.subProviders,
-    (option) => option.subtitle,
-  );
+  const grouped = groupModelsBySubProvider(models, group.subProviders, (option) => option.subtitle);
+  if (session.flattenSingle && shouldFlattenSingleSubProvider(grouped)) {
+    return modelItems(models.map((option) => ({ ...option, subtitle: "" })));
+  }
+  const { ungrouped, groups } = grouped;
   return [
     ...modelItems(ungrouped),
     ...groups.flatMap(({ subProvider, models: backendModels }) => {

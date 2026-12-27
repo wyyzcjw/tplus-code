@@ -123,6 +123,7 @@ const wiring: Record<string, readonly string[]> = {
   "apps/web/src/components/chat/ChatMarkdownMedia.tsx": ["<PlusAssistantImageWrapper"],
   "apps/web/src/localApi.ts": ["isFrostedContextMenuEnabled"],
   "apps/web/src/components/chat/ModelPickerContent.tsx": [
+    "plus.composer.flattenSingleSubProvider",
     "plus.workspace.favoriteModelOrder",
     "sortByFavoriteModelOrder",
   ],
@@ -136,6 +137,7 @@ const wiring: Record<string, readonly string[]> = {
   "apps/mobile-nitro/src/features/usage/UsageScreen.tsx": ["<PlusNitroUsageEnvironmentOverview"],
   "apps/mobile/src/features/threads/ThreadMarkdownImage.tsx": ["usePlusMobileImageCitation"],
   "apps/mobile/src/features/threads/ThreadSettingsSheet.tsx": [
+    "plus.composer.flattenSingleSubProvider",
     "plus.workspace.favoriteModelOrder",
     "plus.mobile.reasoningSlider",
     "<PlusReasoningSliderRow",
@@ -212,6 +214,7 @@ const wiring: Record<string, readonly string[]> = {
   "apps/mobile/src/features/home/HomeScreen.tsx": ["plus.workspace.workingThreadsTop"],
   "apps/mobile/src/plus/thread-list/useOrganization.ts": ["plus.mobile.threadGrouping"],
   "apps/web/src/plus/registry.ts": [
+    "plus.composer.flattenSingleSubProvider",
     "plus.agent.stallWatchdog",
     "plus.mobile.enhancedQuestions",
     "plus.mobile.lowPowerMode",

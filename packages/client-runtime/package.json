@@ -307,6 +307,7 @@
     "./composer-editor/attachment-insertion": "./src/composerEditor/attachmentInsertion.ts",
     "./composer-editor/markdown-math": "./src/composerEditor/markdownMath.ts",
     "./plus/threadLayout": "./src/plus/threadLayout.ts",
+    "./plus/singleSubProvider": "./src/plus/singleSubProvider.ts",
     "./plus/questions": "./src/plus/questions.ts",
     "./plus/draftSync": "./src/plus/draftSync.ts",
     "./plus/safeCleanup": "./src/plus/safeCleanup.ts"

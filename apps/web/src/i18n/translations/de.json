@@ -13820,5 +13820,7 @@
   "bed4c8bf297a90b3": "Ein Token kann nur über HTTPS oder an diesen Computer gesendet werden.",
   "5c6f668981c58dec": "Magpie verbinden",
   "6de32b30416e7a4b": "Limits, die ein Magpie-Gateway meldet",
-  "fdf2ff4802de2846": "macOS-Menüleistensymbol zum erneuten Öffnen, Ausblenden oder Beenden, dazu optionale Benachrichtigungen bei abgeschlossenen Aufgaben. Unter Windows und Linux steuert die Upstream-Option „Im Infobereich weiterlaufen“ das Schließen in den Infobereich."
+  "fdf2ff4802de2846": "macOS-Menüleistensymbol zum erneuten Öffnen, Ausblenden oder Beenden, dazu optionale Benachrichtigungen bei abgeschlossenen Aufgaben. Unter Windows und Linux steuert die Upstream-Option „Im Infobereich weiterlaufen“ das Schließen in den Infobereich.",
+  "91af9cab1c75d0ab": "Einzelne Modellgruppen vereinfachen",
+  "d1042cd72e81a235": "Modelle direkt anzeigen, wenn es nur eine Gruppe gibt, sie verfügbar ist und alle Modelle enthält."
 }

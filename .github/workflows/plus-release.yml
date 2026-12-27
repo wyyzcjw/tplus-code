@@ -224,6 +224,7 @@ jobs:
           cp -R "$app" Payload/
           ipa="upload-ios/TPlus-Code-${version}-ios-arm64.ipa"
           zip -qry "$ipa" Payload
+          node scripts/verify-plus-ipa.ts "$ipa"
           ls -la "$ipa"
           if unzip -p "$ipa" 'Payload/*.app/main.jsbundle' 2>/dev/null | grep -aq "pk_live_\|relay.t3.codes"; then echo "::notice::cloud config present in IPA bundle"; else echo "::warning::cloud config not found in IPA jsbundle"; fi
 

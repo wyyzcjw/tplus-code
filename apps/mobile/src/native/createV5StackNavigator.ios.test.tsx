@@ -134,8 +134,15 @@ it("hides the root when a detail card appears, including after a cancelled back 
   expect(stack.onRootVisibilityChange).toHaveBeenLastCalledWith(false);
 
   fire("home", "onWillAppear");
+  expect(stack.onRootVisibilityChange).toHaveBeenLastCalledWith(false);
   fire("thread", "onDidAppear");
   expect(stack.onRootVisibilityChange).toHaveBeenLastCalledWith(false);
+
+  fire("thread", "onWillDisappear");
+  fire("home", "onWillAppear");
+  expect(stack.onRootVisibilityChange).not.toHaveBeenCalledWith(true);
+  fire("home", "onDidAppear");
+  expect(stack.onRootVisibilityChange).toHaveBeenLastCalledWith(true);
 });
 
 // regression: #59101 a thread tapped while native Back popped a card opened alone, with no Back

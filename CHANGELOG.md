@@ -5,6 +5,12 @@ TPlus Code is an unofficial fork based on the T3 Code source code and is not
 affiliated with or endorsed by T3 Tools, Inc. Versions are named
 `v<upstream-stable>-plus.<n>`.
 
+## Unreleased
+
+- Keep the reading position in file diffs across refreshes and keep sticky toolbars clear of the first code line in Plus App.
+- Show models directly when a single available group contains them all. The new Plus setting can restore the group heading.
+- Check iOS release binaries for missing Expo modules and skip review prompts if the native module is absent.
+
 ## v0.1.18-plus.2 — 2026-12-26
 
 This release includes the changes since the last published build, v0.1.17-plus.7.

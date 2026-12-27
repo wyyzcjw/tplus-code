@@ -2,7 +2,7 @@
 
 ## 来源
 
-`chatgpt-app.json` 保留 Plus App 显示名，样式取自 **Barometer-2002/t3code-enhancer v0.2.8**
+`chatgpt-app.json` 保留 Plus App 显示名，样式取自 **Barometer-2002/t3code-enhancer v0.2.9**
 的 `themes/chatgpt-app.json`（改写自 enhancer 源码）。`compactThemeCss` 改写自
 enhancer `lib/theme-manager.cjs` 的同名函数。
 

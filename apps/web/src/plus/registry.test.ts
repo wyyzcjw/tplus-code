@@ -37,6 +37,9 @@ describe("plus registry", () => {
   });
 
   it("empty record matches the full preset, vanilla turns everything off", () => {
+    const flatten = "plus.composer.flattenSingleSubProvider";
+    expect(isPlusEnabled(presetValues("full"), flatten)).toBe(true);
+    expect(isPlusEnabled(presetValues("vanilla"), flatten)).toBe(false);
     expect(matchingPreset(undefined)).toBe("full");
     expect(matchingPreset(presetValues("vanilla"))).toBe("vanilla");
     expect(matchingPreset(presetValues("privacy"))).toBe("privacy");

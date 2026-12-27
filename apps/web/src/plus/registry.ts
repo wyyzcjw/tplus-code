@@ -144,6 +144,16 @@ export const PLUS_SWITCHES: ReadonlyArray<PlusSwitch> = [
     feature: "E4",
   },
   {
+    id: "plus.composer.flattenSingleSubProvider",
+    pack: "composer",
+    label: msg("Simplify single model groups"),
+    description: msg(
+      "Show models directly when there is only one available group and all models belong to it.",
+    ),
+    defaultValue: true,
+    feature: "T39",
+  },
+  {
     id: "plus.usage.dataLayer",
     pack: "usage",
     label: msg("Usage data layer"),

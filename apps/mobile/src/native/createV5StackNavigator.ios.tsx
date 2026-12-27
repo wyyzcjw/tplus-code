@@ -194,7 +194,7 @@ export function V5CardStackView(
               }}
               onWillAppear={() => {
                 cardRevealed.current = true;
-                if (isActiveTabSlot()) props.onRootVisibilityChange?.(index === 0);
+                if (index > 0 && isActiveTabSlot()) props.onRootVisibilityChange?.(false);
                 props.navigation.emit({
                   type: "transitionStart",
                   target: route.key,
@@ -202,7 +202,7 @@ export function V5CardStackView(
                 });
               }}
               onDidAppear={() => {
-                if (index > 0 && isActiveTabSlot()) props.onRootVisibilityChange?.(false);
+                if (isActiveTabSlot()) props.onRootVisibilityChange?.(index === 0);
                 const source = nativePopSource.current;
                 if (source === route.key) {
                   setNativePopSource(null);

@@ -13625,5 +13625,7 @@
   "bed4c8bf297a90b3": "Un jeton ne peut être envoyé qu’en HTTPS ou à cet ordinateur.",
   "5c6f668981c58dec": "Connecter Magpie",
   "6de32b30416e7a4b": "Limites signalées par une passerelle Magpie",
-  "fdf2ff4802de2846": "Icône dans la barre des menus macOS pour rouvrir, masquer ou quitter, avec des notifications facultatives de fin de tâche. Sous Windows et Linux, la fermeture vers la zone de notification passe par l’option upstream « Rester actif dans la zone de notification »."
+  "fdf2ff4802de2846": "Icône dans la barre des menus macOS pour rouvrir, masquer ou quitter, avec des notifications facultatives de fin de tâche. Sous Windows et Linux, la fermeture vers la zone de notification passe par l’option upstream « Rester actif dans la zone de notification ».",
+  "91af9cab1c75d0ab": "Simplifier les groupes de modèles uniques",
+  "d1042cd72e81a235": "Afficher directement les modèles si le seul groupe est disponible et contient tous les modèles."
 }

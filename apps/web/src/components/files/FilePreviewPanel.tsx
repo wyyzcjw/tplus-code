@@ -2520,6 +2520,7 @@ function FilePreviewPanelContent({
           ) : null}
           {filesExplorerEnabled && fileComparison?.mode === "diff" && previewPath ? (
             <FileComparisonDiff
+              key={revealRequestId}
               environmentId={environmentId}
               cwd={cwd}
               threadRef={threadRef}
