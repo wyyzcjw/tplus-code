@@ -109,11 +109,13 @@ vp run plus:audit-sources
 
 ## Phase 4 · 全套门禁验证与文档更新
 
-1. **运行全部自动化门禁**（注意 CLI 参数写法，禁止 `vp run plus:i18n-sync -- --check` 这种双横杠写法）：
+1. **先更新同步基线**：在同步分支合入前更新 [baselines.json](../../../docs/plus/baselines.json) 的 `upstream.stableTag`、`upstream.anchorBranch`、`updatedAt` 和 SYNC.md 顶部基线。`releaseVersion` 只在发版准备时更新。`plus:check-branding` 须通过同步分支、锚点名称与本地版本一致性检查。没有同基线的 Plus 版本时，DMG 与 IPA 应使用 `X.Y.Z-plus.0.local.<毫秒时间戳>`。
+2. **运行全部自动化门禁**（注意 CLI 参数写法，禁止 `vp run plus:i18n-sync -- --check` 这种双横杠写法）：
    ```bash
    pnpm install --frozen-lockfile
    vp run plus:check-locks
    vp run plus:check-branding
+   vp test run scripts/lib/plus-version.test.ts
    node scripts/plus-i18n-sync.ts --check
    ```
    - macOS 本机加跑图标一致性校验：
@@ -128,8 +130,8 @@ vp run plus:audit-sources
      ```bash
      vp test run apps/web/src/components/Sidebar.browser.test.tsx apps/web/src/hooks/useRightPanelSurfaceClose.browser.test.tsx apps/web/src/reactCompilerCoverage.test.ts apps/mobile/src/reactCompilerCoverage.test.ts
      ```
-2. **更新单一事实源与规范文档**：
-   - [docs/plus/baselines.json](../../../docs/plus/baselines.json)：同步成功后更新 `upstream.stableTag`、`upstream.anchorBranch` 与 `updatedAt`。仅在相应来源增量已处理且不会跳过待决提交时更新该来源 SHA/Tag。保持 `releaseVersion` 到发版阶段再更新。
+3. **更新增强源与规范文档**：
+   - [docs/plus/baselines.json](../../../docs/plus/baselines.json)：仅在相应来源增量已处理且不会跳过待决提交时更新该来源 SHA/Tag。
    - [docs/plus/SYNC.md](../../../docs/plus/SYNC.md)、[docs/plus/README.md](../../../docs/plus/README.md)、[docs/plus/PRODUCT.md](../../../docs/plus/PRODUCT.md)、[docs/plus/ARCHITECTURE.md](../../../docs/plus/ARCHITECTURE.md)、[docs/plus/DESIGN.md](../../../docs/plus/DESIGN.md)、[AGENTS.md](../../../AGENTS.md)：同步版本号、基线日期与变更项。
 
 ---

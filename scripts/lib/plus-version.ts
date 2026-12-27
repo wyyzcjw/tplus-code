@@ -11,6 +11,7 @@ const PLUS_RELEASE_TAG_PATTERN = /^v(\d+)\.(\d+)\.(\d+)-plus\.(\d+)$/;
 const BaselinesVersionSchema = Schema.fromJsonString(
   Schema.Struct({
     releaseVersion: Schema.String,
+    upstream: Schema.Struct({ stableTag: Schema.String }),
   }),
 );
 const decodeBaselinesVersion = Schema.decodeUnknownEffect(BaselinesVersionSchema);
@@ -81,57 +82,35 @@ export const resolveLocalPlusVersion = Effect.fn("plusVersion.resolveLocalPlusVe
   const spawner = yield* ChildProcessSpawner.ChildProcessSpawner;
   const repoRoot = options.repoRoot ?? (yield* path.fromFileUrl(new URL("../..", import.meta.url)));
 
-  const baselinesCandidate = yield* fs
+  const { upstream, releaseVersion } = yield* fs
     .readFileString(path.join(repoRoot, "docs/plus/baselines.json"))
-    .pipe(
-      Effect.flatMap(decodeBaselinesVersion),
-      Effect.map((decoded) => decoded.releaseVersion),
-      Effect.orElseSucceed(() => null),
-    );
-
-  const mergedTagCandidates = yield* spawner
-    .string(
-      ChildProcess.make("git", ["tag", "--merged", "HEAD", "--list", "v*-plus.*"], {
-        cwd: repoRoot,
-      }),
-    )
-    .pipe(
-      Effect.map((stdout) =>
-        stdout
-          .split(/\r?\n/)
-          .map((line) => line.trim())
-          .filter((line) => line.length > 0),
-      ),
-      Effect.orElseSucceed((): ReadonlyArray<string> => []),
-    );
-
-  const describeCandidate = yield* spawner
-    .string(
-      ChildProcess.make("git", ["describe", "--tags", "--match", "v*-plus.*", "--abbrev=0"], {
-        cwd: repoRoot,
-      }),
-    )
-    .pipe(
-      Effect.map((stdout) => stdout.trim()),
-      Effect.orElseSucceed(() => null),
-    );
-
-  const tag = selectLatestPlusReleaseTag([
-    ...(baselinesCandidate ? [baselinesCandidate] : []),
-    ...mergedTagCandidates,
-    ...(describeCandidate ? [describeCandidate] : []),
-  ]);
-
-  if (!tag) {
+    .pipe(Effect.flatMap(decodeBaselinesVersion));
+  const { stableTag } = upstream;
+  if (!/^v\d+\.\d+\.\d+$/.test(stableTag)) {
     return yield* new LocalPlusVersionError({
-      message:
-        "No Plus release version found in docs/plus/baselines.json or reachable v*-plus.* git tags.",
+      message: `Invalid docs/plus/baselines.json upstream.stableTag: ${stableTag}`,
     });
   }
+
+  const prefix = `${stableTag}-plus.`;
+  const mergedTags = yield* spawner
+    .string(
+      ChildProcess.make("git", ["tag", "--merged", "HEAD", "--list", `${prefix}*`], {
+        cwd: repoRoot,
+      }),
+    )
+    .pipe(Effect.orElseSucceed(() => ""));
+
+  const tag =
+    selectLatestPlusReleaseTag([
+      ...(releaseVersion.startsWith(prefix) ? [releaseVersion] : []),
+      ...mergedTags.split(/\r?\n/),
+    ]) ?? `${prefix}0`;
 
   const timestampMs = yield* Clock.currentTimeMillis;
   return {
     tag,
+    stableVersion: stableTag.slice(1),
     version: formatLocalPlusBuildVersion(tag, timestampMs),
   };
 });

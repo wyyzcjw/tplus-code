@@ -53,7 +53,7 @@ export const buildLocalIos = Effect.fn("buildLocalIos")(function* (options: {
   const iosRoot = path.join(mobileRoot, "ios");
   const downloads = path.join(yield* Config.String("HOME"), "Downloads");
   const stage = yield* fs.makeTempDirectoryScoped({ prefix: "tplus-code-ios-" });
-  const { version } = yield* resolveLocalPlusVersion({ repoRoot });
+  const { version, stableVersion } = yield* resolveLocalPlusVersion({ repoRoot });
 
   const run = Effect.fn("buildLocalIos.run")(function* (
     command: string,
@@ -64,7 +64,7 @@ export const buildLocalIos = Effect.fn("buildLocalIos")(function* (options: {
     const child = yield* spawner.spawn(
       ChildProcess.make(command, [...args], {
         cwd,
-        env,
+        env: { ...env, T3CODE_MOBILE_VERSION: stableVersion },
         extendEnv: true,
         stdout: "inherit",
         stderr: "inherit",
@@ -113,6 +113,7 @@ export const buildLocalIos = Effect.fn("buildLocalIos")(function* (options: {
       "iphoneos",
       "-derivedDataPath",
       "build",
+      `MARKETING_VERSION=${stableVersion}`,
       "CODE_SIGNING_ALLOWED=NO",
       "CODE_SIGNING_REQUIRED=NO",
       "build",
@@ -134,6 +135,26 @@ export const buildLocalIos = Effect.fn("buildLocalIos")(function* (options: {
   const stagedIpa = path.join(stage, ipaName);
   yield* fs.makeDirectory(payloadDir, { recursive: true });
   yield* run("cp", ["-R", path.join(productsDir, appName), `${payloadDir}/`], stage);
+  // Skipping prebuild can leave literal versions in the generated app and extension plists.
+  const app = path.join(payloadDir, appName);
+  const plugins = path.join(app, "PlugIns");
+  const extensions = (yield* fs.exists(plugins)) ? yield* fs.readDirectory(plugins) : [];
+  for (const bundle of [
+    app,
+    ...extensions.filter((name) => name.endsWith(".appex")).map((name) => path.join(plugins, name)),
+  ]) {
+    yield* run(
+      "plutil",
+      [
+        "-replace",
+        "CFBundleShortVersionString",
+        "-string",
+        stableVersion,
+        path.join(bundle, "Info.plist"),
+      ],
+      stage,
+    );
+  }
   yield* run("zip", ["-qry", ipaName, "Payload"], stage);
   yield* run("unzip", ["-tq", stagedIpa], stage);
 

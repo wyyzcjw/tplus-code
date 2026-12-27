@@ -264,6 +264,12 @@ T7 默认关闭，仅提醒，禁止自动终止、自动重试或操作用户�
 
 ### 构建与发布
 
+- 本地 macOS DMG 与 iOS IPA 以 `docs/plus/baselines.json` 的 `upstream.stableTag`
+  为准。同步分支合入前更新基线、锚点和日期，运行 `vp run plus:check-branding`。
+  只取同基线的 `releaseVersion` 和可达 Plus 标签中的最大序号，无匹配用
+  `X.Y.Z-plus.0.local.<毫秒时间戳>`。禁止继承其他基线的版本或依赖上游包清单。
+  `releaseVersion` 仍在发版准备阶段更新。
+
 - Node 26.14 / pnpm 12.26；门禁 `plus-ci.yml`（上游 `ci.yml` 仅手动
   触发，同步时保留触发块）。定向 check/test 先行，全量归 CI。
 - 发布：确认 `Plus CI` 11 个 job 绿灯 → 更新 `CHANGELOG.md` 与 `docs/plus/baselines.json` →

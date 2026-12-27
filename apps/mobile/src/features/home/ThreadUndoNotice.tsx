@@ -11,7 +11,10 @@ import {
   useNativeLayoutMetrics,
   useNativeColumnLayoutMetrics,
 } from "../../native/native-layout-metrics";
-import { workspaceSearchBottomClearance } from "../layout/workspace/workspace-tabs-state";
+import {
+  workspaceDockBottomClearance,
+  workspaceSearchBottomClearance,
+} from "../layout/workspace/workspace-tabs-state";
 import {
   useWorkspaceTabControls,
   useWorkspaceTabsSelector,
@@ -73,11 +76,19 @@ export function ThreadUndoNotice(props: {
     rootMetrics?.hasHinge &&
     rootMetrics.horizontalSizeClass === "compact" &&
     threadsTab?.searchMode === "resting";
+  // A compact notice can sit beside the tab pill. The full-width selection bar must clear it.
+  const foldedSelectionBottom =
+    foldedResting && hasSelectionBar
+      ? workspaceDockBottomClearance({
+          bottomInset: rootMetrics.bottomBarInset ?? rootMetrics.safeArea.bottom,
+          keyboardHeight: 0,
+        })
+      : 0;
   const bottom =
     Platform.OS === "ios"
       ? foldedResting
-        ? // Sit level with the rail's tab pill, which floats inside the bottom safe area.
-          Math.max(
+        ? Math.max(
+            foldedSelectionBottom,
             rootMetrics.bottomBarInset ?? rootMetrics.safeArea.bottom + 8,
             keyboardHeight + 8,
           )

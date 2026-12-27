@@ -20,8 +20,12 @@
 - iOS ARM64 未签名 IPA：在 Mac 上运行 `pnpm build:local:ios`（若原生工程与 Pods 已就绪，可加 `--skip-prebuild --skip-pod-install` 跳过重新生成）。
 
 两条命令均使用当前工作区（含未提交改动）和 `.env.example` 的公开云配置，并通过
-`scripts/lib/plus-version.ts` 从 `docs/plus/baselines.json` 的 `releaseVersion`
-与可达 `v*-plus.*` Git 标签中取较高者加上本地时间戳，保证 DMG 与 IPA 版本号一致。
+`scripts/lib/plus-version.ts` 读取 `docs/plus/baselines.json` 的 `upstream.stableTag`。
+只在该基线内比较 `releaseVersion` 与当前提交可达的 Plus 标签，取最大的数字序号，
+没有匹配项时从 0 开始。例如已同步 `v0.1.18`、上次发布仍为 `v0.1.17-plus.9`，
+本地版本为 `0.1.18-plus.0.local.<毫秒时间戳>`。基线缺失或无效时停止构建。
+DMG、桌面应用和 IPA 文件名使用完整本地版本。iOS 的 Expo 配置、主应用和扩展
+使用三段数字版本（如 `0.1.18`），跳过预构建时也会校正打包副本中的版本。
 校验通过后，Finder 会打开 `~/Downloads` 并选中产物。这些命令不会创建标签或发布版本。
 
 ## 分支与 PR 纪律

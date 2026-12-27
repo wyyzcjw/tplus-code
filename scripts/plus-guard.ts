@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 import * as NodeRuntime from "@effect/platform-node/NodeRuntime";
 import * as NodeServices from "@effect/platform-node/NodeServices";
+import * as Config from "effect/Config";
 import * as Console from "effect/Console";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
@@ -9,6 +10,7 @@ import * as Argument from "effect/cli/Argument";
 import * as Command from "effect/cli/Command";
 import { gitLines } from "./check-changed.ts";
 import { BRAND_ASSET_PATHS, DEVELOPMENT_PUBLIC_ICON_OVERRIDES } from "./lib/brand-assets.ts";
+import { resolveLocalPlusVersion } from "./lib/plus-version.ts";
 import {
   formatAuditMarkdown,
   isStableReleaseTag,
@@ -468,6 +470,21 @@ export const checkBranding = Effect.fn("Plus.checkBranding")(function* () {
     errors.push(
       `docs/plus/baselines.json upstream.stableTag must be vX.Y.Z, got ${baselinesDecoded.upstream.stableTag}`,
     );
+  }
+  const { stableTag, anchorBranch } = baselinesDecoded.upstream;
+  if (anchorBranch !== `upstream-${stableTag}`) {
+    errors.push(`Expected upstream.anchorBranch to be upstream-${stableTag}, got ${anchorBranch}`);
+  }
+  const headRef = yield* Config.String("GITHUB_HEAD_REF").pipe(Config.withDefault(""));
+  const branch = headRef || (yield* gitLines(".", ["branch", "--show-current"]))[0] || "";
+  if (branch.startsWith("sync/upstream-v") && branch !== `sync/upstream-${stableTag}`) {
+    errors.push(
+      `${branch} does not match upstream.stableTag ${stableTag}. Update baselines.json before merging.`,
+    );
+  }
+  const local = yield* resolveLocalPlusVersion();
+  if (!local.version.startsWith(`${stableTag.slice(1)}-plus.`)) {
+    errors.push(`Local build version ${local.version} does not match ${stableTag}`);
   }
   if (!baselinesDecoded.excludedRepos.includes("zds-xiaoxin/stardust")) {
     errors.push('docs/plus/baselines.json excludedRepos must include "zds-xiaoxin/stardust"');

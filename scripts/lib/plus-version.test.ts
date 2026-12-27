@@ -23,10 +23,10 @@ function makeTempRepo() {
       ["-c", "user.name=Test", "-c", "user.email=test@example.com", ...args],
       { cwd: root, stdio: "pipe" },
     );
-  const writeBaselines = (releaseVersion: string) => {
+  const writeBaselines = (releaseVersion: string, stableTag = "v0.1.17") => {
     const target = NodePath.join(root, "docs/plus/baselines.json");
     NodeFS.mkdirSync(NodePath.dirname(target), { recursive: true });
-    NodeFS.writeFileSync(target, JSON.stringify({ releaseVersion }));
+    NodeFS.writeFileSync(target, JSON.stringify({ releaseVersion, upstream: { stableTag } }));
   };
   git("init", "--quiet");
   NodeFS.writeFileSync(NodePath.join(root, "README.md"), "init\n");
@@ -68,6 +68,12 @@ it.effect("prefers docs/plus/baselines.json when local git tags lag behind", () 
     const resolved = yield* resolveLocalPlusVersion({ repoRoot: repo.root });
     expect(resolved.tag).toBe("v0.1.17-plus.9");
     expect(resolved.version).toMatch(/^0\.1\.17-plus\.9\.local\.\d+$/);
+
+    repo.writeBaselines("v0.1.17-plus.9", "v0.1.18");
+    repo.git("tag", "v0.1.19-plus.1");
+    const synced = yield* resolveLocalPlusVersion({ repoRoot: repo.root });
+    expect(synced.stableVersion).toBe("0.1.18");
+    expect(synced.version).toMatch(/^0\.1\.18-plus\.0\.local\.\d+$/);
   }).pipe(Effect.provide(NodeServices.layer)),
 );
 

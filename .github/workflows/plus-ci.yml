@@ -50,7 +50,7 @@ jobs:
           pnpm run plus:check-branding
 
       - name: Test Plus guard and audit helpers
-        run: pnpm exec vp test run scripts/plus-guard.test.ts
+        run: pnpm exec vp test run scripts/plus-guard.test.ts scripts/lib/plus-version.test.ts
 
       - name: Check
         run: |

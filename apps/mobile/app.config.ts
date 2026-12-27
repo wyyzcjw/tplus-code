@@ -315,6 +315,7 @@ const config: ExpoConfig = {
         "Allow TPlus Code to connect to servers on your local network or tailnet.",
       // Built with the iOS 27 SDK, only view controllers can hide or style the status bar.
       UIViewControllerBasedStatusBarAppearance: true,
+      // expo-image-picker strips this key if photosPermission is false, crashing the native photo sheet.
       NSPhotoLibraryUsageDescription:
         "Allow TPlus Code to display your recent photos and videos so you can quickly attach them to messages.",
       NSPhotoLibraryAddUsageDescription:
@@ -454,7 +455,6 @@ const config: ExpoConfig = {
     [
       "expo-image-picker",
       {
-        photosPermission: false,
         // `false` makes this plugin add RECORD_AUDIO to blockedPermissions, breaking Android dictation.
         microphonePermission,
       },
