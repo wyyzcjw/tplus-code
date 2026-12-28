@@ -16,6 +16,7 @@ describe("buildFolderMultilineRowLayout", () => {
     expect(result.bottom.map((t) => `${t.id}${t.form ? `:${t.form}` : ""}`)).toEqual([
       "environment:wide",
       "spacer",
+      "terminals",
       "pullRequest",
       "agents",
     ]);

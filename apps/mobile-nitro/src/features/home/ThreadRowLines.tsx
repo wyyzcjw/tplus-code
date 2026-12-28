@@ -164,7 +164,12 @@ export interface ThreadRowPrDisplay {
 
 export interface ThreadRowItemContent {
   /** The row's text colors on its surface; the screen's when absent. */
-  readonly tone?: { readonly foreground: string; readonly tertiary: string; readonly time: string };
+  readonly tone?: {
+    readonly foreground: string;
+    readonly tertiary: string;
+    readonly time: string;
+    readonly status?: string | null;
+  };
   readonly environmentId: EnvironmentId;
   readonly title: string;
   readonly titleColor?: string;
@@ -199,6 +204,9 @@ export interface ThreadRowItemContent {
     readonly nameLabel: string | null;
   } | null;
   readonly subagents: number;
+  readonly runningTerminalCount?: number;
+  /** Makes the running-terminal indicator a button; the settings preview leaves it inert. */
+  readonly terminalAction?: (() => void) | undefined;
   readonly timeLabel: string;
 }
 
@@ -457,8 +465,22 @@ export function renderThreadRowToken(
       );
     case "spacer":
       return <View layout={FLEX_GROW_LAYOUT} />;
-    case "terminals":
-      return null;
+    case "terminals": {
+      if ((content.runningTerminalCount ?? 0) <= 0) return null;
+      const color = content.tone?.status ?? theme.terminalRunning;
+      const badge = (
+        <View layout={INLINE_ROW_LAYOUT}>
+          <Icon name="terminal" size={12} color={color} opacity={opacity} />
+        </View>
+      );
+      return content.terminalAction ? (
+        <Pressable onPress={content.terminalAction} layout={BADGE_PRESSABLE_LAYOUT}>
+          {badge}
+        </Pressable>
+      ) : (
+        badge
+      );
+    }
   }
 }
 

@@ -25,6 +25,7 @@ import { appAtomRegistry } from "../../state/atom-registry";
 import { threadArrangementOpenAtom } from "../../state/thread-order";
 import { staleThreadRowEnvironmentIdsAtom, threadEnvironment } from "../../state/threads";
 import { useAtomCommand } from "../../state/use-atom-command";
+import { useThreadRunningTerminalIds } from "../../state/use-terminal-session";
 import { useVisibleSecondClock } from "./use-visible-second-clock";
 import type { ThreadMoveDestination } from "./threadOrder";
 import type {
@@ -1586,6 +1587,8 @@ export const ThreadListRow = memo(function ThreadListRow(props: {
   readonly simultaneousSwipeGesture?: ComponentProps<typeof ThreadSwipeable>["simultaneousWith"];
   /** A sample row in the layout editor: no swipe actions, context menu, or live lookups. */
   readonly preview?: boolean;
+  /** Sample running-terminal count for the Settings Thread rows preview. */
+  readonly previewRunningTerminalCount?: number;
 }) {
   const { width: windowWidth } = useWindowDimensions();
   const metrics = useThreadRowMetrics();
@@ -1653,12 +1656,20 @@ export const ThreadListRow = memo(function ThreadListRow(props: {
   const sidebarPane = props.pane === "sidebar";
   const selected = props.selected === true;
   const grouped = props.outline !== undefined;
+  const folderTintOverlay = !props.outline?.color ? props.folderTint : undefined;
   const rowAppearance = getThreadListRowAppearance(theme, sidebarPane, selected);
 
   const swipeContainerStyle =
-    grouped && rowAppearance.swipeContainerStyle
-      ? { ...rowAppearance.swipeContainerStyle, marginVertical: 0 }
-      : rowAppearance.swipeContainerStyle;
+    folderTintOverlay !== undefined && rowAppearance.swipeContainerStyle
+      ? {
+          ...rowAppearance.swipeContainerStyle,
+          marginVertical: 0,
+          borderRadius: 0,
+          ...(props.folderEnd ? { borderBottomLeftRadius: 10, borderBottomRightRadius: 10 } : {}),
+        }
+      : grouped && rowAppearance.swipeContainerStyle
+        ? { ...rowAppearance.swipeContainerStyle, marginVertical: 0 }
+        : rowAppearance.swipeContainerStyle;
 
   const rawStatus = resolveThreadListStatus(thread);
   const status = resolveThreadListRowStatus(thread);
@@ -1712,6 +1723,26 @@ export const ThreadListRow = memo(function ThreadListRow(props: {
             },
           )}`
         : null;
+  const showsTerminalsItem = !rowLayout.hidden.some((token) => token.id === "terminals");
+  const runningTerminalIds = useThreadRunningTerminalIds({
+    environmentId: thread.environmentId,
+    threadId: thread.id,
+    enabled: !props.preview && showsTerminalsItem,
+  });
+  const runningTerminalCount = props.preview
+    ? (props.previewRunningTerminalCount ?? 0)
+    : runningTerminalIds.length;
+  const firstRunningTerminalId = runningTerminalIds[0];
+  const terminalBadgeLabel =
+    runningTerminalCount > 0
+      ? gt`${plural(
+          { count: runningTerminalCount },
+          {
+            one: part`${{ count: runningTerminalCount }} terminal process running. Open terminal`,
+            other: part`${{ count: runningTerminalCount }} terminal processes running. Open terminal`,
+          },
+        )}`
+      : null;
   const baseAccessibilityLabel = threadListRowAccessibilityLabel(
     {
       title: thread.title,
@@ -1747,6 +1778,9 @@ export const ThreadListRow = memo(function ThreadListRow(props: {
   // VoiceOver cannot focus buttons inside the accessible row.
   const rowAccessibilityActions = useMemo(
     () => [
+      ...(terminalBadgeLabel && firstRunningTerminalId && !props.preview
+        ? [{ name: "openTerminal", label: terminalBadgeLabel }]
+        : []),
       ...(prBadgeLabel && !props.preview
         ? [{ name: "openPullRequests", label: prBadgeLabel }]
         : []),
@@ -1758,7 +1792,17 @@ export const ThreadListRow = memo(function ThreadListRow(props: {
         : []),
       ...(hostPressure ? [{ name: "hostPressure", label: hostPressure.title }] : []),
     ],
-    [gt, hostPressure, issueBadgeLabel, pendingSync, prBadgeLabel, props.preview, showsWoke],
+    [
+      firstRunningTerminalId,
+      gt,
+      hostPressure,
+      issueBadgeLabel,
+      pendingSync,
+      prBadgeLabel,
+      props.preview,
+      showsWoke,
+      terminalBadgeLabel,
+    ],
   );
 
   const handleDelete = useCallback(() => onDeleteThread(thread), [onDeleteThread, thread]);
@@ -1770,6 +1814,16 @@ export const ThreadListRow = memo(function ThreadListRow(props: {
     threadCanChangeProject(thread) &&
     thread.archivedAt === null;
   const navigation = useNavigation();
+  const handleOpenRunningTerminal = useCallback(() => {
+    if (!firstRunningTerminalId) return;
+    navigation.dispatch(
+      StackActions.push("ThreadTerminal", {
+        environmentId: String(thread.environmentId),
+        threadId: String(thread.id),
+        terminalId: firstRunningTerminalId,
+      }),
+    );
+  }, [firstRunningTerminalId, navigation, thread.environmentId, thread.id]);
   const handleOpenIssues = useCallback(() => {
     const issues = thread.issues;
     if (!issues || !firstIssue || !issueBadgeLabel) return;
@@ -2440,6 +2494,11 @@ export const ThreadListRow = memo(function ThreadListRow(props: {
         }
       : null,
     subagents: thread.runningSubagentCount ?? 0,
+    runningTerminalCount,
+    terminalAction:
+      !props.preview && !selectionMode && terminalBadgeLabel && firstRunningTerminalId
+        ? { label: terminalBadgeLabel, onPress: handleOpenRunningTerminal }
+        : null,
     timeLabel,
     metrics,
     tone: {
@@ -2450,6 +2509,7 @@ export const ThreadListRow = memo(function ThreadListRow(props: {
         ? selectedThreadRowColors.mutedIconTintClassName
         : rowAppearance.tertiaryIconTintClassName,
       mutedIcon: rowAppearance.mutedIconTintClassName,
+      terminalIcon: selected ? selectedThreadRowColors.iconTintClassName : "accent-teal-500",
       time: selected
         ? selectedThreadRowColors.foregroundClassName
         : rowAppearance.tertiaryForegroundClassName,
@@ -2624,10 +2684,14 @@ export const ThreadListRow = memo(function ThreadListRow(props: {
       fadedCardContent
     );
 
+  const showsSlimTerminals = runningTerminalCount > 0 && showsTerminalsItem;
   const showsSlimIssues =
     Boolean(firstIssue) && !rowLayout.hidden.some((token) => token.id === "issues");
   const slimAccessibilityActions = useMemo(
     () => [
+      ...(showsSlimTerminals && terminalBadgeLabel && firstRunningTerminalId && !props.preview
+        ? [{ name: "openTerminal", label: terminalBadgeLabel }]
+        : []),
       ...(showsSlimIssues && issueBadgeLabel && !props.preview
         ? [{ name: "openIssues", label: issueBadgeLabel }]
         : []),
@@ -2637,6 +2701,7 @@ export const ThreadListRow = memo(function ThreadListRow(props: {
       ...(hostPressure ? [{ name: "hostPressure", label: hostPressure.title }] : []),
     ],
     [
+      firstRunningTerminalId,
       gt,
       hostPressure,
       inFolder,
@@ -2644,28 +2709,29 @@ export const ThreadListRow = memo(function ThreadListRow(props: {
       pendingSync,
       props.preview,
       showsSlimIssues,
+      showsSlimTerminals,
       showsWoke,
+      terminalBadgeLabel,
     ],
   );
 
   const selectionHint = multiSelected ? gt`Deselects this thread.` : gt`Selects this thread.`;
   const rowBackgroundClassName = rowAppearance.className;
-  const folderTintOverlay = !props.outline?.color ? props.folderTint : undefined;
-  const flattenSidebarRadius =
-    sidebarPane && folderTintOverlay !== undefined && !selected && !multiSelected
+  const flattenRowRadius =
+    folderTintOverlay !== undefined && !selected && !multiSelected
       ? { borderRadius: 0 }
       : undefined;
   const cardStyle =
     multiSelected && !selected
       ? { ...rowAppearance.cardStyle, backgroundColor: theme["--color-thread-hover"] }
-      : flattenSidebarRadius
-        ? { ...rowAppearance.cardStyle, ...flattenSidebarRadius }
+      : flattenRowRadius && rowAppearance.cardStyle
+        ? { ...rowAppearance.cardStyle, ...flattenRowRadius }
         : rowAppearance.cardStyle;
   const slimStyle =
     multiSelected && !selected
       ? { ...rowAppearance.style, backgroundColor: theme["--color-thread-hover"] }
-      : flattenSidebarRadius
-        ? { ...rowAppearance.style, ...flattenSidebarRadius }
+      : flattenRowRadius && rowAppearance.style
+        ? { ...rowAppearance.style, ...flattenRowRadius }
         : rowAppearance.style;
 
   // Without a swipeable, Pressable treats a drag across the row as a tap.
@@ -2698,6 +2764,7 @@ export const ThreadListRow = memo(function ThreadListRow(props: {
       ...(swipe?.accessibilityActions ?? []),
     ],
     onAccessibilityAction: (event: AccessibilityActionEvent) => {
+      if (event.nativeEvent.actionName === "openTerminal") handleOpenRunningTerminal();
       if (event.nativeEvent.actionName === "openPullRequests") handleOpenPullRequests();
       if (event.nativeEvent.actionName === "openIssues") handleOpenIssues();
       if (event.nativeEvent.actionName === "dismissWoke") handleAcknowledgeWoke();
@@ -2886,6 +2953,13 @@ export const ThreadListRow = memo(function ThreadListRow(props: {
               }
             />
           ) : null}
+          {showsSlimTerminals
+            ? threadRowItemNode(
+                { id: "terminals", form: null, key: "terminals" },
+                rowItemContent,
+                m,
+              )
+            : null}
           {showsSlimIssues
             ? threadRowItemNode({ id: "issues", form: null, key: "issues" }, rowItemContent, m)
             : null}
@@ -3060,12 +3134,17 @@ export interface ThreadRowItemContent {
   } | null;
   /** Subagents the thread is running. */
   readonly subagents: number;
+  /** Terminal sessions with a running subprocess. */
+  readonly runningTerminalCount?: number;
+  /** Makes the running-terminal indicator a button; the settings preview leaves it inert. */
+  readonly terminalAction?: { readonly label: string; readonly onPress: () => void } | null;
   readonly timeLabel: string;
   readonly metrics: ThreadRowMetrics;
   readonly tone: {
     readonly text: string;
     readonly icon: string;
     readonly mutedIcon: string;
+    readonly terminalIcon?: string;
     readonly time: string;
     readonly providerSurfaceColor: string | undefined;
   };
@@ -3296,8 +3375,31 @@ export function threadRowItemNode(
       ) : null;
     case "spacer":
       return <View className="flex-1" />;
-    case "terminals":
-      return null;
+    case "terminals": {
+      if ((content.runningTerminalCount ?? 0) <= 0) return null;
+      const icon = (
+        <SymbolView
+          name="terminal"
+          size={12}
+          tintColorClassName={tone.terminalIcon ?? "accent-teal-500"}
+          type="monochrome"
+        />
+      );
+      return content.terminalAction ? (
+        <Pressable
+          className="-m-2.5 flex-row items-center justify-center p-2.5"
+          accessibilityRole="button"
+          accessibilityLabel={content.terminalAction.label}
+          onPress={content.terminalAction.onPress}
+          onLongPress={() => undefined}
+          style={({ pressed }) => ({ opacity: pressed ? 0.6 : 1 })}
+        >
+          {icon}
+        </Pressable>
+      ) : (
+        <View className="flex-row items-center justify-center">{icon}</View>
+      );
+    }
   }
 }
 

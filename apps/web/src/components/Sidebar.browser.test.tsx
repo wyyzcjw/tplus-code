@@ -1913,12 +1913,16 @@ describe("sidebar project folder color background", () => {
         expect(styledHeader.className).toContain(emeraldClass);
         expect(styledRow.className).toContain(emeraldClass);
         expect(styledRow.className).toContain("before:rounded-b-md");
+        expect(styledRow.className).not.toContain("[content-visibility:auto]");
+        expect(styledRow.dataset.plusTinted).toBe("true");
         expect(plainHeader.className).toContain(autoPlainClass);
         expect(plainRow.className).toContain(autoPlainClass);
         expect(plainRow.className).toContain("before:rounded-b-md");
+        expect(plainRow.dataset.plusTinted).toBe("true");
       } else {
         expect(styledHeader.className).not.toContain(emeraldClass);
         expect(styledRow.className).not.toContain(emeraldClass);
+        expect(styledRow.dataset.plusTinted).toBeUndefined();
         expect(plainHeader.className).not.toContain(autoPlainClass);
         expect(plainRow.className).not.toContain(autoPlainClass);
       }

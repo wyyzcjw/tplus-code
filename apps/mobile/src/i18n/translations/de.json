@@ -7316,6 +7316,7 @@
   "acc03b4574ee55a1": "Ausstehend",
   "8006e6f0f5eca085": ["Issue ", ["key"], " öffnen"],
   "aa39617918698ec0": [["count", "plural", { "one": [["count"], " verknüpftes Issue"], "other": [["count"], " verknüpfte Issues"] }]],
+  "156e2b42b0b5133e": [["count", "plural", { "one": [["count"], " Terminal-Prozess läuft. Terminal öffnen"], "other": [["count"], " Terminal-Prozesse laufen. Terminal öffnen"] }]],
   "44cce1ae2a0c6181": "Threads anordnen…",
   "76381aba1fa60acd": "Versuch erneut, diesen Thread zu kopieren.",
   "898d04352debc06e": "Öffnet den Thread",

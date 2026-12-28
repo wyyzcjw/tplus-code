@@ -80,6 +80,7 @@ import { threadHandoffEnvironment } from "../../state/peerLinks.ts";
 import { projectEnvironment } from "../../state/projects.ts";
 import { appAtomRegistry } from "../../state/registry.ts";
 import { serverEnvironment } from "../../state/server.ts";
+import { useThreadRunningTerminalIds } from "../../state/terminal.ts";
 import { environmentServerConfigsAtom, useNowAfter } from "../../state/threadList.ts";
 import { environmentThreadShells, warmThread } from "../../state/threads.ts";
 import { type MenuEntry, ContextMenu } from "../../ui/ContextMenu.tsx";
@@ -366,9 +367,15 @@ function buildThemeRowStyles(theme: Theme) {
     dividerBg: { background: theme.borderSubtle },
     // A fill with a corner radius and no clipping, so a row costs no offscreen pass.
     sidebarBg: { background: theme.drawer, cornerRadius: SIDEBAR_ROW_RADIUS },
+    sidebarFlatBg: { background: theme.drawer },
     sidebarSelectedBg: { background: theme.threadSelected, cornerRadius: SIDEBAR_ROW_RADIUS },
     // The swipe view clips only while a swipe is open; this rounds that clip.
     sidebarSwipe: { cornerRadius: SIDEBAR_ROW_RADIUS },
+    sidebarSwipeFlat: { cornerRadius: 0 },
+    sidebarSwipeEnd: {
+      cornerRadius: 10,
+      maskedCorners: ["bottomLeft", "bottomRight"] as const,
+    },
     screenTone,
     sidebarTone,
     sidebarSelectedTone,
@@ -567,6 +574,7 @@ function preloadRowIcons(theme: Theme, tone: ThreadRowTone) {
     { name: "exclamationmark.triangle", size: 11, color: attention },
     { name: "tray.and.arrow.up", size: 12, color: tone.muted },
     { name: "pin", size: 11, color: tone.muted },
+    { name: "terminal", size: 12, color: tone.status ?? theme.terminalRunning },
     ...[theme.muted, theme.online, theme.closed, theme.merged].map((color) => ({
       name: "square.3.layers.3d",
       size: 12,
@@ -747,6 +755,8 @@ type ThreadPrBadge = NonNullable<ReturnType<typeof threadPrBadge>>;
 /** What a listed card reads and does beyond drawing its thread. */
 interface ThreadCardLive {
   readonly hostPressure: ThreadHostPressureNote | null;
+  readonly runningTerminalCount: number;
+  readonly onOpenTerminal: (() => void) | undefined;
   readonly onOpenPullRequest: (pr: ThreadPrBadge) => void;
   readonly onOpenIssues: (() => void) | undefined;
   readonly onAcknowledgeWoke: () => void;
@@ -767,6 +777,8 @@ interface ThreadCardProps {
   readonly tone?: ThreadRowTone;
   /** Omitted for a sample in the Thread rows preview: its badges and status do nothing. */
   readonly live?: ThreadCardLive;
+  /** Sample running-terminal count for the Settings Thread rows preview. */
+  readonly previewRunningTerminalCount?: number;
   /** Replaces the project icon in place (multi-select checkbox without shifting titles). */
   readonly projectIconReplacement?: ReactNode;
 }
@@ -793,11 +805,14 @@ function threadCardProvider(thread: EnvironmentThreadShell, context: CardContext
 }
 
 const SLIM_ISSUES_TOKEN = { id: "issues", form: null, key: "issues" } as const;
+const SLIM_TERMINALS_TOKEN = { id: "terminals", form: null, key: "terminals" } as const;
 
-/** Only the issue fields are read; a slim row draws everything else itself. */
-function slimIssuesContent(
+/** Only the issue and terminal fields are read; a slim row draws everything else itself. */
+function slimBadgeContent(
   thread: EnvironmentThreadShell,
   issueAction: (() => void) | undefined,
+  runningTerminalCount: number,
+  terminalAction: (() => void) | undefined,
   tone: ThreadRowTone,
 ): ThreadRowItemContent {
   return {
@@ -814,6 +829,8 @@ function slimIssuesContent(
     environmentMachine: undefined,
     agents: null,
     subagents: 0,
+    runningTerminalCount,
+    terminalAction,
     timeLabel: "",
   };
 }
@@ -901,6 +918,8 @@ export function threadCardLines(props: ThreadCardProps, theme: Theme, m: Message
         environmentMachine: context.machine,
         agents: provider,
         subagents: thread.runningSubagentCount ?? 0,
+        runningTerminalCount: live?.runningTerminalCount ?? props.previewRunningTerminalCount ?? 0,
+        terminalAction: live?.onOpenTerminal,
         timeLabel: props.timeLabel,
       }}
       status={
@@ -1174,6 +1193,22 @@ function defaultThreadCard(
         ) : (
           <View layout={FLEX_ONE_LAYOUT} />
         )}
+        <Pressable
+          isUserInteractionEnabled={
+            live.runningTerminalCount > 0 && live.onOpenTerminal !== undefined
+          }
+          onPress={() => {
+            if (live.runningTerminalCount > 0) live.onOpenTerminal?.();
+          }}
+          layout={live.runningTerminalCount > 0 ? PR_PRESSABLE_LAYOUT : COLLAPSED_LAYOUT}
+        >
+          <Icon
+            name={live.runningTerminalCount > 0 ? "terminal" : ""}
+            size={live.runningTerminalCount > 0 ? 12 : 0}
+            color={tone.status ?? theme.terminalRunning}
+            opacity={fadeOpacity}
+          />
+        </Pressable>
         <Pressable
           isUserInteractionEnabled={pr !== null}
           onPress={() => {
@@ -1604,6 +1639,22 @@ function ThreadListRowView(props: ThreadRowData) {
     ) : null;
 
   const hostPressure = useThreadHostPressureNote(thread.environmentId, thread.id);
+  const showsTerminalsItem = !context.rowLayout.hidden.some((token) => token.id === "terminals");
+  const runningTerminalIds = useThreadRunningTerminalIds({
+    environmentId: thread.environmentId,
+    threadId: thread.id,
+    enabled: showsTerminalsItem,
+  });
+  const firstRunningTerminalId = runningTerminalIds[0];
+  const openRunningTerminal =
+    selectionMode || firstRunningTerminalId === undefined
+      ? undefined
+      : () =>
+          navigation.push("ThreadTerminal", {
+            environmentId: thread.environmentId,
+            threadId: thread.id,
+            terminalId: firstRunningTerminalId,
+          });
   const projectTitle = project?.title ?? "";
   const openThread = () => {
     rememberActiveThreadSearch();
@@ -1645,6 +1696,8 @@ function ThreadListRowView(props: ThreadRowData) {
         };
   const live: ThreadCardLive = {
     hostPressure,
+    runningTerminalCount: runningTerminalIds.length,
+    onOpenTerminal: openRunningTerminal,
     onOpenPullRequest: (pr) => {
       if (selectionMode) return;
       if (pr.opensList) {
@@ -1687,6 +1740,8 @@ function ThreadListRowView(props: ThreadRowData) {
   const usesCustomLayout =
     variant === "card" &&
     !isDefaultSidebarRowLayout(context.rowLayout, MOBILE_DEFAULT_STORED_LAYOUT);
+  const showsSlimTerminals =
+    variant !== "card" && !folderMultiline && runningTerminalIds.length > 0 && showsTerminalsItem;
   const showsSlimIssues =
     variant !== "card" &&
     !folderMultiline &&
@@ -1852,10 +1907,29 @@ function ThreadListRowView(props: ThreadRowData) {
             {...(tone.status === null ? {} : { color: tone.status })}
           />
         )}
+        {showsSlimTerminals
+          ? renderThreadRowToken(
+              SLIM_TERMINALS_TOKEN,
+              slimBadgeContent(
+                thread,
+                openIssues,
+                runningTerminalIds.length,
+                openRunningTerminal,
+                tone,
+              ),
+              theme,
+            )
+          : null}
         {showsSlimIssues
           ? renderThreadRowToken(
               SLIM_ISSUES_TOKEN,
-              slimIssuesContent(thread, openIssues, tone),
+              slimBadgeContent(
+                thread,
+                openIssues,
+                runningTerminalIds.length,
+                openRunningTerminal,
+                tone,
+              ),
               theme,
             )
           : null}
@@ -1907,10 +1981,13 @@ function ThreadListRowView(props: ThreadRowData) {
       body
     );
 
+  const tintedFolderRow = !outline?.color && props.folderTint !== undefined;
   const background = sidebarPane
     ? rowSelected
       ? rowStyles.sidebarSelectedBg
-      : rowStyles.sidebarBg
+      : tintedFolderRow
+        ? rowStyles.sidebarFlatBg
+        : rowStyles.sidebarBg
     : rowSelected
       ? rowStyles.selectedBg
       : rowStyles.screenBg;
@@ -1980,7 +2057,16 @@ function ThreadListRowView(props: ThreadRowData) {
       background={
         sidebarPane ? theme.drawer : context.selected ? theme.splitSelection : theme.screen
       }
-      {...(sidebarPane ? { layout: SIDEBAR_ROW_LAYOUT, style: rowStyles.sidebarSwipe } : {})}
+      {...(sidebarPane
+        ? {
+            layout: SIDEBAR_ROW_LAYOUT,
+            style: tintedFolderRow
+              ? item.item.folderEnd
+                ? rowStyles.sidebarSwipeEnd
+                : rowStyles.sidebarSwipeFlat
+              : rowStyles.sidebarSwipe,
+          }
+        : {})}
       onAction={(id) => {
         // A full swipe slides the row offscreen. Only the triage actions remove it.
         return handleAction(id, shownPresets("swipe")) ?? Promise.resolve(false);

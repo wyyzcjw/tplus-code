@@ -137,7 +137,10 @@ export interface GroupDifferences {
   readonly layout: SidebarRowLayout;
 }
 
-const DIFFERENCES_WITH_SUBAGENTS = new WeakMap<GroupDifferences, SidebarRowLayout>();
+const DIFFERENCES_VARIANTS = new WeakMap<
+  GroupDifferences,
+  readonly [SidebarRowLayout, SidebarRowLayout, SidebarRowLayout, SidebarRowLayout]
+>();
 
 // One shared object for each combination, so a row re-renders only when its traits change.
 const DIFFERENCES: readonly GroupDifferences[] = Array.from({ length: 16 }, (_, mask) => {
@@ -148,9 +151,10 @@ const DIFFERENCES: readonly GroupDifferences[] = Array.from({ length: 16 }, (_, 
     "title",
     ...(pullRequest ? ["pullRequest"] : []),
   ];
-  const layoutFor = (subagents: boolean) => {
+  const layoutFor = (terminals: boolean, subagents: boolean) => {
     const detail = [
       ...(environment ? ["environment:wide"] : []),
+      ...(terminals ? ["terminals"] : []),
       ...(subagents ? ["subagents"] : []),
       ...(model ? ["agents"] : []),
     ];
@@ -173,15 +177,21 @@ const DIFFERENCES: readonly GroupDifferences[] = Array.from({ length: 16 }, (_, 
       ],
     });
   };
+  const baseLayout = layoutFor(false, false);
   const differences: GroupDifferences = {
     environment: environment!,
     model: model!,
     pullRequest: pullRequest!,
     project: project!,
     multiline,
-    layout: layoutFor(false),
+    layout: baseLayout,
   };
-  DIFFERENCES_WITH_SUBAGENTS.set(differences, layoutFor(true));
+  DIFFERENCES_VARIANTS.set(differences, [
+    baseLayout,
+    layoutFor(true, false),
+    layoutFor(false, true),
+    layoutFor(true, true),
+  ]);
   return differences;
 });
 
@@ -189,9 +199,10 @@ export function threadGroupRowLayout(
   differences: GroupDifferences,
   rowLayout: SidebarRowLayout,
 ): SidebarRowLayout {
-  return rowLayout.hidden.some((token) => token.id === "subagents")
-    ? differences.layout
-    : (DIFFERENCES_WITH_SUBAGENTS.get(differences) ?? differences.layout);
+  const showsTerminals = !rowLayout.hidden.some((token) => token.id === "terminals");
+  const showsSubagents = !rowLayout.hidden.some((token) => token.id === "subagents");
+  const mask = (showsTerminals ? 1 : 0) | (showsSubagents ? 2 : 0);
+  return DIFFERENCES_VARIANTS.get(differences)?.[mask] ?? differences.layout;
 }
 
 function groupDifferences<T extends GroupMember>(

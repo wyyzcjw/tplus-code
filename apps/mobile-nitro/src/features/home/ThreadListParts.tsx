@@ -455,7 +455,7 @@ export function ProjectFolderHeader(props: {
           color={props.tintColor}
           heading
           end={props.isLastInFolder === true}
-          inset={sidebarPane ? 0 : 8}
+          inset={8}
         />
       ) : null}
       <Pressable
@@ -551,9 +551,7 @@ export function ProjectFolderMoreRow(props: {
         paddingRight: sidebarPane ? SIDEBAR_EDGE_INSET : 20,
       }}
     >
-      {props.tintColor ? (
-        <ThreadGroupTint color={props.tintColor} end inset={sidebarPane ? 0 : 8} />
-      ) : null}
+      {props.tintColor ? <ThreadGroupTint color={props.tintColor} end inset={8} /> : null}
       <Icon name={count === 0 ? "chevron.up" : "chevron.down"} size={13} color={color} />
       <Text fontSize={14} color={color} layout={{ flex: 1 }}>
         {count > 0

@@ -7184,6 +7184,7 @@
   "acc03b4574ee55a1": "En attente",
   "8006e6f0f5eca085": ["Ouvrir le ticket ", ["key"]],
   "aa39617918698ec0": [["count", "plural", { "one": [["count"], " ticket associé"], "other": [["count"], " tickets associés"] }]],
+  "156e2b42b0b5133e": [["count", "plural", { "one": [["count"], " processus de terminal en cours. Ouvrir le terminal"], "other": [["count"], " processus de terminal en cours. Ouvrir le terminal"] }]],
   "44cce1ae2a0c6181": "Organiser les fils…",
   "76381aba1fa60acd": "Essayez de copier à nouveau ce fil.",
   "898d04352debc06e": "Ouvre le fil",

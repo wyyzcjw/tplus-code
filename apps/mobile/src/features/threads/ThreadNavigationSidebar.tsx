@@ -349,6 +349,7 @@ function ThreadNavigationSidebarPane(props: ThreadNavigationSidebarProps) {
     workingShelfExpanded,
     boringSidebarEnabled: nativeFolders,
     plusFolderMultilineRows,
+    sidebarThreadGroupTint,
     collapsedProjectFolderKeys,
     toggledGroupKeys,
     toggleThreadGroup,
@@ -387,7 +388,8 @@ function ThreadNavigationSidebarPane(props: ThreadNavigationSidebarProps) {
     selectedThreadKey,
   });
   const folderTintByKey = useMemo(() => {
-    if (!projectFolderTintEnabled || folderScopeByKey.size === 0) return undefined;
+    if (!projectFolderTintEnabled || !sidebarThreadGroupTint || folderScopeByKey.size === 0)
+      return undefined;
     const map = new Map<string, ProjectIconColor>();
     for (const [key, scope] of folderScopeByKey) {
       map.set(
@@ -402,7 +404,7 @@ function ThreadNavigationSidebarPane(props: ThreadNavigationSidebarProps) {
       );
     }
     return map;
-  }, [folderScopeByKey, projectFolderTintEnabled]);
+  }, [folderScopeByKey, projectFolderTintEnabled, sidebarThreadGroupTint]);
   const now = useThreadListNow(threads);
   const {
     providersByEnvironmentId,

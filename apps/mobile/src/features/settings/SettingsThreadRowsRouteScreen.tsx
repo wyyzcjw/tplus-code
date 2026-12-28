@@ -21,7 +21,6 @@ import {
   sidebarRowItemForms,
   sidebarRowLayoutEditedAt,
   storedSidebarRowLayout,
-  withoutSidebarRowItem,
   type SidebarRowItemForm,
   type SidebarRowLayout,
   type SidebarRowToken,
@@ -123,6 +122,7 @@ function useSampleChipContent(): ThreadRowItemContent {
       nameLabel: null,
     },
     subagents: 2,
+    runningTerminalCount: 1,
     timeLabel: formatCompactRelativeTime(
       new Date(SAMPLE_NOW - 3 * HOUR).toISOString(),
       m,
@@ -280,8 +280,7 @@ export function SettingsThreadRowsRouteScreen() {
     AsyncResult.isSuccess(preferences) ? (preferences.value.threadRowLayout ?? {}) : {},
     MOBILE_DEFAULT_STORED_LAYOUT,
   );
-  // The thread list does not track terminals, so the preview leaves them out as the list does.
-  const rowLayout = withoutSidebarRowItem(layout, "terminals");
+  const rowLayout = layout;
   // Each edit reads the newest saved layout, so quick changes never undo one another.
   const edit = (change: (current: SidebarRowLayout) => SidebarRowLayout) => {
     void save({
@@ -380,6 +379,7 @@ export function SettingsThreadRowsRouteScreen() {
                 <ThreadListRow
                   key={sample.thread.id}
                   preview
+                  previewRunningTerminalCount={index === 0 ? 1 : 0}
                   thread={sample.thread}
                   variant="card"
                   pinned={sample.pinned}

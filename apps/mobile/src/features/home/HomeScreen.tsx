@@ -511,6 +511,7 @@ export function HomeScreen(props: HomeScreenProps) {
     workingShelfExpanded,
     boringSidebarEnabled: nativeFolders,
     plusFolderMultilineRows,
+    sidebarThreadGroupTint,
     collapsedProjectFolderKeys,
     toggledGroupKeys,
     toggleThreadGroup,
@@ -590,7 +591,8 @@ export function HomeScreen(props: HomeScreenProps) {
     selectedThreadKey,
   });
   const folderTintByKey = useMemo(() => {
-    if (!projectFolderTintEnabled || folderScopeByKey.size === 0) return undefined;
+    if (!projectFolderTintEnabled || !sidebarThreadGroupTint || folderScopeByKey.size === 0)
+      return undefined;
     const map = new Map<string, ProjectIconColor>();
     for (const [key, scope] of folderScopeByKey) {
       map.set(
@@ -605,7 +607,7 @@ export function HomeScreen(props: HomeScreenProps) {
       );
     }
     return map;
-  }, [folderScopeByKey, projectFolderTintEnabled]);
+  }, [folderScopeByKey, projectFolderTintEnabled, sidebarThreadGroupTint]);
   const now = useThreadListNow(props.threads);
   const listEnvironments = useAtomValue(threadListEnvironmentsAtom);
   const {

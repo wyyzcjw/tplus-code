@@ -83,6 +83,38 @@ export function selectRunningSubprocessTerminalIds(
     .map((session) => session.target.terminalId);
 }
 
+const EMPTY_TERMINAL_IDS: ReadonlyArray<string> = Object.freeze([]);
+const runningTerminalIdsByMetadata = new WeakMap<
+  ReadonlyArray<TerminalSummary>,
+  ReadonlyMap<string, ReadonlyArray<string>>
+>();
+
+/** Indexes running-subprocess terminal ids per thread once per metadata snapshot. */
+export function selectThreadRunningSubprocessTerminalIds(
+  metadata: ReadonlyArray<TerminalSummary> | null | undefined,
+  threadId: string | null,
+): ReadonlyArray<string> {
+  if (!metadata || metadata.length === 0 || !threadId) return EMPTY_TERMINAL_IDS;
+  let byThread = runningTerminalIdsByMetadata.get(metadata);
+  if (!byThread) {
+    const map = new Map<string, string[]>();
+    for (const summary of metadata) {
+      if (!summary.hasRunningSubprocess) continue;
+      const list = map.get(summary.threadId);
+      if (list) list.push(summary.terminalId);
+      else map.set(summary.threadId, [summary.terminalId]);
+    }
+    for (const list of map.values()) {
+      if (list.length > 1) {
+        list.sort((left, right) => left.localeCompare(right, undefined, { numeric: true }));
+      }
+    }
+    byThread = map;
+    runningTerminalIdsByMetadata.set(metadata, byThread);
+  }
+  return byThread.get(threadId) ?? EMPTY_TERMINAL_IDS;
+}
+
 export const EMPTY_TERMINAL_BUFFER_STATE = Object.freeze<TerminalBufferState>({
   pid: null,
   supportsConditionalWrites: false,

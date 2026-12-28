@@ -1,7 +1,18 @@
 import { EnvironmentId, ProjectId } from "@t3tools/contracts/baseSchemas";
 import { describe, expect, it } from "vite-plus/test";
 
-import { createThreadGroupDestinationsCache, threadGroupDestinations } from "./threadGroups.ts";
+import {
+  MOBILE_DEFAULT_STORED_LAYOUT,
+  resolveSidebarRowLayout,
+  withoutSidebarRowItem,
+} from "../threadRowLayout.ts";
+import {
+  createThreadGroupDestinationsCache,
+  threadGroupDestinations,
+  threadGroupRowLayout,
+  threadGroupRows,
+} from "./threadGroups.ts";
+import type { EnvironmentThreadShell } from "./shell.ts";
 
 describe("threadGroupDestinations", () => {
   it("offers a new thread only where one can start, and names machines when they differ", () => {
@@ -67,5 +78,33 @@ describe("threadGroupDestinations", () => {
     expect(second("B").map((destination) => destination.projectLabel)).toEqual(["Project docs"]);
     // Archived members offer no destination.
     expect(read({ ...options, threads: [member("A", "web", "2026-01-01")] })("A")).toEqual([]);
+  });
+});
+
+describe("threadGroupRowLayout", () => {
+  it("shows running terminals on grouped rows unless hidden in rowLayout", () => {
+    const local = EnvironmentId.make("local");
+    const project = ProjectId.make("web");
+    const makeThread = (id: string) =>
+      ({
+        id,
+        environmentId: local,
+        projectId: project,
+        group: { id: "g1", name: "Group 1" },
+        modelSelection: { instanceId: "codex", model: "gpt-5" },
+        pullRequests: [],
+      }) as unknown as EnvironmentThreadShell;
+    const t1 = makeThread("t1");
+    const t2 = makeThread("t2");
+    const row = threadGroupRows([t1, t2], new Map()).get(t1)!;
+
+    const defaultLayout = resolveSidebarRowLayout({}, MOBILE_DEFAULT_STORED_LAYOUT);
+    const withTerminals = threadGroupRowLayout(row.differences, defaultLayout);
+    expect(withTerminals.top.map((token) => token.id)).toContain("terminals");
+
+    const hiddenTerminals = withoutSidebarRowItem(defaultLayout, "terminals");
+    const withoutTerminals = threadGroupRowLayout(row.differences, hiddenTerminals);
+    expect(withoutTerminals.top.map((token) => token.id)).not.toContain("terminals");
+    expect(withoutTerminals.hidden.map((token) => token.id)).toContain("terminals");
   });
 });

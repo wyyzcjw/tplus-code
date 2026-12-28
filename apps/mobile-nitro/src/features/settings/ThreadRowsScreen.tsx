@@ -22,7 +22,6 @@ import {
   sidebarRowItemForms,
   sidebarRowLayoutEditedAt,
   storedSidebarRowLayout,
-  withoutSidebarRowItem,
   type SidebarRowItemForm,
   type SidebarRowLayout,
   type SidebarRowLine,
@@ -206,7 +205,7 @@ export function ThreadRowsScreen() {
     },
   ] as const;
   const layout = resolveSidebarRowLayout(preferences.threadRowLayout, MOBILE_DEFAULT_STORED_LAYOUT);
-  const rowLayout = withoutSidebarRowItem(layout, "terminals");
+  const rowLayout = layout;
   const isDefault = isDefaultSidebarRowLayout(layout, MOBILE_DEFAULT_STORED_LAYOUT);
   const sameHeight = layout.keepLines.length > 0;
 
@@ -416,7 +415,7 @@ export function ThreadRowsScreen() {
           })}
         </View>
         <GroupedSection>
-          {samples.map((sample) => {
+          {samples.map((sample, index) => {
             const selected = sample.thread.id === selectedId;
             return (
               <Pressable
@@ -431,6 +430,7 @@ export function ThreadRowsScreen() {
                     wokeAt: sample.wokeAt,
                     pinned: sample.pinned,
                     hasQueuedMessages: false,
+                    previewRunningTerminalCount: index === 0 ? 1 : 0,
                     timeLabel: formatCompactRelativeTime(
                       resolveThreadActivityTimestamp(sample.thread) ?? sample.thread.createdAt,
                       m,

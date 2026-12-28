@@ -15,6 +15,7 @@ import {
   INITIAL_TERMINAL_OUTPUT_CURSOR,
   nextTerminalAttachSeedState,
   readTerminalOutputUpdate,
+  selectThreadRunningSubprocessTerminalIds,
   terminalOutputText,
 } from "./terminalSession.ts";
 
@@ -567,5 +568,41 @@ describe("terminal session reducers", () => {
       sequence: 8,
     });
     expect(afterError.lastSequence).toBe(4);
+  });
+
+  it("indexes running-subprocess terminal ids per thread in numeric order", () => {
+    const metadata = [
+      {
+        ...BASE_SNAPSHOT,
+        threadId: ThreadId.make("t-1"),
+        terminalId: "term-10",
+        hasRunningSubprocess: true,
+      },
+      {
+        ...BASE_SNAPSHOT,
+        threadId: ThreadId.make("t-1"),
+        terminalId: "term-2",
+        hasRunningSubprocess: true,
+      },
+      {
+        ...BASE_SNAPSHOT,
+        threadId: ThreadId.make("t-1"),
+        terminalId: "term-1",
+        hasRunningSubprocess: false,
+      },
+      {
+        ...BASE_SNAPSHOT,
+        threadId: ThreadId.make("t-2"),
+        terminalId: "default",
+        hasRunningSubprocess: true,
+      },
+    ];
+    expect(selectThreadRunningSubprocessTerminalIds(metadata, "t-1")).toEqual([
+      "term-2",
+      "term-10",
+    ]);
+    expect(selectThreadRunningSubprocessTerminalIds(metadata, "t-2")).toEqual(["default"]);
+    expect(selectThreadRunningSubprocessTerminalIds(metadata, "t-3")).toEqual([]);
+    expect(selectThreadRunningSubprocessTerminalIds(null, "t-1")).toEqual([]);
   });
 });

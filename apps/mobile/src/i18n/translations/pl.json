@@ -7638,6 +7638,9 @@
   "acc03b4574ee55a1": "Oczekujące",
   "8006e6f0f5eca085": ["Otwórz zgłoszenie ", ["key"]],
   "aa39617918698ec0": [["count", "plural", { "few": [["count"], " powiązane zgłoszenia"], "many": [["count"], " powiązanych zgłoszeń"], "one": [["count"], " powiązane zgłoszenie"], "other": [["count"], " powiązanych zgłoszeń"] }]],
+  "156e2b42b0b5133e": [
+    ["count", "plural", { "few": [["count"], " procesy terminala uruchomione. Otwórz terminal"], "many": [["count"], " procesów terminala uruchomionych. Otwórz terminal"], "one": [["count"], " proces terminala uruchomiony. Otwórz terminal"], "other": [["count"], " procesów terminala uruchomionych. Otwórz terminal"] }]
+  ],
   "44cce1ae2a0c6181": "Uporządkuj wątki…",
   "76381aba1fa60acd": "Spróbuj skopiować ten wątek ponownie.",
   "898d04352debc06e": "Otwiera wątek",

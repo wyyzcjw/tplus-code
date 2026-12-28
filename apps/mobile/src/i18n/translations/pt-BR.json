@@ -7122,6 +7122,7 @@
   "acc03b4574ee55a1": "Pendente",
   "8006e6f0f5eca085": ["Abrir issue ", ["key"]],
   "aa39617918698ec0": [["count", "plural", { "one": [["count"], " issue vinculada"], "other": [["count"], " issues vinculadas"] }]],
+  "156e2b42b0b5133e": [["count", "plural", { "one": [["count"], " processo do terminal em execução. Abrir terminal"], "other": [["count"], " processos do terminal em execução. Abrir terminal"] }]],
   "44cce1ae2a0c6181": "Organizar threads…",
   "76381aba1fa60acd": "Tente copiar esta thread novamente.",
   "898d04352debc06e": "Abre a thread",

@@ -4,11 +4,12 @@ import {
   createTerminalEnvironmentAtoms,
   EMPTY_TERMINAL_BUFFER_STATE,
   EMPTY_TERMINAL_SESSION_STATE,
+  selectThreadRunningSubprocessTerminalIds,
   type KnownTerminalSession,
   type TerminalSessionState,
 } from "@t3tools/client-runtime/state/terminal";
 import { AuthTerminalOperateScope, AuthTerminalReadScope } from "@t3tools/contracts/auth";
-import { type EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
+import { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
 import type { TerminalAttachInput } from "@t3tools/contracts/terminal";
 import * as Cause from "effect/Cause";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
@@ -117,4 +118,40 @@ export function useKnownTerminalSessions(input: {
       );
   }, [environmentId, threadId, metadata.data, metadata.error]);
   return { sessions, isPending: metadata.isPending, error: metadata.error };
+}
+
+const EMPTY_RUNNING_TERMINAL_IDS: ReadonlyArray<string> = Object.freeze([]);
+const NO_RUNNING_TERMINAL_IDS_ATOM = Atom.make("").pipe(
+  Atom.withLabel("nitro:terminal:running:none"),
+);
+
+const threadRunningTerminalIdsFamily = Atom.family((key: string) => {
+  const [environmentIdRaw, threadId] = JSON.parse(key) as [string, string];
+  const environmentId = EnvironmentId.make(environmentIdRaw);
+  return Atom.make((get) => {
+    const metadata = get(terminalEnvironment.metadata({ environmentId, input: null }));
+    if (metadata._tag !== "Success") return "";
+    const ids = selectThreadRunningSubprocessTerminalIds(metadata.value, threadId);
+    return ids.length === 0 ? "" : JSON.stringify(ids);
+  }).pipe(Atom.withLabel(`nitro:terminal:running:${key}`));
+});
+
+export function useThreadRunningTerminalIds(input: {
+  readonly environmentId: EnvironmentId | null;
+  readonly threadId: ThreadId | null;
+  readonly enabled?: boolean;
+}): ReadonlyArray<string> {
+  const enabled =
+    input.enabled !== false && input.environmentId !== null && input.threadId !== null;
+  const canRead = useEnvironmentScope(enabled ? input.environmentId : null, AuthTerminalReadScope);
+  const encoded = useAtomValue(
+    !enabled || !canRead
+      ? NO_RUNNING_TERMINAL_IDS_ATOM
+      : threadRunningTerminalIdsFamily(JSON.stringify([input.environmentId, input.threadId])),
+  );
+  return useMemo(
+    () =>
+      encoded === "" ? EMPTY_RUNNING_TERMINAL_IDS : (JSON.parse(encoded) as ReadonlyArray<string>),
+    [encoded],
+  );
 }

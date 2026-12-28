@@ -6926,6 +6926,7 @@
   "acc03b4574ee55a1": "Väntar",
   "8006e6f0f5eca085": ["Öppna ärende ", ["key"]],
   "aa39617918698ec0": [["count", "plural", { "one": [["count"], " länkat ärende"], "other": [["count"], " länkade ärenden"] }]],
+  "156e2b42b0b5133e": [["count", "plural", { "one": [["count"], " terminalprocess körs. Öppna terminalen"], "other": [["count"], " terminalprocesser körs. Öppna terminalen"] }]],
   "44cce1ae2a0c6181": "Ordna trådar…",
   "76381aba1fa60acd": "Försök kopiera tråden igen.",
   "898d04352debc06e": "Öppnar tråden",
