@@ -1,3 +1,4 @@
+import type { ProjectIconColor } from "@t3tools/contracts/project";
 import { MACHINE_SYMBOLS } from "@t3tools/client-runtime/machine-symbols";
 import { ThreadGroupTint } from "./ThreadGroupEditSheet.tsx";
 import { toServerClock } from "@t3tools/client-runtime/clock";
@@ -50,6 +51,7 @@ import type { EnvironmentThreadSearchMatch } from "@t3tools/client-runtime/state
 import { canSnooze } from "@t3tools/client-runtime/state/thread-settled";
 import { shouldRecedeThreadListRow } from "@t3tools/client-runtime/state/thread-status";
 import { threadChipCopyTarget } from "@t3tools/client-runtime/thread-reference";
+import { buildFolderMultilineRowLayout } from "@t3tools/client-runtime/plus/folderMultilineLayout";
 import {
   isDefaultSidebarRowLayout,
   MOBILE_DEFAULT_STORED_LAYOUT,
@@ -212,6 +214,17 @@ const FOLDER_ROW_LAYOUT = {
 } as const;
 const SIDEBAR_FOLDER_ROW_LAYOUT = {
   ...FOLDER_ROW_LAYOUT,
+  paddingLeft: 38.5,
+  paddingRight: 10.5,
+} as const;
+const FOLDER_MULTILINE_ROW_LAYOUT = {
+  paddingLeft: 48,
+  paddingRight: 20,
+  paddingTop: 7,
+  paddingBottom: 7,
+} as const;
+const SIDEBAR_FOLDER_MULTILINE_ROW_LAYOUT = {
+  ...FOLDER_MULTILINE_ROW_LAYOUT,
   paddingLeft: 38.5,
   paddingRight: 10.5,
 } as const;
@@ -398,6 +411,7 @@ export interface ThreadRowContext {
   /** The typed search, which titles bold at once; searchQuery lags it until messages answer. */
   readonly titleQuery: string;
   readonly rowLayout: SidebarRowLayout;
+  readonly folderMultiline?: boolean;
   readonly threadSwipes: ThreadSwipePreferences;
   readonly selected: boolean;
   readonly selectionMode: boolean;
@@ -747,6 +761,8 @@ interface ThreadCardProps {
   readonly context: CardContext;
   /** Set for a thread in a group: the row shows only what differs from its siblings. */
   readonly outline?: ThreadGroupRow | undefined;
+  /** Replaces `context.rowLayout` (e.g. two-line folder rows). */
+  readonly layoutOverride?: SidebarRowLayout | undefined;
   /** The card's colors on its surface; the screen's when omitted. */
   readonly tone?: ThreadRowTone;
   /** Omitted for a sample in the Thread rows preview: its badges and status do nothing. */
@@ -844,7 +860,8 @@ export function threadCardLines(props: ThreadCardProps, theme: Theme, m: Message
   return (
     <ThreadRowLines
       layout={
-        outline ? threadGroupRowLayout(outline.differences, context.rowLayout) : context.rowLayout
+        props.layoutOverride ??
+        (outline ? threadGroupRowLayout(outline.differences, context.rowLayout) : context.rowLayout)
       }
       projectIconReplacement={props.projectIconReplacement}
       content={{
@@ -1257,11 +1274,14 @@ export interface ThreadRowData {
   readonly context: ThreadRowContext;
   /** The thread jump shortcut, while its modifier is held. */
   readonly jumpHint?: string | undefined;
+  /** Boring-mode project folder tint color, when project folder tinting is active. */
+  readonly folderTint?: ProjectIconColor | undefined;
 }
 
 export function threadRowsEqual(left: ThreadRowData, right: ThreadRowData): boolean {
   return (
     left.jumpHint === right.jumpHint &&
+    left.folderTint === right.folderTint &&
     threadListRowsAreEqual(left.item, right.item) &&
     threadRowContextsEqual(left.context, right.context)
   );
@@ -1657,7 +1677,9 @@ function ThreadListRowView(props: ThreadRowData) {
       : rowStyles.sidebarTone;
   preloadRowIcons(theme, tone);
   const inFolder = variant === "folder";
-  const folderCard = inFolder ? threadCardStatus(thread, item.item.wokeAt, context) : null;
+  const folderMultiline = inFolder && context.folderMultiline === true && outline === undefined;
+  const folderCard =
+    inFolder && !folderMultiline ? threadCardStatus(thread, item.item.wokeAt, context) : null;
   const syncDimmed =
     context.syncing === true &&
     (folderCard?.syncDimmed ?? resolveThreadListRowStatus(thread) === "ready");
@@ -1667,6 +1689,7 @@ function ThreadListRowView(props: ThreadRowData) {
     !isDefaultSidebarRowLayout(context.rowLayout, MOBILE_DEFAULT_STORED_LAYOUT);
   const showsSlimIssues =
     variant !== "card" &&
+    !folderMultiline &&
     firstIssue !== undefined &&
     !context.rowLayout.hidden.some((token) => token.id === "issues");
   const showsSlimProjectIcon = !context.rowLayout.hidden.some(
@@ -1676,6 +1699,7 @@ function ThreadListRowView(props: ThreadRowData) {
   const replacesProjectIcon =
     selectionMode &&
     !grouped &&
+    !folderMultiline &&
     project !== null &&
     (variant === "card"
       ? !usesCustomLayout ||
@@ -1688,11 +1712,15 @@ function ThreadListRowView(props: ThreadRowData) {
     ? sidebarPane
       ? SIDEBAR_GROUP_CARD_CONTAINER_LAYOUT
       : GROUP_CARD_CONTAINER_LAYOUT
-    : variant === "card"
+    : folderMultiline
       ? sidebarPane
-        ? SIDEBAR_CARD_CONTAINER_LAYOUT
-        : CARD_CONTAINER_LAYOUT
-      : null;
+        ? SIDEBAR_FOLDER_MULTILINE_ROW_LAYOUT
+        : FOLDER_MULTILINE_ROW_LAYOUT
+      : variant === "card"
+        ? sidebarPane
+          ? SIDEBAR_CARD_CONTAINER_LAYOUT
+          : CARD_CONTAINER_LAYOUT
+        : null;
   const body =
     cardLayout !== null ? (
       grouped ? (
@@ -1718,6 +1746,22 @@ function ThreadListRowView(props: ThreadRowData) {
             </Text>
           ) : null}
         </View>
+      ) : folderMultiline ? (
+        threadCardLines(
+          {
+            thread,
+            wokeAt: item.item.wokeAt,
+            pinned: item.item.pinned,
+            hasQueuedMessages: item.hasQueuedMessages,
+            timeLabel: item.timeLabel,
+            context,
+            tone,
+            live,
+            layoutOverride: buildFolderMultilineRowLayout(context.rowLayout),
+          },
+          theme,
+          m,
+        )
       ) : (
         (usesCustomLayout ? threadCardLines : defaultThreadCard)(
           {
@@ -1878,6 +1922,12 @@ function ThreadListRowView(props: ThreadRowData) {
           end={item.item.groupEnd === true}
           inset={sidebarPane ? 0 : 8}
         />
+      ) : props.folderTint ? (
+        <ThreadGroupTint
+          color={props.folderTint}
+          end={item.item.folderEnd === true}
+          inset={sidebarPane ? 0 : 8}
+        />
       ) : null}
       {grouped ? (
         <ThreadGroupRail
@@ -1925,7 +1975,7 @@ function ThreadListRowView(props: ThreadRowData) {
     <SwipeActions
       actions={swipeActionSpecs}
       hasActions={canSwipe}
-      compact={variant !== "card"}
+      compact={variant !== "card" && !folderMultiline}
       resetKey={`${thread.environmentId}:${thread.id}:${variant}:${snoozedRow}:${thread.settledAt}:${thread.unsettledAt}:${thread.snoozedUntil}:${thread.pinnedAt}:${canSwipe}:${customButtons?.primary}:${customButtons?.secondary}`}
       background={
         sidebarPane ? theme.drawer : context.selected ? theme.splitSelection : theme.screen

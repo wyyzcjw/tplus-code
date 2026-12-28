@@ -1,6 +1,6 @@
 # TPlus Code · 分支策略与上游同步
 
-日期：2026-12-26｜基线：pingdotgg/t3code `v0.1.18`（stable，机器可读基线见 [baselines.json](baselines.json)）
+日期：2026-12-28｜基线：pingdotgg/t3code `v0.1.18`（stable，机器可读基线见 [baselines.json](baselines.json)）
 
 ## 分支策略
 
@@ -156,6 +156,8 @@
   - Web 和桌面端在同一项目中保留一条运行中和一条空闲会话，显示机器信息。分别在常规和窄侧栏检查两条会话的标题及机器信息是否左对齐，项目图标和右侧状态不应随文字移动。切到平铺视图检查原有缩进。
   - 切回 Vanilla 后，平铺视图恢复上游底部工作中分区，项目分组视图隐藏该分区。确认置顶时的展开状态没有覆盖上游偏好。
 - 未发送新建草稿仅在项目范围内置顶：复核 `useSidebarDrafts` 在 `scopedProjectKeys === null` 时不列出草稿，`Sidebar.tsx` 空状态判断同口径；该项为未开关化的上游偏离。
+- macOS Chrome 连接复核桌面 IPC、扩展打包和空白预览入口。验证原标签页登录变化、元素高亮与标注、跨来源限制、按名称操作控件、独立授予和撤回预览访问、关闭面板断开、无痕与远端无入口、Vanilla 不监听端口。
+- iOS 会话轻点 `+` 验证原生菜单和「内置浏览器」空白页，长按验证 T30 半屏选图且松手不弹菜单。分别关闭浏览器和 T30，确认互不影响，Vanilla 恢复附件菜单。
 - T30–T32 复核 iOS `T3NativePhotoSheet.swift`、`T3NativeControlsModule.swift` 的 `presentPhotoSheet` 与 `app.config.ts` 中带 TPlus Code 品牌的 `NSPhotoLibraryUsageDescription` 未丢失；复核 `ThreadSettingsSheet` 的静态星点思考深度滑块（无 `Animated.loop`）与双移动端 `@ mention menu` 分类设置，切回 Vanilla 后全部退回原生行为。
 
 ### Plus 自有增强 · Antigravity 下一条提示词建议
@@ -182,3 +184,8 @@
 ### 双仓增量复核（2026-12-27）
 
 按 enhancer v0.2.9 复核 E1 渐隐时的代码首行和 E8 加载后重新定位与手动滚动恢复。按 T4 `c0005a80` 检查 T39 开关与多分组回退，按 `110d872e` 检查 IPA 缺框架时阻断发布。两仓仅选取部分变更，保留原巡检 SHA。
+
+### 按项目分组双行与颜色背景复核（2026-12-28）
+
+- 移动端双行文件夹列表（`plus.mobile.folderMultilineRows`）：在 `apps/mobile` 与 `apps/mobile-nitro` 分别开启「按项目分组」后检查实验功能中出现「双行文件夹列表」开关，开启后标题下行按 Appearance 配置展示卡片元数据且不重复项目图标/项目名；关闭 Plus 开关或切回 Vanilla 后隐藏该开关并退回单行。
+- 项目文件夹颜色背景（`plus.workspace.projectFolderTint`）：在 Web/桌面与双移动端同时开启「按项目分组」与「分组颜色背景」，验证已设彩色图标项目采用图标色、未设色/Emoji 项目按项目名自动配色、折叠态/展开末行/「显示更多」行圆角无缝闭合、iPad 分栏无错位；关闭「分组颜色背景」或关闭 `plus.workspace.projectFolderTint`（含 Vanilla）后立即恢复无底色且不影响线程分组原有着色。

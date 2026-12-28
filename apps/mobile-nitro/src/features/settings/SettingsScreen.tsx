@@ -588,6 +588,7 @@ function settingsSections(input: {
           terms: [
             msg({ context: "settings search keyword" })`beta`,
             msg({ context: "settings search keyword" })`boring sidebar`,
+            msg("Two-line folder rows"),
             msg({ context: "settings search keyword" })`group by project`,
             msg({ context: "settings search keyword" })`project folders`,
             msg({ context: "settings search keyword" })`linked environments`,

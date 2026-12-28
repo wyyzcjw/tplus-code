@@ -17,6 +17,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { supportsSharedSettingsSync } from "@t3tools/client-runtime/state/shared-settings";
 import { AppText as Text } from "../../components/ui/AppText";
 import { useEnvironments } from "../../state/environments";
+import { useMobileFlag } from "../../plus/useMobileFlag";
 import { mobilePreferencesAtom, saveMobilePreferences } from "../../state/preferences";
 import { serverEnvironment } from "../../state/server";
 import { useAtomCommand } from "../../state/use-atom-command";
@@ -39,6 +40,9 @@ export function SettingsLabsRouteScreen() {
   const preferences = useAtomValue(mobilePreferencesAtom);
   const boringSidebarEnabled =
     AsyncResult.isSuccess(preferences) && preferences.value.boringSidebarEnabled === true;
+  const folderMultilineFeatureEnabled = useMobileFlag("plus.mobile.folderMultilineRows", null);
+  const plusFolderMultilineRows =
+    AsyncResult.isSuccess(preferences) && preferences.value.plusFolderMultilineRows === true;
 
   // Preference load errors resolve to empty preferences, so this only waits out the first read.
   if (!AsyncResult.isSuccess(preferences))
@@ -73,6 +77,16 @@ export function SettingsLabsRouteScreen() {
                 void savePreferences({ boringSidebarEnabled: value });
               }}
             />
+            {folderMultilineFeatureEnabled && boringSidebarEnabled ? (
+              <SettingsSwitchRow
+                icon="list.bullet.indent"
+                label={gt`Two-line folder rows`}
+                value={plusFolderMultilineRows}
+                onValueChange={(value) => {
+                  void savePreferences({ plusFolderMultilineRows: value });
+                }}
+              />
+            ) : null}
             <SettingsSwitchRow
               icon="paintbrush"
               label={gt`Group color background`}
@@ -83,6 +97,11 @@ export function SettingsLabsRouteScreen() {
           <Text className="px-2 text-sm text-foreground-muted">
             {gt`Group sidebar threads into project folders. Pinned threads stay on top, and Snoozed and Settled stay below the folders.`}
           </Text>
+          {folderMultilineFeatureEnabled && boringSidebarEnabled ? (
+            <Text className="px-2 text-sm text-foreground-muted">
+              {gt`Show folder threads on two lines: the title, then the items you place on the sidebar thread card in Appearance.`}
+            </Text>
+          ) : null}
         </View>
         <MachineBetaSection
           title={gt`Thread groups`}

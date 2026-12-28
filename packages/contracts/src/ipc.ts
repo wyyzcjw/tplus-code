@@ -848,6 +848,20 @@ export const PreviewAnnotationRectSchema: Schema.Codec<PreviewAnnotationRect> = 
   height: Schema.Number,
 });
 
+export const ChromeTabElementSchema = Schema.Struct({
+  rect: PreviewAnnotationRectSchema,
+  width: Schema.Number,
+  height: Schema.Number,
+  tag: Schema.String,
+  selector: Schema.String,
+  url: Schema.String,
+  styles: Schema.String,
+  html: Schema.String,
+  component: Schema.NullOr(Schema.String),
+  source: Schema.NullOr(PickedElementStackFrameSchema),
+  allowCrop: Schema.Boolean,
+});
+
 export interface PreviewAnnotationPoint {
   x: number;
   y: number;
@@ -1407,6 +1421,8 @@ export const DesktopPreviewPickElementInputSchema = Schema.Struct({
 });
 
 export interface DesktopPreviewBridge {
+  pairChrome?: () => Promise<{ port: number; viewer: string; code: string }>;
+  showChromeExtension?: () => Promise<void>;
   setForwardedShortcuts: (shortcuts: ReadonlyArray<PreviewForwardedShortcut>) => Promise<void>;
   createTab: (tabId: string, defaults?: DesktopPreviewTabDefaults) => Promise<void>;
   closeTab: (tabId: string) => Promise<void>;

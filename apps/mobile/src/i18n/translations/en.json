@@ -7936,5 +7936,8 @@
   "a6f3ea3bc6ea439a": "Relay",
   "f16b2859911a0710": "Peer link",
   "050d3f17bdc875ca": "Attention",
-  "9eb2dbf6073def42": "Save"
+  "9eb2dbf6073def42": "Save",
+  "bdb693bfedbc9c8b": "In-app browser",
+  "d15c3375b72fa1de": "Show folder threads on two lines: the title, then the items you place on the sidebar thread card in Appearance.",
+  "6601877529f4e924": "Two-line folder rows"
 }

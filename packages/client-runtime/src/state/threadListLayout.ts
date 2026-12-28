@@ -529,6 +529,10 @@ function buildProjectFolderSections(input: {
 }): {
   readonly folders: ThreadListProjectFolder[];
   readonly visibleThreads: EnvironmentThreadShell[];
+  readonly folderRowMeta: Map<
+    EnvironmentThreadShell,
+    { readonly folderKey: string; readonly folderEnd: boolean }
+  >;
 } {
   const { groups, collapsedKeys, showAllKeys } = input.projectFolders;
   const groupIndexByProject = new Map<string, number>();
@@ -544,6 +548,10 @@ function buildProjectFolderSections(input: {
   }
   const folders: ThreadListProjectFolder[] = [];
   const visibleThreads: EnvironmentThreadShell[] = [];
+  const folderRowMeta = new Map<
+    EnvironmentThreadShell,
+    { readonly folderKey: string; readonly folderEnd: boolean }
+  >();
   for (let index = 0; index < groups.length; index += 1) {
     const group = groups[index]!;
     const threads = buckets[index]!;
@@ -560,6 +568,8 @@ function buildProjectFolderSections(input: {
       ? threads
       : [...threads.slice(0, previewCount), ...tail.filter(isSelected)];
     const hiddenThreads = listsAll ? [] : hidden;
+    const canShowLess = showAll && hidden.length > 0;
+    const hasMoreRow = (!collapsed && hiddenThreads.length > 0) || canShowLess;
     folders.push({
       key: group.key,
       collapsed,
@@ -567,11 +577,17 @@ function buildProjectFolderSections(input: {
       rowCount: shown.length,
       hiddenCount: hiddenThreads.length,
       dot: resolveProjectFolderDot(hiddenThreads),
-      canShowLess: showAll && hidden.length > 0,
+      canShowLess,
     });
+    for (let rowIndex = 0; rowIndex < shown.length; rowIndex += 1) {
+      folderRowMeta.set(shown[rowIndex]!, {
+        folderKey: group.key,
+        folderEnd: !hasMoreRow && rowIndex === shown.length - 1,
+      });
+    }
     visibleThreads.push(...shown);
   }
-  return { folders, visibleThreads };
+  return { folders, visibleThreads, folderRowMeta };
 }
 
 export interface ThreadListGroupHeading {
@@ -791,6 +807,10 @@ export interface ThreadListItem {
   readonly groupEnd?: boolean;
   /** Its group holds the selected thread. */
   readonly groupActive?: boolean;
+  /** The project folder key when this row sits under a boring-mode project folder. */
+  readonly folderKey?: string | undefined;
+  /** The last visible row of its project folder (no Show more/less row after it). */
+  readonly folderEnd?: boolean;
   readonly thread: EnvironmentThreadShell;
   readonly variant: ThreadListVariant;
   readonly snoozed: boolean;
@@ -886,6 +906,7 @@ export interface ThreadListProjectFolderListItem {
   readonly hiddenCount: number;
   readonly dot: ProjectFolderDot | null;
   readonly disabled: boolean;
+  readonly isLastInFolder: boolean;
 }
 
 export interface ThreadListProjectFolderMoreListItem {
@@ -914,6 +935,7 @@ function spliceProjectFolderListItems<Item>(
   const out: Array<Item | ThreadListProjectFolderListItem | ThreadListProjectFolderMoreListItem> =
     threadItems.slice(0, folders[0]?.startIndex ?? activeEnd);
   for (const folder of folders) {
+    const hasMoreRow = (!folder.collapsed && folder.hiddenCount > 0) || folder.canShowLess;
     out.push({
       type: "list-project-folder",
       key: `list-project-folder:${folder.key}`,
@@ -922,9 +944,10 @@ function spliceProjectFolderListItems<Item>(
       hiddenCount: folder.hiddenCount,
       dot: folder.dot,
       disabled: shelfDisabled,
+      isLastInFolder: folder.rowCount === 0 && !hasMoreRow,
     });
     out.push(...threadItems.slice(folder.startIndex, folder.startIndex + folder.rowCount));
-    if ((!folder.collapsed && folder.hiddenCount > 0) || folder.canShowLess) {
+    if (hasMoreRow) {
       out.push({
         type: "list-project-folder-more",
         key: `list-project-folder-more:${folder.key}`,
@@ -948,7 +971,8 @@ function projectFolderListItemsAreEqual(
       prev.collapsed === item.collapsed &&
       prev.hiddenCount === item.hiddenCount &&
       prev.dot === item.dot &&
-      prev.disabled === item.disabled
+      prev.disabled === item.disabled &&
+      prev.isLastInFolder === item.isLastInFolder
     );
   }
   const prev = previous as ThreadListProjectFolderMoreListItem;
@@ -999,6 +1023,8 @@ export function threadListRowsAreEqual<P extends ThreadListPendingTask>(
         groupRowsEqual(previous.item.outline, item.item.outline) &&
         previous.item.groupEnd === item.item.groupEnd &&
         previous.item.groupActive === item.item.groupActive &&
+        previous.item.folderKey === item.item.folderKey &&
+        previous.item.folderEnd === item.item.folderEnd &&
         previous.item.variant === item.item.variant &&
         previous.item.snoozed === item.item.snoozed &&
         previous.item.pinned === item.item.pinned &&
@@ -1453,6 +1479,10 @@ export function buildThreadListItems(input: {
     listed: ReadonlyArray<EnvironmentThreadShell>,
     shape: Pick<ThreadListItem, "variant" | "snoozed" | "pinned">,
     loaded: ReadonlyArray<EnvironmentThreadShell> | null = listed,
+    folderRowMeta?: ReadonlyMap<
+      EnvironmentThreadShell,
+      { readonly folderKey: string; readonly folderEnd: boolean }
+    >,
   ) => {
     // A closed shelf keeps only the open thread. Its group cannot expand until the shelf opens.
     const grouped =
@@ -1469,11 +1499,14 @@ export function buildThreadListItems(input: {
           });
     groupHeadings.push(...grouped.headings);
     for (const thread of grouped.threads) {
+      const folderMeta = folderRowMeta?.get(thread);
       items.push({
         thread,
         outline: grouped.outlines?.get(thread),
         ...(grouped.ends?.has(thread) ? { groupEnd: true } : {}),
         ...(thread.group && grouped.activeIds?.has(thread.group.id) ? { groupActive: true } : {}),
+        ...(folderMeta ? { folderKey: folderMeta.folderKey } : {}),
+        ...(folderMeta?.folderEnd ? { folderEnd: true } : {}),
         ...shape,
         // A pinned group brings its unpinned members into Pinned.
         pinned: shape.pinned && thread.pinnedAt != null,
@@ -1504,7 +1537,13 @@ export function buildThreadListItems(input: {
       selectedThreadKey,
     });
     folders = built.folders;
-    push("active", built.visibleThreads, { variant: "folder", snoozed: false, pinned: false });
+    push(
+      "active",
+      built.visibleThreads,
+      { variant: "folder", snoozed: false, pinned: false },
+      built.visibleThreads,
+      built.folderRowMeta,
+    );
   } else {
     push("active", orderedActive, { variant: "card", snoozed: false, pinned: false });
   }

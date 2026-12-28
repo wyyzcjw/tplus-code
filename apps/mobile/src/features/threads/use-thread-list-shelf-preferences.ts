@@ -25,6 +25,8 @@ export function useThreadListShelfPreferences(options?: {
       ? preferencesResult.value.threadListWorkingShelfExpanded
       : defaultWorkingExpanded);
   const boringSidebarEnabled = loaded && preferencesResult.value.boringSidebarEnabled === true;
+  const plusFolderMultilineRows =
+    loaded && preferencesResult.value.plusFolderMultilineRows === true;
   const collapsedFolders = loaded
     ? preferencesResult.value.threadListCollapsedProjectFolders
     : null;
@@ -95,6 +97,7 @@ export function useThreadListShelfPreferences(options?: {
     workingShelfEnabled,
     workingShelfExpanded,
     boringSidebarEnabled,
+    plusFolderMultilineRows,
     collapsedProjectFolderKeys,
     toggledGroupKeys,
     toggleThreadGroup,

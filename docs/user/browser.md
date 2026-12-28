@@ -19,6 +19,24 @@ Configure defaults in **Settings → Browser**:
 - **Viewport, zoom & appearance**: Set **Default browser viewport** (fill, freeform, or phone/tablet presets with portrait/landscape rotation), **Default browser zoom**, and **Default browser appearance** (system/light/dark).
 - **Links & search**: Configure **Open links in** and **Search engine**.
 
+## Connect a Chrome tab on macOS (Beta)
+
+To use a site where you are already signed in, enable **Settings → TPlus Code → Workspace → Connect to Chrome** in the macOS desktop app. Open a new, regular browser tab in the primary environment and choose **Connect to Chrome**.
+
+1. On first use, choose **Show extension in Finder**. In Chrome, open `chrome://extensions`, enable Developer mode, choose **Load unpacked**, and select the **TPlus Chrome** folder. Leave that folder in place.
+2. Choose **Copy pairing code**. Open the TPlus Code extension on the Chrome tab you want to share, paste the code within two minutes, and confirm. Only use a code you generated on this Mac.
+3. Hover, click, scroll, type, go back or forward, and reload from the panel. These actions affect the actual Chrome tab, including when you sign out or change accounts. Chrome shows a debugging notice while connected. Use Chrome to open other sites, switch tabs, or respond to browser dialogs.
+
+**Upgrading from extension 1.0** — Choose **Show extension in Finder** again to refresh the files. In `chrome://extensions`, reload TPlus Code and approve the new scripting permission. Reconnect to see the element picker.
+
+Choose **Annotate preview**, hover to highlight an element, then click to inspect it without activating it. You can copy its selector and review its dimensions, a simplified HTML snippet, selected computed styles, and any available React development location. Add a comment, optionally include the cropped screenshot, then choose **Attach to chat** or **Send now**. Review the crop for private information first. Form fields have no crop option.
+
+Element inspection works on the origin you paired, including same-origin frames and open shadow roots. Paths use `>> frame >>` and `>>>` to mark those boundaries. After navigating to another origin, reconnect there to inspect its elements. Cross-origin frames and closed shadow roots can only be picked as containers.
+
+Only the local panel sees the shared page by default. **Share with agents and preview viewers** gives anyone with access to that preview a live view and control of the tab, including later pages you visit. This requires a desktop-hosted preview and agent browser access for the project. Agents can target visible controls by name and role on the paired site, or use screenshots and coordinates. The controls omit existing input values, but the live view still shows anything visible on screen.
+
+Stop sharing with viewers separately, or choose **Disconnect** to end the entire connection. Closing the panel or stopping the extension also disconnects. The Chrome tab stays open. Connecting again requires a new code. The built-in browser's own login state stays separate.
+
 ## Pick elements, annotate, and record
 
 - **Element picker & annotations**: Pick elements or annotate regions on the page to attach them directly into the composer as inline context chips.

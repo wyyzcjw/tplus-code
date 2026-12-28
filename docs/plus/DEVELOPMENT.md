@@ -1,6 +1,6 @@
 # TPlus Code · 开发规范
 
-日期：2026-12-26｜当前发布：v0.1.18-plus.2｜基线：pingdotgg/t3code `v0.1.18`
+日期：2026-12-28｜当前发布：v0.1.18-plus.2｜基线：pingdotgg/t3code `v0.1.18`
 分支与同步流程见 [SYNC.md](SYNC.md)，架构与开关见
 [ARCHITECTURE.md](ARCHITECTURE.md)，产品/设计见
 [PRODUCT.md](PRODUCT.md) / [DESIGN.md](DESIGN.md)。
@@ -185,6 +185,14 @@ T10 修改了 iOS 原生模块，需重建 React Native 客户端。切换低电
 - T27 在 `apps/web/src/localApi.ts` 中必须懒加载 `frostedContextMenu.ts`，避免破坏 `useRightPanelSurfaceClose.browser.test.tsx` 等单测的模块隔离。
 - T29 在 Web 侧栏顶部启用 `Working` 分区时，必须同步维护三处不变量：`Sidebar.logic.ts` 的 `sectionAtSidebarSlot` 与 `adjustInsertionSlotForTopWorkingShelf`、`Sidebar.drag.ts` 的 `hasTopWorkingShelf`/`isBottomShelfHeader`、以及 `Sidebar.tsx` 的 `Snoozed`/`Settled` `mt-auto` 与 `resolveFirstBottomShelfSelector`；在 Mobile 端 `insertThreadListShelfSpacer` 必须跳过顶部 `list-working-shelf`。
 
+### macOS Chrome 标签页共享
+
+Chrome 扩展的 `activeTab` 由用户点击扩展图标授予。自动打开弹窗不能替代此手势。联调使用隔离配置和本地测试站点，不扩大交付版的站点权限。预览端仅允许向当前原生空白访客页发放一次性授权，不把配对码写入 URL、会话历史或日志。更新未打包扩展须重新导出并在 Chrome 中重新加载。DOM 命中与控件操作在隔离环境执行，仅用户点选时允许固定函数在同一文档补充 React 组件名与源码位置。
+
+### iOS 会话附件手势
+
+原生菜单按钮本身会响应按住。用 `T3AttachmentMenuView` 先区分轻点与长按，再触发对应动作。新增原生视图后须重建 iOS 客户端。仅含 T30 的旧开发包使用系统操作表。Nitro 无该 Expo 选图模块，使用自身原生菜单打开浏览器。
+
 ### Plus 自有增强 · Antigravity 下一条提示词建议
 
 - Antigravity 预测和标题共用临时工作区。T23 的辅助配置通过链接共享 ACP 目录，清理时须从源配置目录核验会话归属，否则新版 CLI 的数据库路径会被防链接检查拒绝。
@@ -201,3 +209,9 @@ T37 复用页面时间和额度快照，不新增轮询。每组账号和窗口�
 ### iOS 原生模块校验
 
 本地和 CI 生成 IPA 后运行 `node scripts/verify-plus-ipa.ts <ipa>`，从移动端自动链接清单获取非调试 Expo 模块。类可能位于主程序或动态框架，需合并检查。评分入口先探测 ExpoStoreReview 再动态导入，缺失时跳过。
+
+### 按项目分组双行与颜色背景（Plus 自有）
+
+- `packages/shared/src/plus/projectFolderTint.ts` 使用纯算术 FNV-1a 哈希（无 Hermes 不支持的 ES2023 数组 API），优先取项目及其 `groupIconFallbacks` 中首个非 Emoji 的 `projectIcon.color`，再回退按归一化项目名映射到 17 色（排除 `gray`），保证多机同名项目三端颜色一致。
+- `packages/client-runtime/src/state/threadListLayout.ts` 在 `buildProjectFolderSections` 与 `spliceProjectFolderListItems` 统一计算 `isLastInFolder`、`folderKey` 与 `folderEnd`，并在 `projectFolderListItemsAreEqual` / `threadListRowsAreEqual` 中纳入比较；注意折叠文件夹包含当前选中会话时 `rowCount` 可为 1，必须用 `rowCount === 0 && !hasMoreRow` 而非仅凭 `collapsed` 判定标题底圆角。
+- `apps/mobile` 的 `ThreadListRow` 区分 `folderMultiline` 分支与单行 `variant === "folder"` 分支，两条渲染分支都必须挂载 `ThreadGroupTint`；iPad 分栏（`sidebarPane`）列表容器自带 `paddingHorizontal: 8`，`ThreadGroupTint` 使用 `edgeInset = 0` 且在未选中着色行去掉 Pressable 的 `borderRadius: 12` 裁剪。

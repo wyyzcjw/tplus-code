@@ -17,6 +17,10 @@ describe("plus registry", () => {
     expect(isPlusEnabled(undefined, "plus.usage.accountManagement")).toBe(true);
     expect(isPlusEnabled(undefined, "plus.mobile.unifiedEnvironments")).toBe(true);
     expect(isPlusEnabled(undefined, "plus.mobile.chatEnhancements")).toBe(true);
+    expect(isPlusEnabled(presetValues("full"), "plus.mobile.composerBrowser")).toBe(true);
+    expect(isPlusEnabled(presetValues("vanilla"), "plus.mobile.composerBrowser")).toBe(false);
+    expect(isPlusEnabled(presetValues("full"), "plus.mobile.folderMultilineRows")).toBe(true);
+    expect(isPlusEnabled(presetValues("vanilla"), "plus.mobile.folderMultilineRows")).toBe(false);
     expect(isPlusEnabled(undefined, "plus.agent.recoveryAndSafety")).toBe(true);
     expect(isPlusEnabled(undefined, "plus.workspace.safeThreadCleanup")).toBe(true);
     expect(isPlusEnabled(undefined, "plus.chat.citationRows")).toBe(true);
@@ -26,6 +30,14 @@ describe("plus registry", () => {
     expect(isPlusEnabled(undefined, "plus.workspace.providerOrder")).toBe(true);
     expect(isPlusEnabled(undefined, "plus.workspace.multiRemoteMatch")).toBe(true);
     expect(isPlusEnabled(undefined, "plus.workspace.hideHostedPromptLinks")).toBe(true);
+  });
+
+  it("requires opt-in for local Chrome even in Full", () => {
+    const id = "plus.workspace.chromeTab";
+    expect(isPlusEnabled(undefined, id)).toBe(false);
+    expect(isPlusEnabled(presetValues("full"), id)).toBe(false);
+    expect(isPlusEnabled(presetValues("vanilla"), id)).toBe(false);
+    expect(isPlusEnabled({ [id]: true }, id)).toBe(true);
   });
 
   it("stored values win, invalid values fall back to defaults", () => {

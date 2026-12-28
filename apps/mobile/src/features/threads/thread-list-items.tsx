@@ -41,6 +41,7 @@ import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import type { EnvironmentMachineKind, ScopedProjectRef } from "@t3tools/contracts/environment";
 import type { ThreadIssueLink } from "@t3tools/contracts/issue";
 import type { ThreadGroup } from "@t3tools/contracts/orchestrationV2";
+import type { ProjectIconColor } from "@t3tools/contracts/project";
 import { toServerClock } from "@t3tools/client-runtime/clock";
 import { errorDisplayMessage } from "@t3tools/client-runtime/errors";
 import { issueChoiceLabels } from "@t3tools/client-runtime/issue-presentation";
@@ -177,6 +178,7 @@ import {
 import { useScaledTextRole } from "../settings/appearance/useScaledTextRole";
 import { PullRequestGlyph } from "../pull-requests/pullRequestGlyphs";
 import { pullRequestStatus } from "../pull-requests/pullRequestStatus";
+import { buildFolderMultilineRowLayout } from "@t3tools/client-runtime/plus/folderMultilineLayout";
 import {
   resolveSidebarRowLines,
   type SidebarRowLayout,
@@ -604,6 +606,8 @@ const ThreadListProjectFolderHeader = memo(function ThreadListProjectFolderHeade
   readonly hiddenCount: number;
   readonly dot: ProjectFolderDot | null;
   readonly disabled?: boolean;
+  readonly tintColor?: ProjectIconColor | undefined;
+  readonly isLastInFolder?: boolean | undefined;
   readonly pane?: "screen" | "sidebar";
   readonly onToggle: (folderKey: string) => void;
   readonly targetProject?: EnvironmentProject | undefined;
@@ -626,7 +630,18 @@ const ThreadListProjectFolderHeader = memo(function ThreadListProjectFolderHeade
             ? gt`${{ project: scope.title }}, working`
             : scope.title;
   return (
-    <View className={cn("mt-2 flex-row items-center", sidebarPane ? "pl-3 pr-1" : "pl-5 pr-3")}>
+    <View
+      className={cn("relative mt-2 flex-row items-center", sidebarPane ? "pl-3 pr-1" : "pl-5 pr-3")}
+    >
+      {props.tintColor ? (
+        <ThreadGroupTint
+          color={props.tintColor}
+          heading
+          end={props.isLastInFolder === true}
+          fullWidthContainer
+          sidebarPane={sidebarPane}
+        />
+      ) : null}
       <Pressable
         accessibilityLabel={folderLabel}
         accessibilityRole="button"
@@ -1065,6 +1080,7 @@ export const ThreadListGroupHeader = memo(function ThreadListGroupHeader(props: 
 const ThreadListProjectFolderMoreRow = memo(function ThreadListProjectFolderMoreRow(props: {
   readonly folderKey: string;
   readonly hiddenCount: number;
+  readonly tintColor?: ProjectIconColor | undefined;
   readonly pane?: "screen" | "sidebar";
   readonly onPress: (folderKey: string) => void;
 }) {
@@ -1081,11 +1097,14 @@ const ThreadListProjectFolderMoreRow = memo(function ThreadListProjectFolderMore
       accessibilityRole="button"
       onPress={() => props.onPress(props.folderKey)}
       className={cn(
-        "min-h-9 flex-row items-center gap-2",
+        "relative min-h-9 flex-row items-center gap-2",
         sidebarPane ? "pl-[38px] pr-3" : "pl-[45px] pr-5",
       )}
       style={({ pressed }) => ({ opacity: pressed ? 0.6 : 1 })}
     >
+      {props.tintColor ? (
+        <ThreadGroupTint color={props.tintColor} end fullWidthContainer sidebarPane={sidebarPane} />
+      ) : null}
       <SymbolView
         name="chevron.down"
         size={13}
@@ -1110,17 +1129,20 @@ const ThreadListProjectFolderMoreRow = memo(function ThreadListProjectFolderMore
 export function renderThreadListProjectFolderRow(input: {
   readonly item: ThreadListProjectFolderListItem | ThreadListProjectFolderMoreListItem;
   readonly scopeByKey: ReadonlyMap<string, HomeProjectScope>;
+  readonly folderTintByKey?: ReadonlyMap<string, ProjectIconColor> | undefined;
   readonly resolveNewThreadProject: (scope: HomeProjectScope) => EnvironmentProject | undefined;
   readonly onNewThreadInProject: (project: EnvironmentProject) => void;
   readonly onToggle: (folderKey: string) => void;
   readonly onToggleShowAll: (folderKey: string) => void;
   readonly pane: "screen" | "sidebar";
 }) {
+  const tintColor = input.folderTintByKey?.get(input.item.folderKey);
   if (input.item.type === "list-project-folder-more") {
     return (
       <ThreadListProjectFolderMoreRow
         folderKey={input.item.folderKey}
         hiddenCount={input.item.hiddenCount}
+        tintColor={tintColor}
         onPress={input.onToggleShowAll}
         pane={input.pane}
       />
@@ -1138,6 +1160,8 @@ export function renderThreadListProjectFolderRow(input: {
       hiddenCount={input.item.hiddenCount}
       dot={input.item.dot}
       disabled={input.item.disabled}
+      tintColor={tintColor}
+      isLastInFolder={input.item.isLastInFolder}
       onToggle={input.onToggle}
       targetProject={targetProject}
       onNewThreadInProject={input.onNewThreadInProject}
@@ -1481,8 +1505,13 @@ export const ThreadListRow = memo(function ThreadListRow(props: {
   readonly groupEnd?: boolean;
   /** The group holds the selected thread, which brightens its connector. */
   readonly groupActive?: boolean;
+  /** Boring-mode project folder tint color, when project folder tinting is active. */
+  readonly folderTint?: ProjectIconColor | undefined;
+  /** The last visible row of its project folder (no Show more/less row beneath it). */
+  readonly folderEnd?: boolean;
   readonly thread: EnvironmentThreadShell;
   readonly variant: ThreadListVariant;
+  readonly folderMultiline?: boolean;
   readonly hasQueuedMessages?: boolean;
   readonly snoozed?: boolean;
   readonly pinned?: boolean;
@@ -1589,6 +1618,7 @@ export const ThreadListRow = memo(function ThreadListRow(props: {
   const selectionMode = props.selectionMode === true;
   const multiSelected = selectionMode && props.multiSelected === true;
   const inFolder = variant === "folder";
+  const folderMultiline = inFolder && props.folderMultiline === true && !props.outline;
   const dormant = useSwipeRowDormant(props.activationKey);
 
   const { providerStack, providerIconUrl } = useMemo(() => {
@@ -2456,6 +2486,7 @@ export const ThreadListRow = memo(function ThreadListRow(props: {
   const replacesProjectIcon =
     selectionMode &&
     !grouped &&
+    !folderMultiline &&
     Boolean(props.project) &&
     VISIBLE_ROW_LINES.some((line) => rowLayout[line].some((token) => token.id === "projectIcon"));
   const checkboxSize =
@@ -2469,7 +2500,9 @@ export const ThreadListRow = memo(function ThreadListRow(props: {
       importantForAccessibility="no-hide-descendants"
       className="justify-center"
       style={
-        variant === "card" && !replacesProjectIcon ? { height: metrics.titleLineHeight } : undefined
+        (variant === "card" || folderMultiline) && !replacesProjectIcon
+          ? { height: metrics.titleLineHeight }
+          : undefined
       }
     >
       <View
@@ -2501,7 +2534,11 @@ export const ThreadListRow = memo(function ThreadListRow(props: {
     <ThreadRowLines
       content={rowItemContent}
       layout={
-        props.outline ? threadGroupRowLayout(props.outline.differences, rowLayout) : rowLayout
+        props.outline
+          ? threadGroupRowLayout(props.outline.differences, rowLayout)
+          : folderMultiline
+            ? buildFolderMultilineRowLayout(rowLayout)
+            : rowLayout
       }
       projectIconReplacement={replacesProjectIcon ? selectionCheckbox : undefined}
       error={
@@ -2613,14 +2650,23 @@ export const ThreadListRow = memo(function ThreadListRow(props: {
 
   const selectionHint = multiSelected ? gt`Deselects this thread.` : gt`Selects this thread.`;
   const rowBackgroundClassName = rowAppearance.className;
+  const folderTintOverlay = !props.outline?.color ? props.folderTint : undefined;
+  const flattenSidebarRadius =
+    sidebarPane && folderTintOverlay !== undefined && !selected && !multiSelected
+      ? { borderRadius: 0 }
+      : undefined;
   const cardStyle =
     multiSelected && !selected
       ? { ...rowAppearance.cardStyle, backgroundColor: theme["--color-thread-hover"] }
-      : rowAppearance.cardStyle;
+      : flattenSidebarRadius
+        ? { ...rowAppearance.cardStyle, ...flattenSidebarRadius }
+        : rowAppearance.cardStyle;
   const slimStyle =
     multiSelected && !selected
       ? { ...rowAppearance.style, backgroundColor: theme["--color-thread-hover"] }
-      : rowAppearance.style;
+      : flattenSidebarRadius
+        ? { ...rowAppearance.style, ...flattenSidebarRadius }
+        : rowAppearance.style;
 
   // Without a swipeable, Pressable treats a drag across the row as a tap.
   const pressStartX = useRef<number | null>(null);
@@ -2646,7 +2692,9 @@ export const ThreadListRow = memo(function ThreadListRow(props: {
   // iOS exposes the menu around the row to VoiceOver, not the row, so both carry the actions.
   const rowAccessibility = (swipe?: ThreadSwipeAccessibility) => ({
     accessibilityActions: [
-      ...(variant === "card" || props.outline ? rowAccessibilityActions : slimAccessibilityActions),
+      ...(variant === "card" || props.outline || folderMultiline
+        ? rowAccessibilityActions
+        : slimAccessibilityActions),
       ...(swipe?.accessibilityActions ?? []),
     ],
     onAccessibilityAction: (event: AccessibilityActionEvent) => {
@@ -2660,7 +2708,7 @@ export const ThreadListRow = memo(function ThreadListRow(props: {
     },
   });
   const rowContent = (close: () => void, accessibility?: ReturnType<typeof rowAccessibility>) =>
-    variant === "card" || props.outline ? (
+    variant === "card" || props.outline || folderMultiline ? (
       <RowPressable
         key={`${thread.environmentId}:${thread.id}`}
         interactionClassName={rowAppearance.interactionClassName}
@@ -2677,10 +2725,20 @@ export const ThreadListRow = memo(function ThreadListRow(props: {
         accessibilityState={selectionMode ? { checked: multiSelected } : { selected }}
         {...accessibility}
         {...rowPress(close)}
-        style={cardStyle}
+        style={folderMultiline ? slimStyle : cardStyle}
       >
         {props.outline?.color ? (
-          <ThreadGroupTint color={props.outline.color} end={props.groupEnd === true} />
+          <ThreadGroupTint
+            color={props.outline.color}
+            end={props.groupEnd === true}
+            sidebarPane={sidebarPane}
+          />
+        ) : folderTintOverlay ? (
+          <ThreadGroupTint
+            color={folderTintOverlay}
+            end={props.folderEnd === true}
+            sidebarPane={sidebarPane}
+          />
         ) : null}
         {grouped ? (
           <ThreadGroupRail
@@ -2689,14 +2747,26 @@ export const ThreadListRow = memo(function ThreadListRow(props: {
             sidebarPane={sidebarPane}
           />
         ) : null}
-        {sidebarPane ? (
+        {folderMultiline ? (
+          <View
+            className={cn(
+              "py-2",
+              sidebarPane
+                ? THREAD_LIST_SIDEBAR_FOLDER_ROW_CONTENT_CLASS_NAME
+                : THREAD_LIST_FOLDER_ROW_CONTENT_CLASS_NAME,
+            )}
+          >
+            {selectableCardContent}
+          </View>
+        ) : sidebarPane ? (
           selectableCardContent
         ) : (
           <View>
             <View className={THREAD_LIST_ROW_CONTENT_CLASS_NAME}>{selectableCardContent}</View>
             {THREAD_LIST_ROW_DIVIDERS &&
             props.showTrailingDivider !== false &&
-            (!grouped || props.groupEnd) ? (
+            (!grouped || props.groupEnd) &&
+            (!folderTintOverlay || props.folderEnd) ? (
               <View className="ml-5 h-px bg-border-subtle" />
             ) : null}
           </View>
@@ -2718,6 +2788,13 @@ export const ThreadListRow = memo(function ThreadListRow(props: {
         {...rowPress(close)}
         style={slimStyle}
       >
+        {folderTintOverlay ? (
+          <ThreadGroupTint
+            color={folderTintOverlay}
+            end={props.folderEnd === true}
+            sidebarPane={sidebarPane}
+          />
+        ) : null}
         <View
           style={syncDimmed ? SYNC_DIMMED_STYLE : undefined}
           className={cn(
@@ -2895,7 +2972,7 @@ export const ThreadListRow = memo(function ThreadListRow(props: {
           dormant={dormant}
           threadKey={`${thread.environmentId}:${thread.id}`}
           backgroundColor={rowAppearance.swipeBackgroundColor}
-          compactActions={variant !== "card"}
+          compactActions={variant !== "card" && !folderMultiline}
           containerStyle={swipeContainerStyle}
           enableTrackpadSwipe
           fullSwipeAction={buttons.primary === null ? "none" : "primary"}

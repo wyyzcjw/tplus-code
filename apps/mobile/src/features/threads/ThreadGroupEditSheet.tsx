@@ -30,20 +30,30 @@ export function ThreadGroupTint(props: {
   readonly color: ProjectIconColor;
   readonly heading?: boolean;
   readonly end: boolean;
+  readonly fullWidthContainer?: boolean;
+  readonly sidebarPane?: boolean;
 }) {
   const { colorScheme } = useControlTheme();
   const enabled = useAtomValue(
     mobilePreferencesAtom,
     (prefs) => AsyncResult.isSuccess(prefs) && prefs.value.sidebarThreadGroupTint === true,
   );
+  const edgeInset = props.sidebarPane ? 0 : 8;
+  const left = props.fullWidthContainer
+    ? edgeInset
+    : edgeInset - THREAD_LIST_GROUP_INSETS.marginLeft;
+  const right =
+    props.heading || props.fullWidthContainer
+      ? edgeInset
+      : edgeInset - THREAD_LIST_GROUP_INSETS.marginLeft;
   return enabled ? (
     <View
       pointerEvents="none"
       className="absolute inset-y-0"
       style={{
         opacity: colorScheme === "dark" ? 0.1 : 0.08,
-        left: 8 - THREAD_LIST_GROUP_INSETS.marginLeft,
-        right: props.heading ? 8 : 8 - THREAD_LIST_GROUP_INSETS.marginLeft,
+        left,
+        right,
         backgroundColor: PROJECT_ICON_COLORS[props.color],
         borderTopLeftRadius: props.heading ? 10 : 0,
         borderTopRightRadius: props.heading ? 10 : 0,

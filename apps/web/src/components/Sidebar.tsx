@@ -10,6 +10,9 @@ import type { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
 import type { ScopedProjectRef, ScopedThreadRef } from "@t3tools/contracts/environment";
 import type { ContextMenuSource } from "@t3tools/contracts/ipc";
 import type { ThreadGroup } from "@t3tools/contracts/orchestrationV2";
+import type { ProjectIconColor } from "@t3tools/contracts/project";
+import { groupIconFallbacks } from "@t3tools/client-runtime/state/project-grouping";
+import { resolveProjectFolderTintColor } from "@t3tools/shared/plus/projectFolderTint";
 import {
   dropThreadContext,
   endThreadContextDrag,
@@ -108,7 +111,7 @@ import {
   type AtomCommandResult,
 } from "@t3tools/client-runtime/state/runtime";
 import { isElectron } from "../env";
-import { groupIconColor } from "../projectIconColors";
+import { groupIconColor, projectIconTintClassName } from "../projectIconColors";
 import {
   resolveShortcutCommand,
   shortcutLabelForCommand,
@@ -1155,6 +1158,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
   );
   const folderRowsMultiline = useClientSettings((settings) => settings.boringSidebarMultilineRows);
   const groupTintEnabled = useClientSettings((settings) => settings.sidebarThreadGroupTint);
+  const projectFolderTintEnabled = usePlusFlag(null, "plus.workspace.projectFolderTint");
   const storedRowLayout = useClientSettings((settings) => settings.sidebarRowLayout);
   const newThreadContext = useHandleNewThread();
   // Row callbacks capture only the handler; the rest of the context changes with the route.
@@ -4166,6 +4170,8 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                       section: SidebarSection,
                       // The tree row of the project folder this row sits in.
                       folderRow?: string,
+                      folderTint?: ProjectIconColor,
+                      lastInFolder?: boolean,
                     ) => {
                       const threadKey = scopedThreadKey(
                         scopeThreadRef(thread.environmentId, thread.id),
@@ -4200,7 +4206,9 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                             projectFolders !== null
                           }
                           lastInGroup={
-                            outline?.collapsed === true || outline?.members.at(-1) === thread
+                            outline
+                              ? outline.collapsed === true || outline.members.at(-1) === thread
+                              : lastInFolder
                           }
                           followsGroupDrag={outline !== undefined && outline === draggedOutline}
                           dragInGroup={
@@ -4211,7 +4219,11 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                           }
                           activeGroup={outline?.active}
                           groupTint={
-                            groupTintEnabled ? groupIconColor(outline?.group.icon) : undefined
+                            outline
+                              ? groupTintEnabled
+                                ? groupIconColor(outline.group.icon)
+                                : undefined
+                              : folderTint
                           }
                           layout={rowLayout}
                           section={section}
@@ -4409,12 +4421,26 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                         for (const folder of projectFolders) {
                           const folderRow = sidebarFolderRowId(folder.group.projectKey);
                           const showMore = !folder.collapsed && folder.hiddenThreads.length > 0;
+                          const hasMoreRow = showMore || folder.canShowLess;
+                          const folderTint =
+                            groupTintEnabled && projectFolderTintEnabled
+                              ? resolveProjectFolderTintColor({
+                                  displayName: folder.group.displayName,
+                                  projectIcon: folder.group.projectIcon,
+                                  fallbackIcons: groupIconFallbacks(
+                                    folder.group.memberProjects,
+                                    folder.group,
+                                  ).map((project) => project.projectIcon),
+                                })
+                              : undefined;
                           items.push(
                             <SidebarProjectFolderHeader
                               key={`project-folder:${folder.group.projectKey}`}
                               group={folder.group}
                               collapsed={folder.collapsed}
                               hiddenThreads={folder.hiddenThreads}
+                              tint={folderTint}
+                              roundedBottom={folder.threads.length === 0 && !hasMoreRow}
                               onDragProject={manualProjectOrder ? setDraggedProjectKey : undefined}
                               draggedProject={draggedProject}
                               onDropProject={dropProject}
@@ -4423,14 +4449,30 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                               onContextMenu={handleProjectFolderContextMenu}
                             />,
                           );
-                          for (const thread of folder.threads) {
-                            items.push(renderThreadRow(thread, "active", folderRow));
+                          for (let index = 0; index < folder.threads.length; index += 1) {
+                            const thread = folder.threads[index]!;
+                            items.push(
+                              renderThreadRow(
+                                thread,
+                                "active",
+                                folderRow,
+                                folderTint,
+                                !hasMoreRow && index === folder.threads.length - 1,
+                              ),
+                            );
                           }
-                          if (showMore || folder.canShowLess) {
+                          if (hasMoreRow) {
                             items.push(
                               <li
                                 key={`project-folder-more:${folder.group.projectKey}`}
-                                className="list-none"
+                                className={cn(
+                                  "list-none",
+                                  folderTint &&
+                                    cn(
+                                      "relative isolate before:pointer-events-none before:absolute before:inset-x-0 before:-top-px before:bottom-0 before:-z-10 before:rounded-b-md",
+                                      projectIconTintClassName(folderTint),
+                                    ),
+                                )}
                               >
                                 <button
                                   type="button"

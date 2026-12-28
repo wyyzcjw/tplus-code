@@ -1,6 +1,9 @@
 import { isThreadNeedsDecision } from "@t3tools/client-runtime/plus/safeCleanup";
 import { machineScopes, type Organization } from "@t3tools/client-runtime/plus/threadLayout";
 import { applyCustomOrder } from "@t3tools/shared/plus/usageModelPresentation";
+import { resolveProjectFolderTintColor } from "@t3tools/shared/plus/projectFolderTint";
+import { groupIconFallbacks } from "@t3tools/client-runtime/state/project-grouping";
+import type { ProjectIconColor } from "@t3tools/contracts/project";
 import { useNitroEnvironmentPrefs } from "../../plus/environments/PlusNitroEnvironmentsView.tsx";
 import { useAnyNitroPlusFlag } from "../../plus/useNitroPlusFlag.ts";
 import { serverEnvironment as plusServer } from "../../state/server.ts";
@@ -246,6 +249,8 @@ type Rows = {
     readonly collapsed: boolean;
     readonly hiddenCount: number;
     readonly dot: ProjectFolderDot | null;
+    readonly tintColor?: ProjectIconColor | undefined;
+    readonly isLastInFolder: boolean;
     readonly newThreadProjectKey?: string;
     readonly sidebarPane: boolean;
     readonly onToggle: () => void;
@@ -253,6 +258,7 @@ type Rows = {
   };
   projectFolderMore: {
     readonly hiddenCount: number;
+    readonly tintColor?: ProjectIconColor | undefined;
     readonly onPress: () => void;
     readonly sidebarPane: boolean;
   };
@@ -437,10 +443,13 @@ const rowContent: NonNullable<ListDataSourceConfig<Rows>["isContentEqualByType"]
     left.data.collapsed === right.data.collapsed &&
     left.data.hiddenCount === right.data.hiddenCount &&
     left.data.dot === right.data.dot &&
+    left.data.tintColor === right.data.tintColor &&
+    left.data.isLastInFolder === right.data.isLastInFolder &&
     left.data.newThreadProjectKey === right.data.newThreadProjectKey &&
     left.data.sidebarPane === right.data.sidebarPane,
   projectFolderMore: (left, right) =>
     left.data.hiddenCount === right.data.hiddenCount &&
+    left.data.tintColor === right.data.tintColor &&
     left.data.sidebarPane === right.data.sidebarPane,
   shelf: (left, right) =>
     left.data.count === right.data.count &&
@@ -984,6 +993,10 @@ function ChatsContent() {
   const now = useThreadListNow(threads, focused);
   const layoutTime = threadListLayoutTime({ threads, now, searchQuery: query });
   const workingThreadsTop = useAnyNitroPlusFlag("plus.workspace.workingThreadsTop", true);
+  const folderMultilineEnabled =
+    useAnyNitroPlusFlag("plus.mobile.folderMultilineRows", true) &&
+    preferences.plusFolderMultilineRows;
+  const projectFolderTintEnabled = useAnyNitroPlusFlag("plus.workspace.projectFolderTint", true);
   const workingShelfPosition = workingThreadsTop ? "top" : "bottom";
   const workingShelfEnabled =
     (organization === "default" ||
@@ -1032,6 +1045,23 @@ function ChatsContent() {
     preferences.threadListCollapsedProjectFolders,
     showAllFolderKeys,
   ]);
+  const folderTintByKey = useMemo(() => {
+    if (!projectFolderTintEnabled || folderScopeByKey.size === 0) return undefined;
+    const map = new Map<string, ProjectIconColor>();
+    for (const [key, scope] of folderScopeByKey) {
+      map.set(
+        key,
+        resolveProjectFolderTintColor({
+          displayName: scope.title,
+          projectIcon: scope.representative.projectIcon,
+          fallbackIcons: groupIconFallbacks(scope.projects, scope.representative).map(
+            (project) => project.projectIcon,
+          ),
+        }),
+      );
+    }
+    return map;
+  }, [folderScopeByKey, projectFolderTintEnabled]);
   // A thread can stop working when the threads change, or when its exit grace expires.
   const inboxVersion = useSyncExternalStoreWhileVisible(
     threadListInboxReturns.subscribe,
@@ -1450,6 +1480,7 @@ function ChatsContent() {
         threadSwipes: preferences.threadSwipes,
         titleQuery: searchQuery,
         rowLayout: threadRowLayout,
+        folderMultiline: folderMultilineEnabled,
         selected: selectedThreadKey === `${environmentId}:${thread.id}`,
         selectionMode,
         multiSelected: selectedThreadKeys?.has(`${environmentId}:${thread.id}`) ?? false,
@@ -1478,6 +1509,7 @@ function ChatsContent() {
       rowSearchQuery,
       searchQuery,
       threadRowLayout,
+      folderMultilineEnabled,
       preferences.threadSwipes,
       selectedThreadKey,
       selectionMode,
@@ -1670,6 +1702,9 @@ function ChatsContent() {
             item: entry,
             context: contextFor(entry),
             jumpHint: jumpHintByKey?.get(entry.key),
+            folderTint: entry.item.folderKey
+              ? folderTintByKey?.get(entry.item.folderKey)
+              : undefined,
           },
         });
       } else if (entry.type === "list-group") {
@@ -1729,6 +1764,8 @@ function ChatsContent() {
             collapsed: entry.collapsed,
             hiddenCount: entry.hiddenCount,
             dot: entry.dot,
+            tintColor: folderTintByKey?.get(entry.folderKey),
+            isLastInFolder: entry.isLastInFolder,
             sidebarPane: inSidebar,
             onToggle: () => toggleProjectFolder(entry.folderKey),
             ...(targetProject
@@ -1745,6 +1782,7 @@ function ChatsContent() {
           key: entry.key,
           data: {
             hiddenCount: entry.hiddenCount,
+            tintColor: folderTintByKey?.get(entry.folderKey),
             sidebarPane: inSidebar,
             onPress: () => toggleProjectFolderShowAll(entry.folderKey),
           },
@@ -1834,6 +1872,7 @@ function ChatsContent() {
     settlementEnvironmentIds,
     snoozeEnvironmentIds,
     folderScopeByKey,
+    folderTintByKey,
     preferredFolderProjectRef,
     toggleProjectFolder,
     toggleThreadGroup,

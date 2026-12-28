@@ -12,6 +12,7 @@ import {
   threadGroupPinnable,
   type ThreadGroupDestination,
 } from "@t3tools/client-runtime/state/thread-groups";
+import type { ProjectIconColor } from "@t3tools/contracts/project";
 import type { SnoozePresetSetting } from "@t3tools/contracts/settings";
 import { flattenThemeColor, themeColorWithAlpha } from "@t3tools/shared/mobileTheme";
 import { msg, plural, part } from "gt-i18n";
@@ -427,6 +428,8 @@ export function ProjectFolderHeader(props: {
   readonly collapsed: boolean;
   readonly hiddenCount: number;
   readonly dot: ProjectFolderDot | null;
+  readonly tintColor?: ProjectIconColor | undefined;
+  readonly isLastInFolder?: boolean | undefined;
   readonly onToggle: () => void;
   readonly onNewThread?: (() => void) | undefined;
   readonly sidebarPane?: boolean;
@@ -447,6 +450,14 @@ export function ProjectFolderHeader(props: {
         paddingRight: sidebarPane ? 10 : 12,
       }}
     >
+      {props.tintColor ? (
+        <ThreadGroupTint
+          color={props.tintColor}
+          heading
+          end={props.isLastInFolder === true}
+          inset={sidebarPane ? 0 : 8}
+        />
+      ) : null}
       <Pressable
         onPress={props.onToggle}
         layout={{
@@ -519,6 +530,7 @@ export function ProjectFolderHeader(props: {
 
 export function ProjectFolderMoreRow(props: {
   readonly hiddenCount: number;
+  readonly tintColor?: ProjectIconColor | undefined;
   readonly onPress: () => void;
   readonly sidebarPane?: boolean;
 }) {
@@ -539,6 +551,9 @@ export function ProjectFolderMoreRow(props: {
         paddingRight: sidebarPane ? SIDEBAR_EDGE_INSET : 20,
       }}
     >
+      {props.tintColor ? (
+        <ThreadGroupTint color={props.tintColor} end inset={sidebarPane ? 0 : 8} />
+      ) : null}
       <Icon name={count === 0 ? "chevron.up" : "chevron.down"} size={13} color={color} />
       <Text fontSize={14} color={color} layout={{ flex: 1 }}>
         {count > 0

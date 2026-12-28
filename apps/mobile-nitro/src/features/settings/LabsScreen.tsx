@@ -10,6 +10,7 @@ import { msg } from "gt-i18n";
 import { Platform } from "nitro-ui-core";
 import { Text, View } from "nitro-ui-renderer";
 
+import { useAnyNitroPlusFlag } from "../../plus/useNitroPlusFlag.ts";
 import { useMessages } from "../../i18n/messages.ts";
 import { environmentPresentations } from "../../state/environments.ts";
 import {
@@ -66,6 +67,14 @@ export function LabsScreen() {
   const noticeDismissed = useAtomValue(preferencesAtom, (prefs) => prefs.labsWarningAccepted);
   const groupTint = useAtomValue(preferencesAtom, (prefs) => prefs.sidebarThreadGroupTint);
   const boringSidebarEnabled = useAtomValue(preferencesAtom, (prefs) => prefs.boringSidebarEnabled);
+  const folderMultilineFeatureEnabled = useAnyNitroPlusFlag(
+    "plus.mobile.folderMultilineRows",
+    true,
+  );
+  const plusFolderMultilineRows = useAtomValue(
+    preferencesAtom,
+    (prefs) => prefs.plusFolderMultilineRows,
+  );
   const environments = useConnectedEnvironments();
   const threadGroups = environments.filter(
     (entry) => entry.config.environment.capabilities.threadGroups,
@@ -82,17 +91,36 @@ export function LabsScreen() {
       <GroupedSection
         key="sidebar"
         title={m(msg("Sidebar"))}
-        footer={m(
-          msg(
-            "Group sidebar threads into project folders. Pinned threads stay on top, and Snoozed and Settled stay below the folders.",
-          ),
-        )}
+        footer={
+          folderMultilineFeatureEnabled && boringSidebarEnabled
+            ? `${m(
+                msg(
+                  "Group sidebar threads into project folders. Pinned threads stay on top, and Snoozed and Settled stay below the folders.",
+                ),
+              )} ${m(
+                msg(
+                  "Show folder threads on two lines: the title, then the items you place on the sidebar thread card in Appearance.",
+                ),
+              )}`
+            : m(
+                msg(
+                  "Group sidebar threads into project folders. Pinned threads stay on top, and Snoozed and Settled stay below the folders.",
+                ),
+              )
+        }
       >
         <ToggleRow
           title={m(msg("Boring sidebar (group by project)"))}
           value={boringSidebarEnabled}
           onChange={(value) => void savePreferences({ boringSidebarEnabled: value })}
         />
+        {folderMultilineFeatureEnabled && boringSidebarEnabled ? (
+          <ToggleRow
+            title={m(msg("Two-line folder rows"))}
+            value={plusFolderMultilineRows}
+            onChange={(value) => void savePreferences({ plusFolderMultilineRows: value })}
+          />
+        ) : null}
         <ToggleRow
           title={m(msg("Group color background"))}
           value={groupTint}

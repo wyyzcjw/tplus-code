@@ -722,6 +722,10 @@ export const Composer = memo(function Composer(props: {
     dictationEnabled,
     showVoiceInputButton,
   } = useAtomValue(preferencesAtom);
+  const composerBrowser = useNitroPlusFlag(
+    props.threadRef.environmentId,
+    "plus.mobile.composerBrowser",
+  );
   const chatEnhancementsEnabled = useNitroPlusFlag(
     props.threadRef.environmentId,
     "plus.mobile.chatEnhancements",
@@ -1810,6 +1814,9 @@ export const Composer = memo(function Composer(props: {
   const attachButton = (
     <AttachButton
       environmentId={environmentId}
+      {...(Platform.OS === "ios" && composerBrowser
+        ? { onOpenBrowser: () => navigation.push("ThreadLocalPreview", { environmentId, url: "" }) }
+        : {})}
       size={BUTTON}
       enabled={editable}
       supportsFiles={supportsFiles}

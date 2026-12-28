@@ -1,6 +1,6 @@
 # TPlus Code · 特性注册表
 
-日期：2026-12-27（当前发布 `v0.1.18-plus.2`）｜基线：pingdotgg/t3code `v0.1.18`（stable，不跟 nightly；三方机器可读基线见 [baselines.json](baselines.json)）
+日期：2026-12-28（当前发布 `v0.1.18-plus.2`）｜基线：pingdotgg/t3code `v0.1.18`（stable，不跟 nightly；三方机器可读基线见 [baselines.json](baselines.json)）
 范围经用户确认：**E 组（E1–E11）+ T 组（T1–T39，含 T6 同步保护）+ Plus 自有增强**；2026-12-21 起长期规划**完全去除 S 组（zds-xiaoxin/stardust）复刻**，A 组其他衍生仓库亦不纳入。
 
 > **自动化接手导航**：项目级 Agent 技能位于 [.agents/skills/](../../.agents/skills/)：
@@ -19,14 +19,14 @@
 
 ## 已确认特性清单
 
-| 来源      | 功能数 | 注册配置项 | 统计说明                                        |
-| --------- | -----: | ---------: | ----------------------------------------------- |
-| enhancer  |     11 |         24 | E4 的模型选择与强度滑块采用 enhancer 双视图     |
-| t4code    |     39 |         40 | T6 仅用于开发与 CI，T20 和 T25 各含一个子开关   |
-| Plus 自有 |      2 |          2 | 任务列表自动展开、Antigravity 下一条提示词建议  |
-| 合计      |     52 |         66 | 共 52 项独立特性，其中 51 项面向用户（不含 T6） |
+| 来源      | 功能数 | 注册配置项 | 统计说明                                                                                 |
+| --------- | -----: | ---------: | ---------------------------------------------------------------------------------------- |
+| enhancer  |     11 |         24 | E4 的模型选择与强度滑块采用 enhancer 双视图                                              |
+| t4code    |     39 |         40 | T6 仅用于开发与 CI，T20 和 T25 各含一个子开关                                            |
+| Plus 自有 |      6 |          6 | 任务列表展开、提示词建议、iOS 浏览器入口、macOS Chrome、移动双行文件夹、项目文件夹背景色 |
+| 合计      |     56 |         70 | 共 56 项独立特性，其中 55 项面向用户（不含 T6）                                          |
 
-[开关明细](ARCHITECTURE.md#开关注册表)按 [PLUS_SWITCHES](../../apps/web/src/plus/registry.ts) 的独立 ID 统计，包含子开关和单选项，不含附加参数。Full 使用默认值，Ultracode、负载三环、浮窗、草稿同步、停滞提醒、隐藏来源注记和 Antigravity 预测默认关闭。
+[开关明细](ARCHITECTURE.md#开关注册表)按 [PLUS_SWITCHES](../../apps/web/src/plus/registry.ts) 的独立 ID 统计，包含子开关和单选项，不含附加参数。Full 使用默认值，Ultracode、负载三环、浮窗、草稿同步、停滞提醒、隐藏来源注记、Antigravity 预测和 macOS Chrome 连接默认关闭。
 
 规模：S ≤ 约 500 行级 / M 约 500–3000 行级 / L > 3000 行级或改核心状态。
 风险：与上游后续 stable 同步时的冲突风险。
@@ -93,10 +93,14 @@
 
 ### Plus 自有增强
 
-| 编号 | 特性                         | 开关 ID                                   | 涉及模块                                                           | 冲突风险 | 状态         |
-| ---- | ---------------------------- | ----------------------------------------- | ------------------------------------------------------------------ | -------- | ------------ |
-| Plus | Antigravity 下一条提示词建议 | `plus.agent.antigravityPromptSuggestions` | `apps/server/src/plus/antigravity/promptSuggestion.ts`、ACP 适配器 | 中       | Beta，默认关 |
-| Plus | 对话任务列表展开             | `plus.chat.expandTasks`                   | Web 时间线任务列表渲染                                             | 低       | 已落地       |
+| 编号 | 特性                         | 开关 ID                                   | 涉及模块                                                                           | 冲突风险 | 状态         |
+| ---- | ---------------------------- | ----------------------------------------- | ---------------------------------------------------------------------------------- | -------- | ------------ |
+| Plus | macOS Chrome 交互与元素标注  | `plus.workspace.chromeTab`                | 桌面端扩展与本机连接、Web 预览面板                                                 | 中       | Beta，默认关 |
+| Plus | iOS 内置浏览器入口           | `plus.mobile.composerBrowser`             | 会话附件菜单、`ThreadLocalPreview`                                                 | 低       | 未发布       |
+| Plus | 移动端双行文件夹列表         | `plus.mobile.folderMultilineRows`         | `packages/client-runtime/src/plus/folderMultilineLayout.ts`、双移动端设置与列表行  | 低–中    | 未发布       |
+| Plus | 项目文件夹颜色背景           | `plus.workspace.projectFolderTint`        | `packages/shared/src/plus/projectFolderTint.ts`、`threadListLayout.ts`、Web/双移动 | 低–中    | 未发布       |
+| Plus | Antigravity 下一条提示词建议 | `plus.agent.antigravityPromptSuggestions` | `apps/server/src/plus/antigravity/promptSuggestion.ts`、ACP 适配器                 | 中       | Beta，默认关 |
+| Plus | 对话任务列表展开             | `plus.chat.expandTasks`                   | Web 时间线任务列表渲染                                                             | 低       | 已落地       |
 
 ### S 组 · zds-xiaoxin/stardust（已从长期规划移除）
 

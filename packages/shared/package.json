@@ -229,7 +229,8 @@
     "./plus/repositoryIdentityMatch": "./src/plus/repositoryIdentityMatch.ts",
     "./plus/imageCitations": "./src/plus/imageCitations.ts",
     "./plus/favoriteModelOrder": "./src/plus/favoriteModelOrder.ts",
-    "./plus/mentionMenuPrefs": "./src/plus/mentionMenuPrefs.ts"
+    "./plus/mentionMenuPrefs": "./src/plus/mentionMenuPrefs.ts",
+    "./plus/projectFolderTint": "./src/plus/projectFolderTint.ts"
   },
   "dependencies": {
     "@noble/curves": "catalog:",

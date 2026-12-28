@@ -43,6 +43,13 @@ const FILES_MENU_ITEM = {
   on: false,
   systemImage: "folder",
 } as const;
+const BROWSER_MENU_ITEM = {
+  id: "browser",
+  title: msg("In-app browser"),
+  group: "",
+  on: false,
+  systemImage: "globe",
+} as const;
 const SECRET_MENU_ITEM = {
   id: "secret",
   title: msg("Add Secret"),
@@ -61,6 +68,7 @@ export function AttachButton(props: {
   readonly onPick: (source: "media" | "camera" | "files") => void;
   /** Present when the environment can keep a key out of chat. */
   readonly onAddSecret?: () => void;
+  readonly onOpenBrowser?: () => void;
 }) {
   const theme = useTheme();
   const m = useMessages();
@@ -78,12 +86,16 @@ export function AttachButton(props: {
           return true;
         })
       : baseItems),
+    ...(props.onOpenBrowser ? [BROWSER_MENU_ITEM] : []),
     ...(props.onAddSecret ? [SECRET_MENU_ITEM] : []),
   ];
   if (items.length === 0) {
     return <View layout={{ width: 10, height: props.size }} />;
   }
-  const single = chatEnhancementsEnabled && items.length === 1 ? items[0] : undefined;
+  const single =
+    chatEnhancementsEnabled && items.length === 1 && items[0]?.id !== "browser"
+      ? items[0]
+      : undefined;
   if (single) {
     return (
       <Pressable
@@ -124,7 +136,8 @@ export function AttachButton(props: {
           }))}
           onSelect={(id) => {
             const item = items.find((candidate) => candidate.id === id);
-            if (item?.id === "secret") props.onAddSecret?.();
+            if (item?.id === "browser") props.onOpenBrowser?.();
+            else if (item?.id === "secret") props.onAddSecret?.();
             else if (item !== undefined) props.onPick(item.id);
           }}
         />

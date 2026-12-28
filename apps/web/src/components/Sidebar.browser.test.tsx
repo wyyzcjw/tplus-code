@@ -24,6 +24,8 @@ import { DEFAULT_CLIENT_SETTINGS, DEFAULT_SERVER_SETTINGS } from "@t3tools/contr
 import { SourceControlProviderKind } from "@t3tools/contracts/sourceControl";
 import { resolveSidebarRowLayout } from "./sidebar/sidebarRowLayout";
 import { isMacPlatform } from "@t3tools/shared/keybindings";
+import { hashProjectNameToTintColor } from "@t3tools/shared/plus/projectFolderTint";
+import { projectIconTintClassName } from "../projectIconColors";
 import { RegistryContext } from "@effect/atom-react";
 import * as Atom from "effect/reactivity/Atom";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
@@ -1841,4 +1843,85 @@ describe("sidebar thread project name", () => {
       .element(screen.getByRole("button", { name: "Thread 0, storefront" }))
       .toBeInTheDocument();
   });
+});
+
+describe("sidebar project folder color background", () => {
+  it.each([true, false])(
+    "tints boring-sidebar project folders and rows when enabled (flag: %s)",
+    async (projectFolderTint) => {
+      const registry = AtomRegistry.make({
+        initialValues: [
+          Atom.initialValue(primaryServerSettingsAtom, {
+            ...DEFAULT_SERVER_SETTINGS,
+            plus: { "plus.workspace.projectFolderTint": projectFolderTint },
+          }),
+        ],
+      });
+      using _registry = { [Symbol.dispose]: () => registry.dispose() };
+      using stack = new DisposableStack();
+      const previousSettings = getClientSettings();
+      stack.defer(() => __setClientSettingsForTests(previousSettings));
+      __setClientSettingsForTests({
+        ...DEFAULT_CLIENT_SETTINGS,
+        boringSidebarEnabled: true,
+        sidebarThreadGroupTint: true,
+      });
+
+      const styled = {
+        ...project("styled-app"),
+        projectIcon: { kind: "lucide" as const, name: "folder-code", color: "emerald" as const },
+      };
+      const plain = project("plain-app");
+      const styledThread = threadShell(styled.id, 0);
+      const plainThread = threadShell(plain.id, 1);
+
+      vi.mocked(useProjects).mockReturnValue([styled, plain]);
+      vi.mocked(useQuietThreadShells).mockReturnValue([styledThread, plainThread]);
+      vi.mocked(useThreadRouteTarget).mockReturnValue(null);
+      stack.defer(() => vi.mocked(useProjects).mockRestore());
+      stack.defer(() => vi.mocked(useQuietThreadShells).mockRestore());
+      stack.defer(() => vi.mocked(useThreadRouteTarget).mockRestore());
+
+      await using screen = await render(
+        <RegistryContext.Provider value={registry}>
+          <SidebarProvider>
+            <Sidebar routeReveal={{ observedKey: null, pendingKey: null }} />
+          </SidebarProvider>
+        </RegistryContext.Provider>,
+      );
+
+      await expect.element(screen.getByText("Thread 0").first()).toBeVisible();
+      const folderHeaders = Array.from(
+        document.querySelectorAll<HTMLLIElement>('[data-testid="sidebar-project-folder"]'),
+      );
+      expect(folderHeaders).toHaveLength(2);
+      const styledHeader = folderHeaders.find((el) => el.textContent?.includes("styled-app"))!;
+      const plainHeader = folderHeaders.find((el) => el.textContent?.includes("plain-app"))!;
+      const styledRow = document.querySelector<HTMLLIElement>(
+        `[data-thread-item="${scopedThreadKey(scopeThreadRef(styledThread.environmentId, styledThread.id))}"]`,
+      )!;
+      const plainRow = document.querySelector<HTMLLIElement>(
+        `[data-thread-item="${scopedThreadKey(scopeThreadRef(plainThread.environmentId, plainThread.id))}"]`,
+      )!;
+
+      const emeraldClass = projectIconTintClassName("emerald").split(" ")[0]!;
+      const autoPlainClass = projectIconTintClassName(
+        hashProjectNameToTintColor("plain-app"),
+      ).split(" ")[0]!;
+
+      if (projectFolderTint) {
+        expect(styledHeader.className).toContain(emeraldClass);
+        expect(styledRow.className).toContain(emeraldClass);
+        expect(styledRow.className).toContain("before:rounded-b-md");
+        expect(plainHeader.className).toContain(autoPlainClass);
+        expect(plainRow.className).toContain(autoPlainClass);
+        expect(plainRow.className).toContain("before:rounded-b-md");
+      } else {
+        expect(styledHeader.className).not.toContain(emeraldClass);
+        expect(styledRow.className).not.toContain(emeraldClass);
+        expect(plainHeader.className).not.toContain(autoPlainClass);
+        expect(plainRow.className).not.toContain(autoPlainClass);
+      }
+    },
+  );
 });

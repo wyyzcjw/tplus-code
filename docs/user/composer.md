@@ -30,6 +30,8 @@ The composer renders Markdown live as you type and reveals raw markers when your
 
 ## Attach files
 
+On iOS, tap **+** to take a photo, select photos or files, or open the **In-app browser**. Long-press **+** to select recent photos in the quick photo sheet. The browser opens with an empty address bar. Enter a website or a local address such as `localhost:5173` to reach the current environment through its preview tunnel.
+
 Attach up to **100 files** per message:
 
 - **Images**: Up to 10 MiB each, 80 MiB total per message. HEIC/HEIF photos are converted to JPEG, and oversized photos are resized automatically.

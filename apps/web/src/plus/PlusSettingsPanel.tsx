@@ -101,6 +101,8 @@ export function PlusSettingsPanel() {
           {PLUS_SWITCHES.filter(
             (entry) =>
               entry.pack === pack.id &&
+              (entry.id !== "plus.workspace.chromeTab" ||
+                Boolean(window.desktopBridge?.preview?.pairChrome)) &&
               !(narrowWindow && entry.id === "plus.workspace.floatingPanels"),
           ).map((entry) => (
             <Fragment key={entry.id}>

@@ -14,7 +14,7 @@ import { useEnvironmentPreviewTunnelOff } from "../../state/entities";
 import { useEnvironments } from "../../state/environments";
 import { useAppearancePreferences } from "../settings/appearance/AppearancePreferencesProvider";
 import { BrowserChrome } from "./BrowserBar";
-import { localPreviewUrlForDevice } from "./browserTabs";
+import { localPreviewUrlForDevice, loopbackUrlForDevice } from "./browserTabs";
 import { TunnelWebView, type TunnelNavigation, type TunnelWebViewRef } from "./TunnelWebView";
 
 type LocalPreviewRouteScreenProps = StaticScreenProps<{
@@ -51,7 +51,7 @@ export function LocalPreviewScreen(props: {
     useEnvironments().presentationById.get(environmentId)?.entry.target.label ??
     gt({ context: "stands in for an environment name in a sentence" })`the environment`;
   const { themeVariables } = useAppearancePreferences();
-  const tunnelOff = useEnvironmentPreviewTunnelOff(environmentId);
+  const tunnelDisabled = useEnvironmentPreviewTunnelOff(environmentId);
   const webView = useRef<TunnelWebViewRef>(null);
   const [requested, setRequested] = useState(initialUrl);
   const [page, setPage] = useState<TunnelNavigation | null>(null);
@@ -63,11 +63,20 @@ export function LocalPreviewScreen(props: {
   // After a failed load the webview reports no URL, so the address stays on the one asked for.
   const current = (!failed && page?.url) || requested;
 
+  const needsTunnel = props.url !== "" || loopbackUrlForDevice(current) !== null;
+  const tunnelOff = tunnelDisabled && needsTunnel;
   const open = (value: string) => {
     const normalized = normalizedOrNull(value);
     const next = normalized === null ? null : forDevice(normalized);
     if (next === null) {
       Dialog.alert(m(msg("Could not open this address")), m(msg("Enter an http or https URL.")));
+      return;
+    }
+    if (props.url === "" && tunnelDisabled && loopbackUrlForDevice(next) !== null) {
+      Dialog.alert(
+        gt`${{ environment: environmentLabel }} doesn't share its localhost`,
+        gt`The preview tunnel is off there, so its local servers only open in the streamed browser.`,
+      );
       return;
     }
     setFailed(false);
@@ -166,18 +175,22 @@ export function LocalPreviewScreen(props: {
                   <EmptyState
                     variant="plain"
                     title={
-                      outdated
-                        ? gt`Update T3 Code on ${{ environment: environmentLabel }}`
-                        : disconnected
-                          ? gt`Not connected to ${{ environment: environmentLabel }}`
-                          : gt`Can't reach ${{ host: hostOf(current) }}`
+                      !needsTunnel
+                        ? gt`Could not open this address`
+                        : outdated
+                          ? gt`Update T3 Code on ${{ environment: environmentLabel }}`
+                          : disconnected
+                            ? gt`Not connected to ${{ environment: environmentLabel }}`
+                            : gt`Can't reach ${{ host: hostOf(current) }}`
                     }
                     detail={
-                      outdated
-                        ? gt`${{ environment: environmentLabel }} runs a version of T3 Code that can't open its localhost pages on this device. Update it there, then try again.`
-                        : disconnected
-                          ? gt`Pages on ${{ environment: environmentLabel }}’s localhost load through its connection. Try again once it reconnects.`
-                          : gt`Nothing is listening on port ${{ port: portOf(current) }} on ${{ environment: environmentLabel }}. Start the server there, then try again.`
+                      !needsTunnel
+                        ? gt`Check the connection and try again.`
+                        : outdated
+                          ? gt`${{ environment: environmentLabel }} runs a version of T3 Code that can't open its localhost pages on this device. Update it there, then try again.`
+                          : disconnected
+                            ? gt`Pages on ${{ environment: environmentLabel }}’s localhost load through its connection. Try again once it reconnects.`
+                            : gt`Nothing is listening on port ${{ port: portOf(current) }} on ${{ environment: environmentLabel }}. Start the server there, then try again.`
                     }
                     actionLabel={gt`Try again`}
                     onAction={retry}

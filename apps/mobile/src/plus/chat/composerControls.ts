@@ -51,46 +51,46 @@ export function filterEnabledAttachmentActions(input: {
   });
 }
 
-export interface ComposerAttachmentPresentation {
-  readonly mode: "none" | "single" | "menu" | "photo-sheet";
-  readonly actions: ReadonlyArray<ComposerAttachmentAction>;
-  readonly secondaryActions: ReadonlyArray<
-    Exclude<ComposerAttachmentAction, { readonly id: "photos" }>
-  >;
-}
+const BROWSER_ACTION = { id: "browser", title: msg("In-app browser"), image: "globe" } as const;
+const SECRET_ACTION = { id: "secret", title: msg("Add Secret"), image: "lock" } as const;
+export type ComposerMenuAction =
+  | ComposerAttachmentAction
+  | typeof BROWSER_ACTION
+  | typeof SECRET_ACTION;
 
 export function resolveComposerAttachmentPresentation(input: {
   readonly chatEnhancementsEnabled: boolean;
   readonly quickPhotoSheetEnabled: boolean;
   readonly supportsNativePhotoSheet: boolean;
+  readonly isComposer: boolean;
+  readonly showBrowser: boolean;
+  readonly supportsSecret: boolean;
   readonly preferences:
     | Pick<Preferences, "showCameraAction" | "showPhotoLibraryAction" | "showFilesAction">
     | undefined;
   readonly supportsFiles: boolean;
-}): ComposerAttachmentPresentation {
-  const actions = filterEnabledAttachmentActions({
-    chatEnhancementsEnabled: input.chatEnhancementsEnabled,
-    preferences: input.preferences,
-    supportsFiles: input.supportsFiles,
-  });
-  if (actions.length === 0) {
-    return { mode: "none", actions: [], secondaryActions: [] };
-  }
-  const hasPhotos = actions.some((action) => action.id === "photos");
-  if (input.quickPhotoSheetEnabled && input.supportsNativePhotoSheet && hasPhotos) {
-    const secondaryActions = actions.filter(
-      (action): action is Exclude<ComposerAttachmentAction, { readonly id: "photos" }> =>
-        action.id !== "photos",
-    );
+}) {
+  const attachments = filterEnabledAttachmentActions(input);
+  const actions = [
+    ...attachments,
+    ...(input.showBrowser ? [BROWSER_ACTION] : []),
+    ...(input.supportsSecret ? [SECRET_ACTION] : []),
+  ];
+  const quickPhotos =
+    input.quickPhotoSheetEnabled &&
+    input.supportsNativePhotoSheet &&
+    attachments.some((action) => action.id === "photos");
+  const secondaryActions = quickPhotos
+    ? actions.filter((action) => action.id !== "photos" && action.id !== "browser")
+    : [];
+  if (quickPhotos) {
     return {
-      mode: "photo-sheet",
+      mode: input.isComposer ? "quick-menu" : "photo-sheet",
       actions,
       secondaryActions,
-    };
+    } as const;
   }
-  return {
-    mode: input.chatEnhancementsEnabled && actions.length === 1 ? "single" : "menu",
-    actions,
-    secondaryActions: [],
-  };
+  if (actions.length === 0) return { mode: "none", actions, secondaryActions } as const;
+  const direct = input.chatEnhancementsEnabled && !input.showBrowser && actions.length === 1;
+  return { mode: direct ? "single" : "menu", actions, secondaryActions } as const;
 }

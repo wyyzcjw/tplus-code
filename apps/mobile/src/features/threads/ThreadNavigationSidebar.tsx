@@ -18,7 +18,12 @@ import { useGT, useMessages } from "gt-react-native";
 import { useActiveNewTask } from "../../state/active-new-task";
 import { ThreadUndoNotice } from "../home/ThreadUndoNotice";
 import { useAndroidControlSizing } from "../../components/ui/useAndroidControlSizing";
-import { pickableProjectGroups } from "@t3tools/client-runtime/state/project-grouping";
+import {
+  groupIconFallbacks,
+  pickableProjectGroups,
+} from "@t3tools/client-runtime/state/project-grouping";
+import type { ProjectIconColor } from "@t3tools/contracts/project";
+import { resolveProjectFolderTintColor } from "@t3tools/shared/plus/projectFolderTint";
 import {
   useAppearancePreferences,
   useAndroidFloatingTabs,
@@ -327,6 +332,14 @@ function ThreadNavigationSidebarPane(props: ThreadNavigationSidebarProps) {
     "plus.workspace.workingThreadsTop",
     options.selectedEnvironmentId,
   );
+  const folderMultilineFeatureEnabled = useMobileFlag(
+    "plus.mobile.folderMultilineRows",
+    options.selectedEnvironmentId,
+  );
+  const projectFolderTintEnabled = useMobileFlag(
+    "plus.workspace.projectFolderTint",
+    options.selectedEnvironmentId,
+  );
   const workingShelfPosition = workingThreadsTop ? "top" : "bottom";
   const {
     loaded: shelfPreferencesLoaded,
@@ -335,6 +348,7 @@ function ThreadNavigationSidebarPane(props: ThreadNavigationSidebarProps) {
     workingShelfEnabled: nativeWorking,
     workingShelfExpanded,
     boringSidebarEnabled: nativeFolders,
+    plusFolderMultilineRows,
     collapsedProjectFolderKeys,
     toggledGroupKeys,
     toggleThreadGroup,
@@ -343,6 +357,7 @@ function ThreadNavigationSidebarPane(props: ThreadNavigationSidebarProps) {
     toggleWorkingShelf,
     toggleProjectFolder,
   } = useThreadListShelfPreferences({ defaultWorkingExpanded: workingThreadsTop });
+  const folderMultilineEnabled = folderMultilineFeatureEnabled && plusFolderMultilineRows;
   const organization = useOrganizationMenu();
   const useMachines = organization.mode === "machine";
   const boringSidebarEnabled =
@@ -371,6 +386,23 @@ function ThreadNavigationSidebarPane(props: ThreadNavigationSidebarProps) {
     collapsedKeys: collapsedProjectFolderKeys,
     selectedThreadKey,
   });
+  const folderTintByKey = useMemo(() => {
+    if (!projectFolderTintEnabled || folderScopeByKey.size === 0) return undefined;
+    const map = new Map<string, ProjectIconColor>();
+    for (const [key, scope] of folderScopeByKey) {
+      map.set(
+        key,
+        resolveProjectFolderTintColor({
+          displayName: scope.title,
+          projectIcon: scope.representative.projectIcon,
+          fallbackIcons: groupIconFallbacks(scope.projects, scope.representative).map(
+            (project) => project.projectIcon,
+          ),
+        }),
+      );
+    }
+    return map;
+  }, [folderScopeByKey, projectFolderTintEnabled]);
   const now = useThreadListNow(threads);
   const {
     providersByEnvironmentId,
@@ -570,6 +602,7 @@ function ThreadNavigationSidebarPane(props: ThreadNavigationSidebarProps) {
     selectedThreadKeys,
     preferredFolderProjectKey,
     folderScopeByKey,
+    folderTintByKey,
     projectByKey,
     projectIconFallbacksByKey,
     projectDisplayNameByKey,
@@ -678,9 +711,12 @@ function ThreadNavigationSidebarPane(props: ThreadNavigationSidebarProps) {
             onNewThreadOnBranch={props.onNewThreadOnBranch}
             thread={thread}
             variant={item.item.variant}
+            folderMultiline={folderMultilineEnabled}
             outline={item.item.outline}
             groupEnd={item.item.groupEnd}
             groupActive={item.item.groupActive}
+            folderTint={item.item.folderKey ? folderTintByKey?.get(item.item.folderKey) : undefined}
+            folderEnd={item.item.folderEnd}
             canGroupThreads={rowPermissions.canGroupThreads}
             threadGroups={listedThreadGroups}
             hasQueuedMessages={item.hasQueuedMessages}
@@ -774,6 +810,7 @@ function ThreadNavigationSidebarPane(props: ThreadNavigationSidebarProps) {
         return renderThreadListProjectFolderRow({
           item,
           scopeByKey: folderScopeByKey,
+          folderTintByKey,
           resolveNewThreadProject: (scope) =>
             resolveNewThreadProject(
               scope,

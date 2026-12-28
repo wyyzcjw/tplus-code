@@ -7,6 +7,10 @@ affiliated with or endorsed by T3 Tools, Inc. Versions are named
 
 ## Unreleased
 
+- Extend **Group color background** to project folders across web, desktop, and mobile (`plus.workspace.projectFolderTint`): folders use their icon color when set or a deterministic color from the project name, forming a continuous rounded tint across the header, rows, and "Show more" footer.
+- Add a **Two-line folder rows** option to Mobile Labs (`plus.mobile.folderMultilineRows`) to show Appearance thread-card metadata under project-folder row titles on mobile.
+- On macOS, control a signed-in Chrome tab and attach element details, comments, and optional screenshots to chat. Share separately to let agents and preview viewers interact with visible controls. This beta is off by default.
+- On iOS, tap `+` in a conversation for the attachment menu and in-app browser. Long-press `+` to pick recent photos.
 - Keep the reading position in file diffs across refreshes and keep sticky toolbars clear of the first code line in Plus App.
 - Show models directly when a single available group contains them all. The new Plus setting can restore the group heading.
 - Check iOS release binaries for missing Expo modules and skip review prompts if the native module is absent.

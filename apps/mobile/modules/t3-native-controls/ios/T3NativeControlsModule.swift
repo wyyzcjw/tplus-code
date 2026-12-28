@@ -40,6 +40,14 @@ public final class T3NativeControlsModule: Module {
       }
       return ["supportsWorkspaceColumns": false]
     }
+    View(T3AttachmentMenuView.self) {
+      ViewName("AttachmentMenu")
+      Events("onSelect", "onQuickPhotos")
+      Prop("items") { (view: T3AttachmentMenuView, items: [[String: String]]) in view.items = items }
+      Prop("appearance") { (view: T3AttachmentMenuView, value: String) in
+        view.overrideUserInterfaceStyle = value == "dark" ? .dark : .light
+      }
+    }
     View(T3SegmentedControlView.self) {
       ViewName("SegmentedControl")
       Events("onSelectionChange")

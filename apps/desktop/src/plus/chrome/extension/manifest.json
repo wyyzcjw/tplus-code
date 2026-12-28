@@ -1,0 +1,9 @@
+{
+  "manifest_version": 3,
+  "name": "TPlus Code · Chrome",
+  "version": "1.1.0",
+  "minimum_chrome_version": "118",
+  "permissions": ["activeTab", "debugger", "scripting"],
+  "action": { "default_popup": "popup.html" },
+  "background": { "service_worker": "share.js", "type": "module" }
+}

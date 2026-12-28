@@ -34,7 +34,12 @@ import {
   type EnvironmentProject,
   type EnvironmentThreadShell,
 } from "@t3tools/client-runtime/state/shell";
-import { pickableProjectGroups } from "@t3tools/client-runtime/state/project-grouping";
+import {
+  groupIconFallbacks,
+  pickableProjectGroups,
+} from "@t3tools/client-runtime/state/project-grouping";
+import type { ProjectIconColor } from "@t3tools/contracts/project";
+import { resolveProjectFolderTintColor } from "@t3tools/shared/plus/projectFolderTint";
 import { threadSearchMatchKey } from "@t3tools/client-runtime/state/thread-search";
 import type { ThreadSelectionState } from "@t3tools/client-runtime/state/thread-selection";
 import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
@@ -489,6 +494,14 @@ export function HomeScreen(props: HomeScreenProps) {
     "plus.workspace.workingThreadsTop",
     props.selectedEnvironmentId,
   );
+  const folderMultilineFeatureEnabled = useMobileFlag(
+    "plus.mobile.folderMultilineRows",
+    props.selectedEnvironmentId,
+  );
+  const projectFolderTintEnabled = useMobileFlag(
+    "plus.workspace.projectFolderTint",
+    props.selectedEnvironmentId,
+  );
   const workingShelfPosition = workingThreadsTop ? "top" : "bottom";
   const {
     loaded: shelfPreferencesLoaded,
@@ -497,6 +510,7 @@ export function HomeScreen(props: HomeScreenProps) {
     workingShelfEnabled: nativeWorking,
     workingShelfExpanded,
     boringSidebarEnabled: nativeFolders,
+    plusFolderMultilineRows,
     collapsedProjectFolderKeys,
     toggledGroupKeys,
     toggleThreadGroup,
@@ -545,6 +559,7 @@ export function HomeScreen(props: HomeScreenProps) {
         : props.threads,
     [effectiveNeedsDecisionOnly, props.threads],
   );
+  const folderMultilineEnabled = folderMultilineFeatureEnabled && plusFolderMultilineRows;
   const useMachines = organization.mode === "machine";
   const boringSidebarEnabled =
     useMachines ||
@@ -574,6 +589,23 @@ export function HomeScreen(props: HomeScreenProps) {
     collapsedKeys: collapsedProjectFolderKeys,
     selectedThreadKey,
   });
+  const folderTintByKey = useMemo(() => {
+    if (!projectFolderTintEnabled || folderScopeByKey.size === 0) return undefined;
+    const map = new Map<string, ProjectIconColor>();
+    for (const [key, scope] of folderScopeByKey) {
+      map.set(
+        key,
+        resolveProjectFolderTintColor({
+          displayName: scope.title,
+          projectIcon: scope.representative.projectIcon,
+          fallbackIcons: groupIconFallbacks(scope.projects, scope.representative).map(
+            (project) => project.projectIcon,
+          ),
+        }),
+      );
+    }
+    return map;
+  }, [folderScopeByKey, projectFolderTintEnabled]);
   const now = useThreadListNow(props.threads);
   const listEnvironments = useAtomValue(threadListEnvironmentsAtom);
   const {
@@ -850,6 +882,7 @@ export function HomeScreen(props: HomeScreenProps) {
       return renderThreadListProjectFolderRow({
         item,
         scopeByKey: folderScopeByKey,
+        folderTintByKey,
         resolveNewThreadProject: (scope) =>
           resolveNewThreadProject(
             scope,
@@ -920,9 +953,12 @@ export function HomeScreen(props: HomeScreenProps) {
         onNewThreadOnBranch={props.onNewThreadOnBranch}
         thread={thread}
         variant={item.item.variant}
+        folderMultiline={folderMultilineEnabled}
         outline={item.item.outline}
         groupEnd={item.item.groupEnd}
         groupActive={item.item.groupActive}
+        folderTint={item.item.folderKey ? folderTintByKey?.get(item.item.folderKey) : undefined}
+        folderEnd={item.item.folderEnd}
         canGroupThreads={rowPermissions.canGroupThreads}
         threadGroups={listedThreadGroups}
         hasQueuedMessages={item.hasQueuedMessages}
@@ -1014,6 +1050,7 @@ export function HomeScreen(props: HomeScreenProps) {
     selectedThreadKeys,
     preferredFolderProjectKey,
     folderScopeByKey,
+    folderTintByKey,
     threadSearchMatchByKey,
     rowLayout,
     threadSwipes,

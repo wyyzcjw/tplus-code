@@ -1,9 +1,11 @@
 import { useAtomValue } from "@effect/atom-react";
+import { useNavigation } from "@react-navigation/native";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import { PROVIDER_SEND_TURN_MAX_ATTACHMENTS } from "@t3tools/contracts/chatAttachment";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { msg, useGT, useMessages } from "gt-react-native";
 import { cloneElement, isValidElement, type ReactElement, type ReactNode } from "react";
-import { Pressable, View } from "react-native";
+import { Platform, Pressable, View } from "react-native";
 import { KeyboardController } from "react-native-keyboard-controller";
 
 import { SymbolView } from "../../components/ui/AppSymbol";
@@ -12,19 +14,20 @@ import { useAndroidControlSizing } from "../../components/ui/useAndroidControlSi
 import type { ComposerMediaSource } from "../../lib/composerImages";
 import {
   resolveComposerAttachmentPresentation,
-  type ComposerAttachmentAction,
+  type ComposerMenuAction,
 } from "../../plus/chat/composerControls";
 import {
   canPresentNativePhotoSheet,
   presentNativePhotoSheet,
 } from "../../plus/photo-sheet/nativePhotoSheet";
+import { QuickPhotoMenu } from "../../plus/photo-sheet/QuickPhotoMenu";
 import { useMobileFlag } from "../../plus/useMobileFlag";
 import { mobilePreferencesAtom } from "../../state/preferences";
 import { useAppearancePreferences } from "../settings/appearance/AppearancePreferencesProvider";
 import { useComposerCamera } from "./ComposerCamera";
 
-const SECRET_MENU_ACTION = { id: "secret", title: msg("Add Secret"), image: "lock" } as const;
 export function ComposerAttachmentButton(props: {
+  readonly composerEnvironmentId?: EnvironmentId;
   readonly disabled?: boolean;
   readonly size?: "regular" | "large";
   readonly supportsFiles?: boolean;
@@ -40,14 +43,21 @@ export function ComposerAttachmentButton(props: {
   const { scale } = useAndroidControlSizing();
   const { themeAppearance } = useAppearancePreferences();
   const { camera, captureMedia } = useComposerCamera();
-  const chatEnhancementsEnabled = useMobileFlag("plus.mobile.chatEnhancements", null);
-  const quickPhotoSheetEnabled = useMobileFlag("plus.mobile.quickPhotoSheet", null);
+  const navigation = useNavigation();
+  const environmentId = props.composerEnvironmentId ?? null;
+  const chatEnhancementsEnabled = useMobileFlag("plus.mobile.chatEnhancements", environmentId);
+  const quickPhotoSheetEnabled = useMobileFlag("plus.mobile.quickPhotoSheet", environmentId);
+  const browserEnabled = useMobileFlag("plus.mobile.composerBrowser", environmentId);
+  const showBrowser = Platform.OS === "ios" && environmentId !== null && browserEnabled;
   const preferencesResult = useAtomValue(mobilePreferencesAtom);
   const preferences = AsyncResult.isSuccess(preferencesResult)
     ? preferencesResult.value
     : undefined;
 
   const presentation = resolveComposerAttachmentPresentation({
+    isComposer: environmentId !== null,
+    showBrowser,
+    supportsSecret: Boolean(props.onAddSecret),
     chatEnhancementsEnabled,
     quickPhotoSheetEnabled,
     supportsNativePhotoSheet: canPresentNativePhotoSheet(),
@@ -55,24 +65,14 @@ export function ComposerAttachmentButton(props: {
     supportsFiles: Boolean(props.supportsFiles && props.onPickFiles),
   });
 
-  const secretActions = props.onAddSecret ? [SECRET_MENU_ACTION] : [];
-  const mode =
-    presentation.mode === "none"
-      ? secretActions.length > 0
-        ? "single"
-        : "none"
-      : presentation.mode === "single" && secretActions.length > 0
-        ? "menu"
-        : presentation.mode;
-
+  const { mode, actions: menuActions } = presentation;
   if (mode === "none") {
     return props.children ? null : <View className="w-3" />;
   }
 
-  const formatActionTitle = (action: ComposerAttachmentAction | typeof SECRET_MENU_ACTION) =>
+  const formatActionTitle = (action: ComposerMenuAction) =>
     m(action.id === "camera" && !props.supportsFiles ? msg("Take Photo") : action.title);
 
-  const menuActions = [...presentation.actions, ...secretActions];
   const actions = menuActions.map((action) => ({
     id: action.id,
     title: formatActionTitle(action),
@@ -85,6 +85,10 @@ export function ComposerAttachmentButton(props: {
     else if (id === "photos") void props.onPickMedia("library");
     else if (id === "files") void props.onPickFiles?.();
     else if (id === "secret") props.onAddSecret?.();
+    else if (id === "browser" && environmentId !== null) {
+      void KeyboardController.dismiss();
+      navigation.navigate("ThreadLocalPreview", { environmentId, url: "" });
+    }
   };
 
   const openPhotoSheet = () => {
@@ -98,7 +102,7 @@ export function ComposerAttachmentButton(props: {
       allowVideos: Boolean(props.supportsFiles),
       maxSelection,
       appearance: themeAppearance,
-      secondaryActions: [...presentation.secondaryActions, ...secretActions].map((action) => ({
+      secondaryActions: presentation.secondaryActions.map((action) => ({
         id: action.id,
         title: formatActionTitle(action),
       })),
@@ -171,6 +175,16 @@ export function ComposerAttachmentButton(props: {
       {camera}
       {props.disabled || onDirectPress ? (
         button
+      ) : mode === "quick-menu" ? (
+        <QuickPhotoMenu
+          label={label}
+          actions={actions}
+          appearance={themeAppearance}
+          onPick={pick}
+          onLongPress={openPhotoSheet}
+        >
+          {button}
+        </QuickPhotoMenu>
       ) : (
         <Menu
           accessible

@@ -1,6 +1,8 @@
 import { managedCapabilityDenial } from "@t3tools/client-runtime/contract-labels";
 import { DeviceHostUpdates } from "../device/DeviceHostUpdates";
 import { DeviceToolVersions } from "../device/DeviceToolVersions";
+import { ChromeExtensionButton } from "~/plus/chrome/ChromeTab";
+import { usePlusFlag } from "~/plus/usePlusFlag";
 import { useScopedSettings, useUpdateScopedSettings } from "./useScopedSettings";
 import { ScopedSwitch } from "./ScopedSwitch";
 import { DeviceSourcesSettings } from "./DeviceSourcesSettings";
@@ -1691,6 +1693,7 @@ function BrowserProfilesSetting({ disabled }: { readonly disabled: boolean }) {
 }
 
 export function BrowserSettingsPanel() {
+  const chromeTab = usePlusFlag(null, "plus.workspace.chromeTab");
   const searchableSetting = useSearchableSetting();
   const gt = useGT();
   const desktopOnly = !isElectron;
@@ -1704,6 +1707,14 @@ export function BrowserSettingsPanel() {
       <SettingsSection id="browser" title={gt`Browsing`}>
         <SettingsUnavailableGroup message={desktopOnlyMessage}>
           <BrowserProfilesSetting disabled={desktopOnly} />
+          {chromeTab && window.desktopBridge?.preview?.showChromeExtension ? (
+            <SettingsRow
+              devicePreference
+              title={gt`Connect to Chrome`}
+              description={gt`In chrome://extensions, enable Developer mode and load the unpacked TPlus Chrome folder.`}
+              control={<ChromeExtensionButton />}
+            />
+          ) : null}
           <BrowserLinkTargetSetting disabled={desktopOnly} />
           <BrowserAutoShowFloatingPreviewSetting disabled={desktopOnly} />
         </SettingsUnavailableGroup>

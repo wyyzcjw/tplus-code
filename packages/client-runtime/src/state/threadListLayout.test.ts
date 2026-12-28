@@ -246,6 +246,44 @@ describe("buildThreadListItems", () => {
       active!.id,
       "list-settled-shelf",
     ]);
+    const folderHeader = folderRows.find((row) => row.type === "list-project-folder");
+    const folderThreadRow = folderRows.find(
+      (row) => row.type === "list-thread" && row.item.thread.id === active!.id,
+    );
+    expect(folderHeader?.type === "list-project-folder" && folderHeader.isLastInFolder).toBe(false);
+    expect(folderThreadRow?.type === "list-thread" && folderThreadRow.item.folderKey).toBe(
+      "proj-alpha",
+    );
+    expect(folderThreadRow?.type === "list-thread" && folderThreadRow.item.folderEnd).toBe(true);
+
+    const collapsedLayout = buildThreadListItems({
+      threads: [active!],
+      environmentId: null,
+      searchQuery: "",
+      now: NOW,
+      isWorking: () => false,
+      projectFolders: {
+        groups: [
+          {
+            key: "proj-alpha",
+            memberProjectRefs: [
+              { environmentId: active!.environmentId, projectId: active!.projectId },
+            ],
+            keepEmpty: false,
+          },
+        ],
+        collapsedKeys: new Set(["proj-alpha"]),
+        showAllKeys: new Set(),
+      },
+    });
+    const collapsedRows = buildThreadListRowItems({
+      ...collapsedLayout,
+      pendingTasks: [],
+    });
+    const collapsedHeader = collapsedRows.find((row) => row.type === "list-project-folder");
+    expect(collapsedHeader?.type === "list-project-folder" && collapsedHeader.isLastInFolder).toBe(
+      true,
+    );
   });
 
   it("lays out collapsible group headings and shares snooze wake labels", () => {

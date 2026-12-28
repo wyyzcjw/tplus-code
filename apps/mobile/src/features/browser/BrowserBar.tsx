@@ -195,6 +195,7 @@ function BrowserBar(
               <TextInput
                 accessibilityLabel={gt({ context: "browser address bar" })`Address`}
                 editable={props.editable}
+                autoFocus={props.editable && !props.url}
                 // Unfocused, the field shows only the host, like Safari; editing starts from the URL.
                 value={draft ?? hostOf(props.url)}
                 onFocus={() => setDraft(props.url)}

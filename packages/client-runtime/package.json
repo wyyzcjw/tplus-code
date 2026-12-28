@@ -310,7 +310,8 @@
     "./plus/singleSubProvider": "./src/plus/singleSubProvider.ts",
     "./plus/questions": "./src/plus/questions.ts",
     "./plus/draftSync": "./src/plus/draftSync.ts",
-    "./plus/safeCleanup": "./src/plus/safeCleanup.ts"
+    "./plus/safeCleanup": "./src/plus/safeCleanup.ts",
+    "./plus/folderMultilineLayout": "./src/plus/folderMultilineLayout.ts"
   },
   "dependencies": {
     "@pierre/diffs": "catalog:",

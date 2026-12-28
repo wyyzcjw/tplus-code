@@ -268,11 +268,19 @@ export const PLUS_SWITCHES: ReadonlyArray<PlusSwitch> = [
     feature: "T18",
   },
   {
+    id: "plus.mobile.composerBrowser",
+    pack: "chat",
+    label: msg("iOS in-app browser shortcut"),
+    description: msg("Add the in-app browser to the + menu in iOS conversations."),
+    defaultValue: true,
+    feature: "Plus",
+  },
+  {
     id: "plus.mobile.quickPhotoSheet",
     pack: "chat",
     label: msg("iOS quick photo sheet"),
     description: msg(
-      "Open a native recent-photos sheet directly from the iOS composer + button with quick camera and file actions.",
+      "Long-press + in the iOS composer to select recent photos. Tap + for the menu.",
     ),
     defaultValue: true,
     feature: "T30",
@@ -391,6 +399,16 @@ export const PLUS_SWITCHES: ReadonlyArray<PlusSwitch> = [
     defaultValue: true,
   },
   {
+    id: "plus.mobile.folderMultilineRows",
+    pack: "workspace",
+    label: msg("Mobile two-line folder rows"),
+    description: msg(
+      "Show a Two-line folder rows option in Mobile Labs to display thread card items under grouped folder titles.",
+    ),
+    feature: "Plus",
+    defaultValue: true,
+  },
+  {
     id: "plus.workspace.cliVersions",
     pack: "workspace",
     label: msg("Agent CLI versions"),
@@ -457,6 +475,17 @@ export const PLUS_SWITCHES: ReadonlyArray<PlusSwitch> = [
     ),
     feature: "T19",
     defaultValue: true,
+  },
+  {
+    id: "plus.workspace.chromeTab",
+    pack: "workspace",
+    label: msg("Connect to Chrome"),
+    description: msg(
+      "View and control a Chrome tab from a new browser panel on this Mac. Requires the TPlus Code extension.",
+    ),
+    feature: "Plus",
+    beta: true,
+    defaultValue: false,
   },
   {
     id: "plus.agent.antigravityPromptSuggestions",
@@ -575,6 +604,16 @@ export const PLUS_SWITCHES: ReadonlyArray<PlusSwitch> = [
     ),
     defaultValue: true,
     feature: "T29",
+  },
+  {
+    id: "plus.workspace.projectFolderTint",
+    pack: "workspace",
+    label: msg("Project folder color background"),
+    description: msg(
+      "When Group color background is on, tint project folders using the project's icon color or an automatic color from its name.",
+    ),
+    defaultValue: true,
+    feature: "Plus",
   },
   {
     id: "plus.workspace.tray",

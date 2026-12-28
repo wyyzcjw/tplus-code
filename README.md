@@ -82,10 +82,14 @@ Enhancements are organized into **E-group** (adapted from
 
 ### Plus
 
-| ID   | Feature                                                                                              | Switch                                    |
-| ---- | ---------------------------------------------------------------------------------------------------- | ----------------------------------------- |
-| Plus | Auto-expand task lists in the conversation                                                           | `plus.chat.expandTasks`                   |
-| Plus | [Antigravity prompt suggestions](docs/user/composer.md#suggested-next-prompt) (Beta, off by default) | `plus.agent.antigravityPromptSuggestions` |
+| ID   | Feature                                                                                               | Switch                                    |
+| ---- | ----------------------------------------------------------------------------------------------------- | ----------------------------------------- |
+| Plus | [Control and annotate a Chrome tab on macOS](docs/user/browser.md#connect-a-chrome-tab-on-macos-beta) | `plus.workspace.chromeTab`                |
+| Plus | Open the in-app browser from the iOS composer `+` menu                                                | `plus.mobile.composerBrowser`             |
+| Plus | Two-line project folder rows in mobile Labs                                                           | `plus.mobile.folderMultilineRows`         |
+| Plus | Project folder color background (extends Group color background on web, desktop, and mobile)          | `plus.workspace.projectFolderTint`        |
+| Plus | Auto-expand task lists in the conversation                                                            | `plus.chat.expandTasks`                   |
+| Plus | [Antigravity prompt suggestions](docs/user/composer.md#suggested-next-prompt) (Beta, off by default)  | `plus.agent.antigravityPromptSuggestions` |
 
 Switches live in Settings → TPlus Code, grouped by pack, with
 Full / Lite / Privacy / Theme / Vanilla presets. Full uses the registry defaults,

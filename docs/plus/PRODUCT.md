@@ -1,11 +1,11 @@
 # TPlus Code · 产品规范
 
-日期：2026-12-26｜当前发布：v0.1.18-plus.2｜基线：pingdotgg/t3code `v0.1.18`（stable）
+日期：2026-12-28｜当前发布：v0.1.18-plus.2｜基线：pingdotgg/t3code `v0.1.18`（stable）
 
 TPlus Code 是基于 T3 Code 源码的非官方 fork（unofficial fork, not affiliated
 with or endorsed by T3 Tools, Inc.），在上游基线之上叠加一组可开关的增强。
 特性来源包括 Barometer-2002/t3code-enhancer（E1–E11）和 [imetn/t4code](https://github.com/imetn/t4code/tree/8f8e3699) 确认项（T1–T39）。
-Plus 自有增强包括对话任务列表自动展开和 Antigravity 下一条提示词建议。T6 为开发期同步保护，见 [SYNC.md](SYNC.md)，不进入用户预设。
+Plus 自有增强包括 macOS Chrome 标签页共享、iOS 内置浏览器入口、移动端双行文件夹列表、项目文件夹颜色背景、对话任务列表自动展开和 Antigravity 下一条提示词建议。T6 为开发期同步保护，见 [SYNC.md](SYNC.md)，不进入用户预设。
 **2026-12-21 起长期规划完全去除 zds-xiaoxin/stardust（S 组，含 S3/S5 等全部特性）复刻**，
 A 组其他衍生仓库亦不纳入。商标与归属红线见 [AGENTS.md](../../AGENTS.md) 的 Plus 增补区与
 [NOTICE](../../NOTICE)。
@@ -54,7 +54,7 @@ A 组其他衍生仓库亦不纳入。商标与归属红线见 [AGENTS.md](../..
 | T27  | 移动端按环境用量拆分与桌面毛玻璃右键菜单、侧栏图标与快捷独立窗口                                                                             | `plus.workspace.frostedContextMenu`（移动环境拆分复用 `plus.usage.overviewEnhancements`）           | 开         |
 | T28  | 跨提供方收藏模型顺序自定义并同步 Web / 移动端选择器                                                                                          | `plus.workspace.favoriteModelOrder`                                                                 | 开         |
 | T29  | 工作中会话置顶提取（平铺与项目分组默认展开顶部“工作中”分区）                                                                                 | `plus.workspace.workingThreadsTop`                                                                  | 开         |
-| T30  | iOS 原生快捷选图半屏面板（最近相册多选 + 相机/文件入口）                                                                                     | `plus.mobile.quickPhotoSheet`                                                                       | 开         |
+| T30  | iOS 会话输入框长按 `+` 快捷选图（最近相册多选 + 相机/文件入口）                                                                              | `plus.mobile.quickPhotoSheet`                                                                       | 开         |
 | T31  | 移动端思考深度手势滑块（静态分档渐变、触觉反馈、零持续重绘）                                                                                 | `plus.mobile.reasoningSlider`                                                                       | 开         |
 | T32  | 移动端 `@` 提及分类偏好（会话/机器/模型/文件按需展示与跳过扫描）                                                                             | `plus.mobile.mentionPreferences`                                                                    | 开         |
 | T33  | 移动端环境卡片与硬件遥测                                                                                                                     | `plus.mobile.environmentTelemetry`                                                                  | 开         |
@@ -84,6 +84,10 @@ A 组其他衍生仓库亦不纳入。商标与归属红线见 [AGENTS.md](../..
 | E10  | 新建会话布局（输入框吸底）                                                                                                                   | `plus.workspace.newChatLayout`                                                                      | 开         |
 | E11  | 按账号比较剩余额度并推荐账号                                                                                                                 | `plus.usage.byAccount`                                                                              | 开         |
 | Plus | Antigravity 下一条提示词建议，需同时开启「建议下一条提示词」。每轮最多一次独立预测，额外消耗额度。过滤纯致谢或客套确认，保留带具体任务的建议 | `plus.agent.antigravityPromptSuggestions`                                                           | 关（Beta） |
+| Plus | macOS Chrome 单标签页交互与 DOM 标注，Agent 与预览查看者另行授权                                                                             | `plus.workspace.chromeTab`                                                                          | 关（Beta） |
+| Plus | iOS 会话输入框轻点 `+` → 内置浏览器，独立于长按快捷选图                                                                                      | `plus.mobile.composerBrowser`                                                                       | 开         |
+| Plus | 移动端实验功能「按项目分组」下的双行文件夹列表开关（复用 Appearance 卡片项）                                                                 | `plus.mobile.folderMultilineRows`                                                                   | 开         |
+| Plus | 项目文件夹颜色背景（复用实验功能「分组颜色背景」，优先图标色，否则按项目名自动分配 17 色，覆盖 Web/桌面/双移动）                             | `plus.workspace.projectFolderTint`                                                                  | 开         |
 | Plus | 对话任务列表自动展开                                                                                                                         | `plus.chat.expandTasks`                                                                             | 开         |
 
 联动定版：E5 独占 `plus.usage.dataLayer` 数据层与底栏双环/上下文/`tok/s` 展示（顶栏去重，仅保留可选负载三环）；
@@ -106,6 +110,8 @@ Web 和桌面端按项目分组时，已有会话中的未发送内容只影响�
 启用工作中分区和 T29 置顶后，运行中的会话临时进入「工作中」。完成后按原有手动顺序或默认创建顺序回到列表，未读结果保留标记，不单独提到「待处理」。关闭 T29 后恢复上游排序。
 
 启用工作中分区和 T29 置顶后，Web 和桌面端在项目视图中将「工作中」与下方项目内的会话标题、机器信息分别左对齐。切换到平铺视图时保留原有缩进。
+
+开启 `plus.mobile.folderMultilineRows` 后，双移动端在「设置 → 实验功能」的「按项目分组」下方显示「双行文件夹列表（`plusFolderMultilineRows`，默认关）」设备偏好，开启后项目文件夹内的会话在标题下方展示 Appearance 中配置的卡片元数据（省略重复的项目图标与项目名）。开启 `plus.workspace.projectFolderTint` 后，Web/桌面与双移动端复用现有设备开关「实验功能 → 分组颜色背景（`sidebarThreadGroupTint`）」，同时为项目文件夹标题、子会话行与「显示更多 / 收起」行着色：有非 Emoji 图标颜色的项目直接沿用图标色，未设颜色或使用 Emoji 的项目按归一化项目名自动分配固定配色。两项关闭或切回 Vanilla 后均完整还原上游行为。
 
 ### Antigravity 下一条提示词建议（Plus 自有，Beta）
 

@@ -1155,6 +1155,7 @@ export const ThreadComposer = function ThreadComposer(props: ThreadComposerProps
           >
             <View className="flex-row items-end">
               <ComposerAttachmentButton
+                composerEnvironmentId={props.environmentId}
                 size={usesLargeControls ? "large" : "regular"}
                 disabled={isEditorLocked}
                 supportsFiles={

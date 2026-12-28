@@ -39,7 +39,7 @@ const NativeTunnelWebView = requireNativeView<
   ViewProps & {
     readonly ref?: Ref<TunnelWebViewRef>;
     readonly environmentId: string;
-    readonly url: string;
+    readonly url?: string;
     readonly topInset?: number;
     readonly onAccessRequest: (event: NativeSyntheticEvent<{ requestId: string }>) => void;
     readonly onNavigationChange: (event: NativeSyntheticEvent<TunnelNavigation>) => void;
@@ -103,7 +103,7 @@ export function TunnelWebView({
         style={StyleSheet.absoluteFill}
         ref={ref}
         environmentId={environmentId}
-        url={url}
+        {...(url ? { url } : {})}
         {...(Platform.OS === "ios" ? { topInset: topInset ?? 0 } : {})}
         onAccessRequest={({ nativeEvent }) => {
           void readPreviewTunnelUrl(environmentId).then((tunnelUrl) => {

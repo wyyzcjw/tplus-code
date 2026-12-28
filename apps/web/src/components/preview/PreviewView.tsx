@@ -14,6 +14,7 @@ import type {
   DesktopPreviewAnnotationVoiceConfig,
   DesktopPreviewScreenshotArtifact,
   PreviewAnnotationPayload,
+  PreviewAnnotationSubmissionResult,
 } from "@t3tools/contracts/ipc";
 import {
   FILL_PREVIEW_VIEWPORT,
@@ -85,6 +86,7 @@ import { closePreviewSession } from "./closePreviewSession";
 import { openPreviewSession } from "./openPreviewSession";
 import { showPreviewPopup } from "./showPreviewPopup";
 import { PreviewChromeRow } from "./PreviewChromeRow";
+import { ChromeTab } from "~/plus/chrome/ChromeTab";
 import { PreviewEmptyState } from "./PreviewEmptyState";
 import { PreviewMoreMenu, type PreviewMoreMenuActions } from "./PreviewMoreMenu";
 import { commitBrowserViewportChange } from "~/browser/browserViewportActions";
@@ -839,6 +841,48 @@ export function PreviewView({
     );
   };
 
+  const acceptAnnotation = async (result: PreviewAnnotationSubmissionResult) => {
+    const { annotation: picked, submission, screenshotFailed = false } = result;
+    // Send annotations even if the optional crop fails or stalls; drop failed screenshots so prompts cannot
+    // claim an attachment.
+    const capture = capturePreviewAnnotationScreenshot(picked);
+    const cropDropped = screenshotFailed || capture.status === "failed";
+    const annotation = capture.status === "failed" ? { ...picked, screenshot: null } : picked;
+    if (capture.status === "captured") await readComposerImageBytes(capture.file);
+    addPreviewAnnotation(threadRef, annotation);
+    if (cropDropped) {
+      toastManager.add(
+        stackedThreadToast({
+          type: "error",
+          title: gt`Could not capture the picked element`,
+          description: gt`The annotation was kept without the screenshot.`,
+        }),
+      );
+    }
+    const screenshotFile = capture.status === "captured" ? capture.file : null;
+    const image =
+      screenshotFile && annotation.screenshot
+        ? ({
+            type: "image",
+            id: annotation.id,
+            name: screenshotFile.name,
+            mimeType: screenshotFile.type,
+            sizeBytes: screenshotFile.size,
+            previewUrl: annotation.screenshot.dataUrl,
+            file: screenshotFile,
+          } satisfies ComposerImageAttachment)
+        : null;
+    if (image) {
+      addImage(threadRef, image);
+    }
+    if (
+      submission === "send" &&
+      readEnvironmentScope(threadRef.environmentId, AuthOrchestrationOperateScope)
+    ) {
+      onSendAnnotation?.(annotation, image);
+    }
+  };
+
   const handlePickElement = () => {
     if (!previewBridge || !runtimeTabId) return;
     if (pickActiveRef.current) {
@@ -899,45 +943,7 @@ export function PreviewView({
         setAnnotationVoice(null);
         submitted = true;
       }
-      const { annotation: picked, submission, screenshotFailed = false } = result;
-      // Send annotations even if the optional crop fails or stalls; drop failed screenshots so prompts cannot
-      // claim an attachment.
-      const capture = capturePreviewAnnotationScreenshot(picked);
-      const cropDropped = screenshotFailed || capture.status === "failed";
-      const annotation = capture.status === "failed" ? { ...picked, screenshot: null } : picked;
-      if (capture.status === "captured") await readComposerImageBytes(capture.file);
-      addPreviewAnnotation(threadRef, annotation);
-      if (cropDropped) {
-        toastManager.add(
-          stackedThreadToast({
-            type: "error",
-            title: gt`Could not capture the picked element`,
-            description: gt`The annotation was kept without the screenshot.`,
-          }),
-        );
-      }
-      const screenshotFile = capture.status === "captured" ? capture.file : null;
-      const image =
-        screenshotFile && annotation.screenshot
-          ? ({
-              type: "image",
-              id: annotation.id,
-              name: screenshotFile.name,
-              mimeType: screenshotFile.type,
-              sizeBytes: screenshotFile.size,
-              previewUrl: annotation.screenshot.dataUrl,
-              file: screenshotFile,
-            } satisfies ComposerImageAttachment)
-          : null;
-      if (image) {
-        addImage(threadRef, image);
-      }
-      if (
-        submission === "send" &&
-        readEnvironmentScope(threadRef.environmentId, AuthOrchestrationOperateScope)
-      ) {
-        onSendAnnotation?.(annotation, image);
-      }
+      await acceptAnnotation(result);
     }).then(finishPick);
   };
 
@@ -1045,9 +1051,19 @@ export function PreviewView({
     </>
   );
 
+  const emptyPage = showEmptyState ? (
+    <PreviewEmptyState
+      threadRef={threadRef}
+      environmentId={threadRef.environmentId}
+      configuredUrls={configuredUrls}
+      recentEntries={recentHistoryEntries}
+      onRemoveRecent={(url) => removeUrlForThread(threadRef, url)}
+      onOpenUrl={(next) => void handleOpenServerUrl(next)}
+    />
+  ) : null;
   return (
     <div
-      className="flex min-h-0 flex-1 flex-col bg-background"
+      className="group/preview flex min-h-0 flex-1 flex-col bg-background"
       data-thread-key={scopedThreadKey(threadRef)}
       data-preview-view
     >
@@ -1208,16 +1224,24 @@ export function PreviewView({
             </div>
           )
         ) : null}
-        {showEmptyState ? (
-          <PreviewEmptyState
+        {showEmptyState &&
+        visible &&
+        threadRef.environmentId === primaryEnvironmentId &&
+        previewBridge?.pairChrome &&
+        activeProfileId !== INCOGNITO_BROWSER_PROFILE_ID ? (
+          <ChromeTab
+            key={runtimeTabId ?? scopedThreadKey(threadRef)}
+            pair={previewBridge.pairChrome}
+            onAnnotation={acceptAnnotation}
+            canSend={canSendAnnotation}
             threadRef={threadRef}
-            environmentId={threadRef.environmentId}
-            configuredUrls={configuredUrls}
-            recentEntries={recentHistoryEntries}
-            onRemoveRecent={(url) => removeUrlForThread(threadRef, url)}
-            onOpenUrl={(next) => void handleOpenServerUrl(next)}
-          />
-        ) : null}
+            guestId={nativeServerTab ? runtimeTabId : null}
+          >
+            {emptyPage}
+          </ChromeTab>
+        ) : (
+          emptyPage
+        )}
         {snapshot && desktopOverlay ? (
           <ZoomIndicator zoomFactor={desktopOverlay.zoomFactor} />
         ) : null}
