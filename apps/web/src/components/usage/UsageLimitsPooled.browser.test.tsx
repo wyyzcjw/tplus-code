@@ -12,6 +12,7 @@ import { page } from "vite-plus/test/browser";
 
 import "~/index.css";
 import { render } from "../../../test/render";
+import { __setClientSettingsForTests, getClientSettings } from "../../hooks/useSettings";
 import {
   deriveProviderInstanceEntries,
   resolveProviderInstanceInitials,
@@ -208,6 +209,58 @@ it("recommends the earliest eligible weekly reset and drops expired accounts", a
   );
   await screen.getByRole("button", { name: "Standard" }).click();
   await expect.element(screen.getByText("Recommended")).not.toBeInTheDocument();
+});
+
+it("uses consumed percentages in the by-account view when enabled", async () => {
+  const previousSettings = getClientSettings();
+  __setClientSettingsForTests({ ...previousSettings, usageLimitsShowUsed: true });
+  using _settings = {
+    [Symbol.dispose]: () => __setClientSettingsForTests(previousSettings),
+  };
+  const presentations = new Map([
+    [
+      EnvironmentId.make("desk"),
+      {
+        entry: { target: { label: "Desk" } },
+        serverConfig: {
+          providers: [
+            {
+              ...provider("Work", "Work"),
+              usageLimits: {
+                checkedAt,
+                windows: [
+                  {
+                    id: "session",
+                    kind: "session" as const,
+                    label: "Session",
+                    usedPercent: 20,
+                    windowDurationMins: 300,
+                    resetsAt: "2026-10-25T17:00:00.000Z",
+                  },
+                  {
+                    id: "weekly",
+                    kind: "weekly" as const,
+                    label: "Weekly",
+                    usedPercent: 40,
+                    windowDurationMins: 10080,
+                    resetsAt: "2026-11-01T16:00:00.000Z",
+                  },
+                ],
+              },
+            },
+          ],
+        },
+      },
+    ],
+  ]);
+  await using screen = await render(
+    <UsageLimitsPooled presentations={presentations} now={Date.parse("2026-10-25T16:00:00Z")} />,
+  );
+  await screen.getByRole("button", { name: "By account" }).click();
+  await expect.element(screen.getByRole("img", { name: "Used" })).toBeVisible();
+  await expect.element(screen.getByText("20%", { exact: true })).toBeVisible();
+  await expect.element(screen.getByText("40%", { exact: true })).toBeVisible();
+  await expect.element(screen.getByText("5h remaining", { exact: true })).not.toBeInTheDocument();
 });
 
 it("opens the limits metric from a detail ring without clearing other usage preferences", async () => {

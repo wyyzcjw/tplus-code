@@ -3,6 +3,7 @@ import { useGT, useMessages } from "gt-react";
 import type { ServerProviderUsageWindow } from "@t3tools/contracts/providerUsageLimits";
 import {
   remainingPercent,
+  usageLimitDisplayPercent,
   type LimitPool,
   type LimitAccount,
   type LimitPresentations,
@@ -13,6 +14,7 @@ import {
   type PlusUsageCardPreference,
 } from "@t3tools/shared/plus/usageModelPresentation";
 import { formatResetsIn } from "@t3tools/shared/usageLimitsCopy";
+import { useClientSettings } from "../../hooks/useSettings";
 import { providerClients } from "../../components/settings/providerDriverMeta";
 
 // Failed sources can retain their last successful windows. Keep the native error notice but never recommend stale data.
@@ -111,18 +113,21 @@ function WindowBar({
   label,
   now,
   color,
+  showUsed,
   small = false,
 }: {
   window: ServerProviderUsageWindow | undefined;
   label: string;
   now: number;
   color: string;
+  showUsed: boolean;
   small?: boolean;
 }) {
   const m = useMessages();
   const gt = useGT();
-  const pct = window ? remainingPercent(window) : null;
-  const low = pct !== null && pct < 15;
+  const remaining = window ? remainingPercent(window) : null;
+  const pct = remaining === null ? null : usageLimitDisplayPercent(remaining, showUsed);
+  const low = remaining !== null && remaining < 15;
   return (
     <div className="min-w-0 text-xs text-muted-foreground">
       <div className="flex items-baseline justify-between gap-1">
@@ -169,6 +174,8 @@ export function AccountLimits({
 }) {
   const gt = useGT();
   const m = useMessages();
+  const showUsed = useClientSettings((settings) => settings.usageLimitsShowUsed);
+  const usedLabel = gt({ context: "consumed usage" })`Used`;
   const groups = pools.map((pool) => ({
     ...summarizeAccounts(pool, now, revealedPreferences?.cards?.[pool.driver]),
     driver: pool.driver,
@@ -179,8 +186,9 @@ export function AccountLimits({
     <div className="@container/accounts min-w-0 space-y-3 text-sm tabular-nums wrap-anywhere">
       <div className="mb-4 grid gap-2.5 @min-[541px]/accounts:grid-cols-3">
         {groups.map(({ driver, label, color, representative: row }) => {
-          const pct = row?.session ? remainingPercent(row.session) : null;
-          const low = pct !== null && pct < 15;
+          const remaining = row?.session ? remainingPercent(row.session) : null;
+          const pct = remaining === null ? null : usageLimitDisplayPercent(remaining, showUsed);
+          const low = remaining !== null && remaining < 15;
           const tone = low ? "var(--destructive)" : color;
           return (
             <div
@@ -190,14 +198,14 @@ export function AccountLimits({
             >
               {pct !== null && (
                 <span
-                  aria-label={gt`5h remaining`}
+                  aria-label={showUsed ? usedLabel : gt`5h remaining`}
                   role="img"
                   className="grid size-13 shrink-0 place-items-center rounded-full"
                   style={{
                     background: `conic-gradient(${tone} ${pct}%, color-mix(in srgb, ${tone} 22%, transparent) 0)`,
                   }}
                 >
-                  <strong className="grid size-10 place-items-center rounded-full bg-background text-sm text-foreground">
+                  <strong className="grid size-10 place-items-center rounded-full bg-background text-sm text-foreground whitespace-nowrap">
                     {pct}%
                   </strong>
                 </span>
@@ -212,7 +220,8 @@ export function AccountLimits({
                   (formatResetsIn(row.session, now, m) ?? gt`Reset time unknown`)
                 ) : row?.week ? (
                   <>
-                    {gt`7d remaining`} · {remainingPercent(row.week)}%
+                    {showUsed ? usedLabel : gt`7d remaining`} ·{" "}
+                    {usageLimitDisplayPercent(remainingPercent(row.week), showUsed)}%
                   </>
                 ) : null}
               </div>
@@ -253,8 +262,20 @@ export function AccountLimits({
                       (multiple ? account.environments.map((e) => e.label).join(" · ") : null)}
                   </div>
                 </div>
-                <WindowBar window={session} label={gt`5h remaining`} now={now} color={color} />
-                <WindowBar window={week} label={gt`7d remaining`} now={now} color={color} />
+                <WindowBar
+                  window={session}
+                  label={showUsed ? usedLabel : gt`5h remaining`}
+                  now={now}
+                  color={color}
+                  showUsed={showUsed}
+                />
+                <WindowBar
+                  window={week}
+                  label={showUsed ? usedLabel : gt`7d remaining`}
+                  now={now}
+                  color={color}
+                  showUsed={showUsed}
+                />
                 {extra.length > 0 && (
                   <div className="col-span-full grid grid-cols-2 gap-x-6 gap-y-2 @min-[541px]/accounts:col-start-2">
                     {extra.map((w) => (
@@ -264,6 +285,7 @@ export function AccountLimits({
                         label={w.label}
                         now={now}
                         color={color}
+                        showUsed={showUsed}
                         small
                       />
                     ))}
