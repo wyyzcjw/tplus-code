@@ -225,7 +225,6 @@ import {
   buildLinkedThreadActionItems,
   buildCommandPaletteRows,
   enumerateCommandPaletteItems,
-  newThreadNoProjectIndex,
   findHighlightedCommandPaletteItem,
   type CommandPaletteActionItem,
   type CommandPaletteOpenIntent,
@@ -347,8 +346,6 @@ function openIntentView(
       return null;
   }
 }
-
-const NEW_THREAD_NO_PROJECT_VALUE = "new-thread-in:no-project";
 
 // A sync IPC read, so it runs once: switching frontends always reloads the window.
 let runningCustomFrontend: boolean | undefined;
@@ -1153,40 +1150,16 @@ function OpenCommandPaletteDialog(props: {
           await handleNewThread(scopeProjectRef(project.environmentId, project.id));
         },
       });
-      if (scratchTargetEnvironmentId === null) return projectItems;
-
-      const noProjectIndex = newThreadNoProjectIndex(
-        projectPickerEntries.map(({ group, targetProject, isPreferred }) => ({
-          isScratch: isScratchProject(
-            targetProject,
-            scratchWorkspaceRootFor(targetProject.environmentId),
-          ),
-          pinned: group.pinned,
-          isPreferred,
-        })),
-      );
-      return [
-        ...projectItems.slice(0, noProjectIndex),
-        {
-          kind: "action" as const,
-          value: NEW_THREAD_NO_PROJECT_VALUE,
-          searchTerms: ["no project", "without project", "none"],
-          title: gt`No project`,
-          icon: <MessageSquareDashedIcon className={ITEM_ICON_CLASS} />,
-          shortcutCommand: "chat.newWithoutProject" as const,
-          run: () => startScratchThread(scratchTargetEnvironmentId),
-        },
-        ...projectItems.slice(noProjectIndex),
-      ];
+      return projectItems;
     })(),
     rowOrderKey("new-thread-in"),
     true,
   );
   // Root search suggestions copy these numbers; the picker renumbers its shown rows below.
   const projectJumpItems = new Map(
-    enumerateCommandPaletteItems(
-      openingOrderThreadItems.filter((item) => item.value !== NEW_THREAD_NO_PROJECT_VALUE),
-    ).map((item) => [item.value, item] as const),
+    enumerateCommandPaletteItems(openingOrderThreadItems).map(
+      (item) => [item.value, item] as const,
+    ),
   );
   const projectThreadItems = openingOrderThreadItems.map(
     (item) => projectJumpItems.get(item.value) ?? item,
@@ -2266,7 +2239,7 @@ function OpenCommandPaletteDialog(props: {
                 {
                   value: NEW_THREAD_IN_GROUP,
                   label: gt`Projects`,
-                  // Every project archived and no "No project" home leaves only adding one.
+                  // Every project archived leaves only adding one.
                   items: projectThreadItems.length > 0 ? projectThreadItems : [addProjectAction],
                 },
               ]
@@ -2332,9 +2305,7 @@ function OpenCommandPaletteDialog(props: {
       enumerateCommandPaletteItems(
         group.items.filter(
           (item): item is CommandPaletteActionItem =>
-            item.kind === "action" &&
-            item.value !== NEW_THREAD_NO_PROJECT_VALUE &&
-            item.value !== addProjectAction.value,
+            item.kind === "action" && item.value !== addProjectAction.value,
         ),
       ).map((item) => [item.value, item] as const),
     );
