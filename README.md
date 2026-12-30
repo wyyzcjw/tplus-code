@@ -38,47 +38,48 @@ Enhancements are organized into **E-group** (adapted from
 
 ### T-group (t4code)
 
-| ID  | Feature                                                                                | Switch                                                                           |
-| --- | -------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
-| T1  | CJK `@`/`＠` mentions & full-width Markdown shortcuts                                  | `plus.composer.cjkInput`                                                         |
-| T2  | Smart tables, expanded reading & PNG export reflow                                     | `plus.chat.smartTables`                                                          |
-| T3  | Same-host plain-text draft sync (Beta, off by default)                                 | `plus.workspace.draftSync`                                                       |
-| T4  | Sidebar machine filter chips, drag reorder & pending-first grouping                    | `plus.workspace.environmentChips`                                                |
-| T5  | Selection citations across chat, diff, terminal & side chat                            | `plus.chat.unifiedCitations`                                                     |
-| T6  | Upstream sync guard, wiring locks & branding/i18n checks                               | _(dev/CI only, no user switch)_                                                  |
-| T7  | Command stall alerts (notify-only, Beta, off by default)                               | `plus.agent.stallWatchdog`                                                       |
-| T8  | Mobile question cards preserving selections & notes                                    | `plus.mobile.enhancedQuestions`                                                  |
-| T9  | Side chat grouping & collapsed read history                                            | `plus.chat.sideChatGrouping`                                                     |
-| T10 | iOS Low Power Mode reduced glass & motion                                              | `plus.mobile.lowPowerMode`                                                       |
-| T11 | Mobile thread grouping & sorting                                                       | `plus.mobile.threadGrouping`                                                     |
-| T12 | Host Agent CLI installed & latest versions                                             | `plus.workspace.cliVersions`                                                     |
-| T13 | Remember last visited settings section per device                                      | `plus.workspace.rememberSettings`                                                |
-| T14 | Two-minute CPU and memory history and current disk usage in thread details             | `plus.workspace.machineLoad`                                                     |
-| T15 | Context usage breakdown, compact action & MCP connectors                               | `plus.chat.contextInspector`                                                     |
-| T16 | Usage account remarks/ordering/window visibility & model/harness split                 | `plus.usage.accountManagement`                                                   |
-| T17 | Unified mobile environments, topology view & iOS `PingFang SC` CJK font                | `plus.mobile.unifiedEnvironments`                                                |
-| T18 | Mobile stacked photo galleries, long-press block quotes & composer controls            | `plus.mobile.chatEnhancements`                                                   |
-| T19 | Policy-flag cross-model recovery & Antigravity safe quota polling                      | `plus.agent.recoveryAndSafety`                                                   |
-| T20 | Safe worktree cleanup preflight, mobile decision filter & optional sender note toggle  | `plus.workspace.safeThreadCleanup` (`plus.agent.hideSenderNote`, off by default) |
-| T21 | Standalone composer citation rows, circled numbers & inline comment previews           | `plus.chat.citationRows`                                                         |
-| T22 | Usage exclusive-from-All filters, per-environment breakdown & duplicate-source cleanup | `plus.usage.overviewEnhancements`                                                |
-| T23 | Antigravity global MCP reuse & isolated title/suggestion helpers                       | `plus.agent.antigravityMcpReuse`                                                 |
-| T24 | Custom provider instance order synced across clients                                   | `plus.workspace.providerOrder`                                                   |
-| T25 | Multi-remote repository matching & hide upstream hosted prompt links                   | `plus.workspace.multiRemoteMatch` (`plus.workspace.hideHostedPromptLinks`)       |
-| T26 | Assistant image citations with numbered badges & inline comments                       | `plus.chat.imageCitations`                                                       |
-| T27 | Desktop frosted context menu & quick pop-out; mobile per-environment usage split       | `plus.workspace.frostedContextMenu` / `plus.usage.overviewEnhancements`          |
-| T28 | Cross-provider custom favorite model order synced across clients                       | `plus.workspace.favoriteModelOrder`                                              |
-| T29 | Working threads pinned to top in flat and folder views                                 | `plus.workspace.workingThreadsTop`                                               |
-| T30 | iOS native quick photo sheet (recent photos, camera & files)                           | `plus.mobile.quickPhotoSheet`                                                    |
-| T31 | Mobile reasoning-depth gesture slider                                                  | `plus.mobile.reasoningSlider`                                                    |
-| T32 | Mobile `@` mention category preferences                                                | `plus.mobile.mentionPreferences`                                                 |
-| T33 | Mobile environment cards and live host resources                                       | `plus.mobile.environmentTelemetry`                                               |
-| T34 | Interactive mobile connection map                                                      | `plus.mobile.connectionMap`                                                      |
-| T35 | iOS terminal input and menu appearance                                                 | `plus.mobile.nativeTerminal`                                                     |
-| T36 | Multi-provider iOS usage widget                                                        | `plus.mobile.usageWidget`                                                        |
-| T37 | Two-column usage limits and pace curves                                                | `plus.usage.compactLimits`                                                       |
-| T38 | Magpie quota sources                                                                   | `plus.usage.magpie`                                                              |
-| T39 | Show models directly for a single available group                                      | `plus.composer.flattenSingleSubProvider`                                         |
+| ID  | Feature                                                                                  | Switch                                                                           |
+| --- | ---------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| T1  | CJK `@`/`＠` mentions & full-width Markdown shortcuts                                    | `plus.composer.cjkInput`                                                         |
+| T2  | Smart tables, expanded reading & PNG export reflow                                       | `plus.chat.smartTables`                                                          |
+| T3  | Same-host plain-text draft sync (Beta, off by default)                                   | `plus.workspace.draftSync`                                                       |
+| T4  | Sidebar machine filter chips, drag reorder & pending-first grouping                      | `plus.workspace.environmentChips`                                                |
+| T5  | Selection citations across chat, HTML preview, diff, terminal & append/sibling side chat | `plus.chat.unifiedCitations`                                                     |
+| T6  | Upstream sync guard, wiring locks & branding/i18n checks                                 | _(dev/CI only, no user switch)_                                                  |
+| T7  | Command stall alerts (notify-only, Beta, off by default)                                 | `plus.agent.stallWatchdog`                                                       |
+| T8  | Mobile question cards preserving selections & notes                                      | `plus.mobile.enhancedQuestions`                                                  |
+| T9  | Side chat grouping & collapsed read history                                              | `plus.chat.sideChatGrouping`                                                     |
+| T10 | iOS Low Power Mode reduced glass & motion                                                | `plus.mobile.lowPowerMode`                                                       |
+| T11 | Mobile thread grouping & sorting                                                         | `plus.mobile.threadGrouping`                                                     |
+| T12 | Host Agent CLI installed & latest versions                                               | `plus.workspace.cliVersions`                                                     |
+| T13 | Remember last visited settings section per device                                        | `plus.workspace.rememberSettings`                                                |
+| T14 | Two-minute CPU and memory history and current disk usage in thread details               | `plus.workspace.machineLoad`                                                     |
+| T15 | Context usage breakdown, compact action & MCP connectors                                 | `plus.chat.contextInspector`                                                     |
+| T16 | Usage account remarks/ordering/window visibility & model/harness split                   | `plus.usage.accountManagement`                                                   |
+| T17 | Unified mobile environments, topology view & iOS `PingFang SC` CJK font                  | `plus.mobile.unifiedEnvironments`                                                |
+| T18 | Mobile stacked photo galleries, long-press block quotes & composer controls              | `plus.mobile.chatEnhancements`                                                   |
+| T19 | Policy-flag cross-model recovery & Antigravity safe quota polling                        | `plus.agent.recoveryAndSafety`                                                   |
+| T20 | Safe worktree cleanup preflight, mobile decision filter & optional sender note toggle    | `plus.workspace.safeThreadCleanup` (`plus.agent.hideSenderNote`, off by default) |
+| T21 | Standalone composer citation rows, circled numbers & inline comment previews             | `plus.chat.citationRows`                                                         |
+| T22 | Usage exclusive-from-All filters, per-environment breakdown & duplicate-source cleanup   | `plus.usage.overviewEnhancements`                                                |
+| T23 | Antigravity global MCP reuse & isolated title/suggestion helpers                         | `plus.agent.antigravityMcpReuse`                                                 |
+| T24 | Custom provider instance order synced across clients                                     | `plus.workspace.providerOrder`                                                   |
+| T25 | Multi-remote repository matching & hide upstream hosted prompt links                     | `plus.workspace.multiRemoteMatch` (`plus.workspace.hideHostedPromptLinks`)       |
+| T26 | Assistant image citations with numbered badges & inline comments                         | `plus.chat.imageCitations`                                                       |
+| T27 | Desktop frosted context menu & quick pop-out; mobile per-environment usage split         | `plus.workspace.frostedContextMenu` / `plus.usage.overviewEnhancements`          |
+| T28 | Cross-provider custom favorite model order synced across clients                         | `plus.workspace.favoriteModelOrder`                                              |
+| T29 | Top Completed & Working priority shelves in flat and folder views                        | `plus.workspace.workingThreadsTop`                                               |
+| T30 | iOS native quick photo sheet (recent photos, camera & files)                             | `plus.mobile.quickPhotoSheet`                                                    |
+| T31 | Mobile reasoning-depth gesture slider                                                    | `plus.mobile.reasoningSlider`                                                    |
+| T32 | Mobile `@` mention category preferences                                                  | `plus.mobile.mentionPreferences`                                                 |
+| T33 | Mobile environment cards and live host resources                                         | `plus.mobile.environmentTelemetry`                                               |
+| T34 | Interactive mobile connection map                                                        | `plus.mobile.connectionMap`                                                      |
+| T35 | iOS terminal input and menu appearance                                                   | `plus.mobile.nativeTerminal`                                                     |
+| T36 | Multi-provider iOS usage widget                                                          | `plus.mobile.usageWidget`                                                        |
+| T37 | Two-column usage limits and pace curves                                                  | `plus.usage.compactLimits`                                                       |
+| T38 | Magpie quota sources                                                                     | `plus.usage.magpie`                                                              |
+| T39 | Show models directly for a single available group                                        | `plus.composer.flattenSingleSubProvider`                                         |
+| T40 | Mobile compact Liquid Glass model selector half-sheet                                    | `plus.mobile.modelSelectorSheet`                                                 |
 
 ### Plus
 

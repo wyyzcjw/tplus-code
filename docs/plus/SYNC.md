@@ -1,6 +1,6 @@
 # TPlus Code · 分支策略与上游同步
 
-日期：2026-12-28｜基线：pingdotgg/t3code `v0.1.18`（stable，机器可读基线见 [baselines.json](baselines.json)）
+日期：2026-12-30｜基线：pingdotgg/t3code `v0.1.18`（stable，机器可读基线见 [baselines.json](baselines.json)）
 
 ## 分支策略
 
