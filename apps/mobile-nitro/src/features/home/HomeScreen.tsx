@@ -198,6 +198,7 @@ import {
   ListEmptyCard,
   ProjectFolderHeader,
   ProjectFolderMoreRow,
+  RecentSectionDivider,
   SHELF_MIN_HEIGHT,
   ShelfHeader,
   ShowMoreRow,
@@ -217,7 +218,7 @@ import {
 import { useBottomInset, useListBottomPadding } from "../../ui/bottomInsets.ts";
 import { useSafeArea } from "../../ui/safeArea.ts";
 
-type ShelfKind = "working" | "snoozed" | "settled";
+type ShelfKind = "completed" | "working" | "snoozed" | "settled";
 
 const SELECTION_DISMISS_COMMANDS: ReadonlyArray<HardwareKeyboardCommand> = [
   "back",
@@ -266,6 +267,9 @@ type Rows = {
     readonly count: number;
     readonly expanded: boolean;
     readonly onToggle: () => void;
+    readonly sidebarPane: boolean;
+  };
+  recentSection: {
     readonly sidebarPane: boolean;
   };
   showMore: {
@@ -317,6 +321,7 @@ const chatRenderers: ListRenderers<Rows> = {
       sidebarPane={item.data.sidebarPane}
     />
   ),
+  recentSection: ({ item }) => <RecentSectionDivider sidebarPane={item.data.sidebarPane} />,
   showMore: ({ item }) => (
     <ShowMoreRow
       hiddenCount={item.data.hiddenCount}
@@ -1122,6 +1127,7 @@ function ChatsContent() {
   const [topWorkingExpandedOverride, setTopWorkingExpandedOverride] = useState<boolean | null>(
     null,
   );
+  const [topCompletedExpanded, setTopCompletedExpanded] = useState(true);
   const workingShelfExpanded = workingThreadsTop
     ? (topWorkingExpandedOverride ?? true)
     : storedWorkingShelfExpanded;
@@ -1187,6 +1193,7 @@ function ChatsContent() {
         workingShelfEnabled,
         workingShelfExpanded,
         workingShelfPosition,
+        completedShelfExpanded: topCompletedExpanded,
         projectFolders,
         inboxReturnAt: inbox.returnedAt,
         isWorking: inbox.isWorking,
@@ -1213,6 +1220,7 @@ function ChatsContent() {
       workingShelfEnabled,
       workingShelfExpanded,
       workingShelfPosition,
+      topCompletedExpanded,
       projectFolders,
       inbox,
       snoozedShelfExpanded,
@@ -1247,7 +1255,12 @@ function ChatsContent() {
         items: layout.items,
         pendingTasks,
         projectFolders: layout.projectFolders,
+        completedCount: layout.completedCount,
+        completedVisibleCount: layout.completedVisibleCount,
+        completedShelfExpanded: topCompletedExpanded,
+        completedShelfHeaderIndex: layout.completedShelfHeaderIndex,
         workingCount: layout.workingCount,
+        workingVisibleCount: layout.workingVisibleCount,
         workingShelfExpanded,
         workingShelfHeaderIndex: layout.workingShelfHeaderIndex,
         workingShelfEndIndex: layout.workingShelfEndIndex,
@@ -1266,6 +1279,7 @@ function ChatsContent() {
     [
       layout,
       pendingTasks,
+      topCompletedExpanded,
       workingShelfExpanded,
       workingShelfPosition,
       snoozedShelfExpanded,
@@ -1523,6 +1537,10 @@ function ChatsContent() {
   );
   const toggleShelf = useCallback(
     (kind: ShelfKind) => {
+      if (kind === "completed") {
+        setTopCompletedExpanded((current) => !current);
+        return;
+      }
       if (kind === "working" && workingThreadsTop) {
         setTopWorkingExpandedOverride((current) => !(current ?? true));
         return;
@@ -1788,13 +1806,21 @@ function ChatsContent() {
             onPress: () => toggleProjectFolderShowAll(entry.folderKey),
           },
         });
+      } else if (entry.type === "list-recent-section") {
+        listRows.push({
+          type: "recentSection",
+          key: entry.key,
+          data: { sidebarPane: inSidebar },
+        });
       } else {
         const kind: ShelfKind =
-          entry.type === "list-working-shelf"
-            ? "working"
-            : entry.type === "list-snoozed-shelf"
-              ? "snoozed"
-              : "settled";
+          entry.type === "list-completed-shelf"
+            ? "completed"
+            : entry.type === "list-working-shelf"
+              ? "working"
+              : entry.type === "list-snoozed-shelf"
+                ? "snoozed"
+                : "settled";
         listRows.push({
           type: "shelf",
           key: entry.key,
@@ -1828,7 +1854,12 @@ function ChatsContent() {
     }
     const next: ListItem<Rows>[] = [...chips, ...listRows];
     if (gap > 0) {
-      const firstShelf = next.findIndex((row) => row.type === "shelf");
+      const firstShelf = next.findIndex(
+        (row) =>
+          row.type === "shelf" &&
+          row.data.kind !== "completed" &&
+          !(workingThreadsTop && row.data.kind === "working"),
+      );
       if (firstShelf >= 0) {
         next.splice(firstShelf, 0, { type: "shelfGap", key: "shelf-gap", height: gap, data: null });
       }
@@ -1889,6 +1920,7 @@ function ChatsContent() {
     showMoreSettled,
     rows,
     inSidebar,
+    workingThreadsTop,
   ]);
 
   // Cancel and the clear button empty the field in one step; apps/mobile remembers the search then.

@@ -26,6 +26,7 @@ const NativeSidebarTabBar = requireNativeView<
     showsCompose: boolean;
     composeLabel: string;
     compact?: boolean;
+    preferredWidth?: number;
     onSelectionChange: (event: NativeSyntheticEvent<{ tab: string }>) => void;
     onCompose: () => void;
   }

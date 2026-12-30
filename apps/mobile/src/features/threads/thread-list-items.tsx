@@ -112,6 +112,7 @@ import { cn } from "../../lib/cn";
 import { copyTextWithHaptic } from "../../lib/copyTextWithHaptic";
 import { copyThreadReference } from "../../lib/copyThreadReference";
 import { useUniwindTheme } from "../../lib/useUniwindTheme";
+import { PROJECT_ICON_COLORS } from "@t3tools/shared/mobileTheme";
 import { flattenThemeColor, themeColorWithAlpha } from "../../lib/mobileTheme";
 import { useControlTheme } from "../../components/ui/useControlTheme";
 import type { PendingNewTask } from "../../state/use-pending-new-tasks";
@@ -494,6 +495,19 @@ type ThreadListShelfHeaderProps = {
 const TRIAGE_MENU_ACTION_IDS = new Set(["select", "settle", "snooze", "unsettle", "unsnooze"]);
 
 const SHELF_COPY = {
+  completed: {
+    label: msg({ context: "thread list section" })`Completed`,
+    count: ({ count }: { count: number }) =>
+      msg`${plural(
+        { count },
+        {
+          one: part`${{ count }} completed thread`,
+          other: part`${{ count }} completed threads`,
+        },
+      )}`,
+    collapse: msg("Collapses the completed threads."),
+    expand: msg("Expands the completed threads."),
+  },
   working: {
     label: msg({ context: "thread list section" })`Working`,
     count: ({ count }: { count: number }) =>
@@ -575,6 +589,24 @@ function ThreadListShelfHeader(
     </Pressable>
   );
 }
+
+export const ThreadListCompletedShelfHeader = memo(function ThreadListCompletedShelfHeader(
+  props: ThreadListShelfHeaderProps,
+) {
+  return <ThreadListShelfHeader {...props} kind="completed" />;
+});
+
+export const ThreadListRecentSectionDivider = memo(function ThreadListRecentSectionDivider(props: {
+  readonly pane?: "screen" | "sidebar";
+}) {
+  const gt = useGT();
+  return (
+    <ThreadListSectionDivider
+      label={gt({ context: "thread list section" })`Recent`}
+      {...(props.pane === undefined ? {} : { pane: props.pane })}
+    />
+  );
+});
 
 export const ThreadListWorkingShelfHeader = memo(function ThreadListWorkingShelfHeader(
   props: ThreadListShelfHeaderProps,
@@ -1653,11 +1685,22 @@ export const ThreadListRow = memo(function ThreadListRow(props: {
   }, [onOpenThreadPullRequests, pr, thread]);
 
   const theme = useUniwindTheme();
+  const { colorScheme } = useControlTheme();
   const sidebarPane = props.pane === "sidebar";
   const selected = props.selected === true;
   const grouped = props.outline !== undefined;
   const folderTintOverlay = !props.outline?.color ? props.folderTint : undefined;
   const rowAppearance = getThreadListRowAppearance(theme, sidebarPane, selected);
+  const tintedHoverColor = folderTintOverlay ? PROJECT_ICON_COLORS[folderTintOverlay] : undefined;
+  const rowInteractionClassName = tintedHoverColor ? "" : rowAppearance.interactionClassName;
+  const rowInteractionStyle = tintedHoverColor ? { backgroundColor: tintedHoverColor } : undefined;
+  const rowInteractionOpacity = selected
+    ? 0
+    : tintedHoverColor
+      ? colorScheme === "dark"
+        ? 0.14
+        : 0.12
+      : rowAppearance.interactionOpacity;
 
   const swipeContainerStyle =
     folderTintOverlay !== undefined && rowAppearance.swipeContainerStyle
@@ -2778,8 +2821,9 @@ export const ThreadListRow = memo(function ThreadListRow(props: {
     variant === "card" || props.outline || folderMultiline ? (
       <RowPressable
         key={`${thread.environmentId}:${thread.id}`}
-        interactionClassName={rowAppearance.interactionClassName}
-        interactionOpacity={rowAppearance.interactionOpacity}
+        interactionClassName={rowInteractionClassName}
+        interactionStyle={rowInteractionStyle}
+        interactionOpacity={rowInteractionOpacity}
         className={cn(
           rowBackgroundClassName,
           grouped && "min-h-[44px] justify-center android:min-h-[48px]",
@@ -2842,8 +2886,9 @@ export const ThreadListRow = memo(function ThreadListRow(props: {
     ) : (
       <RowPressable
         key={`${thread.environmentId}:${thread.id}`}
-        interactionClassName={rowAppearance.interactionClassName}
-        interactionOpacity={rowAppearance.interactionOpacity}
+        interactionClassName={rowInteractionClassName}
+        interactionStyle={rowInteractionStyle}
+        interactionOpacity={rowInteractionOpacity}
         accessibilityHint={
           selectionMode ? selectionHint : props.preview ? undefined : gt`Opens the thread`
         }

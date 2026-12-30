@@ -1,5 +1,7 @@
 import { ASSISTANT_CITATION_MAX_TEXT_LENGTH } from "@t3tools/contracts/assistantCitations";
 import { AssistantSelectionMenu } from "../chat/AssistantSelectionMenu";
+import { useAppendHtmlToSideChat } from "../../plus/citations/sideChatQuoteContext";
+import { useCitations } from "../../plus/citations/useSideChatCitations";
 import {
   intersectSelectionRects,
   resolveSelectionToolbarPosition,
@@ -407,6 +409,8 @@ export function HtmlRenderDocument(props: {
       setSelection(null);
       props.onSelectionHandled?.();
     });
+  const citations = useCitations();
+  const appendToSideChat = useAppendHtmlToSideChat();
   const internalFrameRef = useRef<HTMLIFrameElement>(null);
   const frameRef = props.frameRef ?? internalFrameRef;
   const [src] = useState(
@@ -671,8 +675,10 @@ export function HtmlRenderDocument(props: {
           }}
           tooLong={!!tooLong}
           onCite={selectionAction(props.onCite)}
+          onAppendToSideChat={citations ? selectionAction(appendToSideChat) : undefined}
           onAskInSideChat={selectionAction(props.onAskInSideChat)}
           dismiss={() => setSelection(null)}
+          citations={citations}
         />
       ) : null}
       {expandedImage !== null ? (

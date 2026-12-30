@@ -43,6 +43,7 @@ import {
 import { chooseCustomSnooze } from "./threadListActions.ts";
 
 const SHELF_LABELS = {
+  completed: msg({ context: "thread list section" })`Completed`,
   working: msg({ context: "thread list section" })`Working`,
   snoozed: msg({ context: "thread list section" })`Snoozed`,
   settled: msg({ context: "thread list section" })`Settled`,
@@ -91,6 +92,38 @@ export function ShelfHeader(props: {
       </Text>
       <Icon name={props.expanded ? "chevron.down" : "chevron.right"} size={12} color={color} />
     </Pressable>
+  );
+}
+
+export function RecentSectionDivider(props: { readonly sidebarPane?: boolean }) {
+  const theme = useTheme();
+  const m = useMessages();
+  const color = props.sidebarPane === true ? theme.drawerForegroundMuted : theme.muted;
+  const lineColor = props.sidebarPane === true ? theme.drawerBorder : theme.border;
+  const inset = props.sidebarPane === true ? SIDEBAR_EDGE_INSET : 20;
+  return (
+    <View
+      layout={{
+        flexDirection: "row",
+        alignItems: "center",
+        gap: 8,
+        paddingLeft: inset,
+        paddingRight: inset,
+        paddingTop: 6,
+        paddingBottom: 2,
+      }}
+    >
+      <Text
+        fontSize={12}
+        fontWeight="medium"
+        color={color}
+        numberOfLines={1}
+        iosRenderer="core-text"
+      >
+        {m(msg({ context: "thread list section" })`Recent`)}
+      </Text>
+      <View style={{ background: lineColor }} layout={{ height: 1, flex: 1 }} />
+    </View>
   );
 }
 

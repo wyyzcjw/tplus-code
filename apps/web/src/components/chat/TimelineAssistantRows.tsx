@@ -1,4 +1,5 @@
 import { htmlRenderCitation } from "@t3tools/client-runtime/html-render-citation";
+import { HtmlRenderQuoteSourceContext } from "../../plus/citations/sideChatQuoteContext";
 import { ReadAloudButton, toastReadAloudError } from "./ReadAloudButton";
 import {
   clearReadAloudHover,
@@ -504,15 +505,21 @@ export function HtmlRenderTimelineRow({
         listRef={ctx.listRef}
         textInFrame
       >
-        <HtmlRenderFrame
-          onCite={selectionAction(ctx.onCiteAssistantText)}
-          onAskInSideChat={selectionAction(ctx.onAskAssistantTextInSideChat)}
-          key={row.htmlRender.attachmentId}
-          environmentId={ctx.activeThreadEnvironmentId}
-          htmlRender={row.htmlRender}
-          threadRef={ctx.threadRef ?? undefined}
-          onFullscreenChange={onFullscreenChange}
-        />
+        <HtmlRenderQuoteSourceContext
+          value={
+            ctx.threadRef ? { threadRef: ctx.threadRef, messageId: MessageId.make(row.id) } : null
+          }
+        >
+          <HtmlRenderFrame
+            onCite={selectionAction(ctx.onCiteAssistantText)}
+            onAskInSideChat={selectionAction(ctx.onAskAssistantTextInSideChat)}
+            key={row.htmlRender.attachmentId}
+            environmentId={ctx.activeThreadEnvironmentId}
+            htmlRender={row.htmlRender}
+            threadRef={ctx.threadRef ?? undefined}
+            onFullscreenChange={onFullscreenChange}
+          />
+        </HtmlRenderQuoteSourceContext>
       </AssistantCitationSource>
       {/* The highlight observer needs a data-thread-find-text node to notice this row mounting. */}
       <span

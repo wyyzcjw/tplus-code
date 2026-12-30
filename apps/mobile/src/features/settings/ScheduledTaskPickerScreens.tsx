@@ -25,7 +25,7 @@ import {
 } from "../../state/entities";
 import { useDebouncedValue, usePaginatedBranches, useThreadSearch } from "../../state/queries";
 import { BranchPickerScreen } from "../threads/NewTaskContextPickerScreens";
-import { ThreadSettingsPickerScreen } from "../threads/ThreadSettingsSheet";
+import { SwitchableThreadSettingsPickerScreen as ThreadSettingsPickerScreen } from "../../plus/model-selector/PlusThreadSettingsRoute";
 import { SettingsScreen } from "./components/SettingsScreen";
 import { useScheduledTaskDestinationLabel, useScheduledTaskEditor } from "./scheduled-task-editor";
 

@@ -768,24 +768,29 @@ export const ModelPickerContent = memo(function ModelPickerContent(props: {
       result = result.filter((m) => m.instanceId === selectedInstanceId);
     }
 
+    if (selectedInstanceId === "favorites" && favoriteModelOrderEnabled) {
+      const byKey = new Map(result.map((m) => [providerModelKey(m.instanceId, m.slug), m]));
+      const ordered = [...favoritesSet].flatMap((key) => {
+        const match = byKey.get(key);
+        return match ? [match] : [];
+      });
+      if (favoriteModelOrder.length > 0) {
+        return [
+          ...sortByFavoriteModelOrder(
+            ordered,
+            (model) => favoriteModelOrderKey(model.instanceId, model.slug),
+            favoriteModelOrder,
+          ),
+        ];
+      }
+      return ordered;
+    }
+
     const sorted = sortProviderModelItems(result, {
       favoriteModelKeys: favoritesSet,
       groupFavorites: selectedInstanceId !== "favorites",
       instanceOrder: selectedInstanceId === "favorites" ? instanceOrder : [],
     });
-    if (
-      selectedInstanceId === "favorites" &&
-      favoriteModelOrderEnabled &&
-      favoriteModelOrder.length > 0
-    ) {
-      return [
-        ...sortByFavoriteModelOrder(
-          sorted,
-          (model) => favoriteModelOrderKey(model.instanceId, model.slug),
-          favoriteModelOrder,
-        ),
-      ];
-    }
     return sorted;
   })();
 

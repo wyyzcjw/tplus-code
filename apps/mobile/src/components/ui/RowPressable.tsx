@@ -1,5 +1,5 @@
 import type { ComponentProps, ReactNode } from "react";
-import { Platform, Pressable, View } from "react-native";
+import { Platform, Pressable, View, type ViewStyle } from "react-native";
 import { GestureDetector } from "react-native-gesture-handler";
 
 import { cn } from "../../lib/cn";
@@ -13,11 +13,13 @@ function HoverableRowPressable({
   children,
   className,
   interactionClassName = "bg-row-hover",
+  interactionStyle,
   interactionOpacity = 1,
   ...props
 }: Omit<ComponentProps<typeof Pressable>, "children"> & {
   readonly children: ReactNode;
   readonly interactionClassName?: string;
+  readonly interactionStyle?: ViewStyle | undefined;
   readonly interactionOpacity?: number;
 }) {
   const { hovered, hoverGesture } = useHoverGesture(props.disabled ?? false);
@@ -29,7 +31,10 @@ function HoverableRowPressable({
             <View
               pointerEvents="none"
               className={cn("absolute inset-0", interactionClassName)}
-              style={{ opacity: props.disabled || !hovered ? 0 : interactionOpacity }}
+              style={[
+                interactionStyle,
+                { opacity: props.disabled || !hovered ? 0 : interactionOpacity },
+              ]}
             />
             {children}
           </>
@@ -43,11 +48,13 @@ export function RowPressable({
   children,
   className,
   interactionClassName = "bg-row-hover",
+  interactionStyle,
   interactionOpacity = 1,
   ...props
 }: Omit<ComponentProps<typeof Pressable>, "children"> & {
   readonly children: ReactNode;
   readonly interactionClassName?: string;
+  readonly interactionStyle?: ViewStyle | undefined;
   readonly interactionOpacity?: number;
 }) {
   if (!SUPPORTS_POINTER_HOVER) {
@@ -62,6 +69,7 @@ export function RowPressable({
       {...props}
       className={className}
       interactionClassName={interactionClassName}
+      interactionStyle={interactionStyle}
       interactionOpacity={interactionOpacity}
     >
       {children}

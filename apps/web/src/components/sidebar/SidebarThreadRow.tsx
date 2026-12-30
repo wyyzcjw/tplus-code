@@ -6,7 +6,7 @@ import { ThreadHoverCard, ThreadHoverCardTrigger } from "../ThreadHoverCard";
 import { ThreadTerminalStatusButton } from "../ThreadStatusIndicators";
 import { discardComposerDraft } from "../../lib/discardComposerDraft";
 import { formatWorktreePathForDisplay } from "../../worktreeCleanup";
-import { projectIconTintClassName } from "../../projectIconColors";
+import { projectIconTintClassName, projectIconTintHoverClassName } from "../../projectIconColors";
 import { contextMenuSourceOf } from "../../contextMenuSource";
 import { requestCustomSnooze } from "../customSnoozeDialogStore";
 import { useSupportsMultiplePullRequests } from "~/hooks/useSupportsMultiplePullRequests";
@@ -1325,8 +1325,14 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
               "text-sidebar-foreground",
             )
           : shouldRecede
-            ? "text-sidebar-muted-foreground/75 hover:bg-sidebar-row-hover hover:text-sidebar-foreground"
-            : "bg-transparent text-sidebar-foreground hover:bg-sidebar-row-hover",
+            ? cn(
+                "text-sidebar-muted-foreground/75 hover:text-sidebar-foreground",
+                groupTint ? projectIconTintHoverClassName(groupTint) : "hover:bg-sidebar-row-hover",
+              )
+            : cn(
+                "bg-transparent text-sidebar-foreground",
+                groupTint ? projectIconTintHoverClassName(groupTint) : "hover:bg-sidebar-row-hover",
+              ),
     shouldRecede &&
       (status === "preparing" || status === "working") &&
       "opacity-70 transition-opacity hover:opacity-100 focus-within:opacity-100 motion-reduce:transition-none",

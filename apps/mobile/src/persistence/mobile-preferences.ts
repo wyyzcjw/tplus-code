@@ -206,6 +206,8 @@ export interface Preferences {
   readonly workingShelfEnabled?: boolean;
   readonly boringSidebarEnabled?: boolean;
   readonly plusFolderMultilineRows?: boolean;
+  readonly plusCompletedShelfExpanded?: boolean;
+  readonly plusModelPickerLastTab?: string;
   /** Set once the Labs page's experimental-features notice is dismissed. */
   readonly labsWarningAccepted?: boolean;
   /** The kind of question the Workflows tab's Needs you list was last narrowed to. */
@@ -334,6 +336,8 @@ function sanitizePreferences(parsed: Preferences): Preferences {
     workingShelfEnabled?: boolean;
     boringSidebarEnabled?: boolean;
     plusFolderMultilineRows?: boolean;
+    plusCompletedShelfExpanded?: boolean;
+    plusModelPickerLastTab?: string;
     labsWarningAccepted?: boolean;
     workflowQuestionKind?: string;
     useLastProjectForNewThreads?: boolean;
@@ -577,6 +581,15 @@ function sanitizePreferences(parsed: Preferences): Preferences {
   }
   if (typeof parsed.plusFolderMultilineRows === "boolean") {
     preferences.plusFolderMultilineRows = parsed.plusFolderMultilineRows;
+  }
+  if (typeof parsed.plusCompletedShelfExpanded === "boolean") {
+    preferences.plusCompletedShelfExpanded = parsed.plusCompletedShelfExpanded;
+  }
+  if (
+    typeof parsed.plusModelPickerLastTab === "string" &&
+    parsed.plusModelPickerLastTab.length > 0
+  ) {
+    preferences.plusModelPickerLastTab = parsed.plusModelPickerLastTab;
   }
   if (typeof parsed.labsWarningAccepted === "boolean") {
     preferences.labsWarningAccepted = parsed.labsWarningAccepted;

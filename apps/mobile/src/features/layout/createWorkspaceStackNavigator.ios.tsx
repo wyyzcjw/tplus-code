@@ -554,6 +554,11 @@ function WorkspaceStackView(props: ViewProps & { readonly nativeColumns: boolean
     render: () => (
       <WorkspaceNativeTabs
         tabsInSidebarColumn={props.nativeColumns && !workspacePage && deviceType === "pad"}
+        detailKey={
+          projection.detail.length > 0
+            ? `${projection.detail.length}:${projection.detail.at(-1)?.key ?? ""}`
+            : ""
+        }
         hidden={
           projection.detail.length > 0 &&
           !primaryVisible &&

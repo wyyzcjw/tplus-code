@@ -1,5 +1,6 @@
 import { CommandAlert } from "../plus/stall/CommandAlert";
 import { CitationContext, useSideChatCitations } from "../plus/citations/useSideChatCitations";
+import { SideChatQuoteContext } from "../plus/citations/sideChatQuoteContext";
 import { PlusAssistantImageCitationContext } from "../plus/citations/PlusAssistantImageCitation";
 import {
   composerRequiresModifier,
@@ -3621,6 +3622,11 @@ export default function ChatView(props: ChatViewProps) {
     activeThreadRef,
     composerRef,
     composerDraftTarget,
+    embedded,
+    sideChatParentId:
+      canOperateThread && activeThread?.lineage.sideChat
+        ? activeThread.lineage.parentThreadId
+        : null,
     rightPanelOpen: unifiedCitations && rightPanelOpen,
     activeSurface: activeRightPanelSurface,
     surfaces: rightPanelState.surfaces,
@@ -3631,10 +3637,13 @@ export default function ChatView(props: ChatViewProps) {
       : undefined,
   });
   const askInSideChatStable = useStableCallback((citation: AssistantCitation) =>
-    (unifiedCitations ? selectionCitations.appendText : sideChat.openDraft)(
-      formatAssistantCitationForComposer(citation),
-    ),
+    sideChat.openDraft(formatAssistantCitationForComposer(citation)),
   );
+  const askAssistantInSideChat = unifiedCitations
+    ? selectionCitations.ask
+    : sideChat.available && sideChatDisabledReason === null
+      ? askInSideChatStable
+      : undefined;
   const { onConfirmRevertStable, onForkFromRunStable, onRevertTimelineTurnStable } =
     useTimelineRewind({
       environmentId,
@@ -4425,8 +4434,8 @@ export default function ChatView(props: ChatViewProps) {
                   citationHistory={citationHistory}
                   onCiteAssistantText={citeAssistantTextStable}
                   getShortcutContext={getShortcutContextStable}
-                  {...(sideChat.available && sideChatDisabledReason === null
-                    ? { onAskAssistantTextInSideChat: askInSideChatStable }
+                  {...(askAssistantInSideChat
+                    ? { onAskAssistantTextInSideChat: askAssistantInSideChat }
                     : {})}
                   onReplyToResponse={replyToResponseStable}
                   {...(activeProject && !runsOutsideHostCheckout
@@ -5219,14 +5228,16 @@ export default function ChatView(props: ChatViewProps) {
       checkpointScopes={serverProjection?.checkpointScopes}
     >
       <CitationContext value={unifiedCitations ? selectionCitations : null}>
-        <PlusAssistantImageCitationContext
-          value={{
-            environmentId: activeThread.environmentId,
-            onCiteAssistantImage: citeAssistantTextStable,
-          }}
-        >
-          {content}
-        </PlusAssistantImageCitationContext>
+        <SideChatQuoteContext value={unifiedCitations ? selectionCitations.host : null}>
+          <PlusAssistantImageCitationContext
+            value={{
+              environmentId: activeThread.environmentId,
+              onCiteAssistantImage: citeAssistantTextStable,
+            }}
+          >
+            {content}
+          </PlusAssistantImageCitationContext>
+        </SideChatQuoteContext>
       </CitationContext>
     </FileMetadataThreadProvider>
   );

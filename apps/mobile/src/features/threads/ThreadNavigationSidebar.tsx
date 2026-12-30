@@ -107,8 +107,10 @@ import { WorkspaceSidebarColumn } from "../layout/workspace/WorkspaceSidebarColu
 import { useThreadRowLayout, useThreadSwipes } from "./thread-row-layout";
 import {
   renderThreadListProjectFolderRow,
+  ThreadListCompletedShelfHeader,
   ThreadListGroupHeader,
   ThreadListPendingRow,
+  ThreadListRecentSectionDivider,
   ThreadListRow,
   ThreadListSettledShelfHeader,
   ThreadListShowMoreRow,
@@ -343,6 +345,7 @@ function ThreadNavigationSidebarPane(props: ThreadNavigationSidebarProps) {
   const workingShelfPosition = workingThreadsTop ? "top" : "bottom";
   const {
     loaded: shelfPreferencesLoaded,
+    completedShelfExpanded,
     settledShelfExpanded,
     snoozedShelfExpanded,
     workingShelfEnabled: nativeWorking,
@@ -353,6 +356,7 @@ function ThreadNavigationSidebarPane(props: ThreadNavigationSidebarProps) {
     collapsedProjectFolderKeys,
     toggledGroupKeys,
     toggleThreadGroup,
+    toggleCompletedShelf,
     toggleSettledShelf,
     toggleSnoozedShelf,
     toggleWorkingShelf,
@@ -474,6 +478,7 @@ function ThreadNavigationSidebarPane(props: ThreadNavigationSidebarProps) {
     workingShelfEnabled,
     workingShelfExpanded,
     workingShelfPosition,
+    completedShelfExpanded,
     projectFolders,
     snoozedShelfExpanded,
     settledShelfExpanded,
@@ -823,6 +828,18 @@ function ThreadNavigationSidebarPane(props: ThreadNavigationSidebarProps) {
           onToggleShowAll: toggleProjectFolderShowAll,
           pane: "sidebar",
         });
+      case "list-completed-shelf":
+        return (
+          <ThreadListCompletedShelfHeader
+            count={item.count}
+            disabled={item.disabled}
+            expanded={item.expanded}
+            onToggle={toggleCompletedShelf}
+            pane="sidebar"
+          />
+        );
+      case "list-recent-section":
+        return <ThreadListRecentSectionDivider pane="sidebar" />;
       case "list-working-shelf":
         return (
           <ThreadListWorkingShelfHeader

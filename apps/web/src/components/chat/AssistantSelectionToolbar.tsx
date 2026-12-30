@@ -1,4 +1,5 @@
 import { useCitations } from "../../plus/citations/useSideChatCitations";
+import { SideChatQuoteContext } from "../../plus/citations/sideChatQuoteContext";
 import { useAtomValue } from "@effect/atom-react";
 import {
   ASSISTANT_CITATION_MAX_TEXT_LENGTH,
@@ -243,8 +244,9 @@ export function AssistantSelectionToolbar({
     dismiss();
     return true;
   };
-  const askInSideChat = () => {
-    if (tooLong || !onAskInSideChat?.(selection.citation)) return;
+  const append = use(SideChatQuoteContext)?.append;
+  const quoteInSideChat = (action: (citation: AssistantCitation) => boolean) => {
+    if (tooLong || !action(selection.citation)) return;
     view.getSelection()?.removeAllRanges();
     dismiss();
   };
@@ -263,7 +265,8 @@ export function AssistantSelectionToolbar({
       citeButtonRef={citeButtonRef}
       tooLong={tooLong}
       onCite={onCite && cite}
-      onAskInSideChat={onAskInSideChat && askInSideChat}
+      onAppendToSideChat={citations && append ? () => quoteInSideChat(append) : undefined}
+      onAskInSideChat={onAskInSideChat && (() => quoteInSideChat(onAskInSideChat))}
       onRead={readable ? read : undefined}
       dismiss={dismiss}
       citations={citations}

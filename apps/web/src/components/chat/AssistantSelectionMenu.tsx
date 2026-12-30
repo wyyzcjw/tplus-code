@@ -1,9 +1,11 @@
 import { useGT } from "gt-react";
 import { MessagesSquareIcon, QuoteIcon, Volume2Icon } from "lucide-react";
 import { Button } from "../ui/button";
+import { SharedTooltipTrigger } from "../ui/shared-tooltip";
 import { use, type ComponentPropsWithRef, type MouseEventHandler, type Ref } from "react";
 import { HiddenThreadContext } from "./backgroundThread";
 import type { useCitations } from "../../plus/citations/useSideChatCitations";
+import { SideChatSelectionButtons } from "../../plus/citations/SelectionActionCapsule";
 
 export function AssistantSelectionMenu({
   ref,
@@ -13,6 +15,7 @@ export function AssistantSelectionMenu({
   citeButtonRef,
   tooLong,
   onCite,
+  onAppendToSideChat,
   onAskInSideChat,
   onRead,
   dismiss,
@@ -21,10 +24,11 @@ export function AssistantSelectionMenu({
   citeButtonRef?: Ref<HTMLButtonElement>;
   tooLong: boolean;
   onCite: MouseEventHandler<HTMLButtonElement> | undefined;
+  onAppendToSideChat?: (() => void) | undefined;
   onAskInSideChat: (() => void) | undefined;
   onRead?: (() => void) | undefined;
   dismiss: () => void;
-  /** Plus T5 unified citations: capsule styling + side chat label. */
+  /** Plus T5 unified citations: capsule styling + append/new side chat actions. */
   citations?: ReturnType<typeof useCitations> | undefined;
 }) {
   const hiddenThread = use(HiddenThreadContext);
@@ -72,22 +76,48 @@ export function AssistantSelectionMenu({
         <span aria-hidden className="mx-0.5 h-3.5 w-px shrink-0 bg-border/70" />
       ) : null}
       {onAskInSideChat ? (
-        <Button
-          type="button"
-          size={citations ? "xs" : "sm"}
-          variant="ghost"
-          disabled={tooLong}
-          onClick={onAskInSideChat}
-        >
-          <MessagesSquareIcon aria-hidden="true" />
-          {citations?.terminalProps.hasOpenSideChat ? gt`Add to side chat` : gt`Ask in side chat`}
-        </Button>
+        citations ? (
+          <SideChatSelectionButtons
+            capsule
+            onAppend={onAppendToSideChat}
+            onNew={onAskInSideChat}
+            disabled={tooLong}
+          />
+        ) : (
+          <Button
+            type="button"
+            size="sm"
+            variant="ghost"
+            disabled={tooLong}
+            onClick={onAskInSideChat}
+          >
+            <MessagesSquareIcon aria-hidden="true" />
+            {gt`Ask in side chat`}
+          </Button>
+        )
       ) : null}
       {onRead ? (
-        <Button type="button" size={citations ? "xs" : "sm"} variant="ghost" onClick={onRead}>
-          <Volume2Icon aria-hidden="true" />
-          {gt`Read from here`}
-        </Button>
+        citations && onAskInSideChat ? (
+          <SharedTooltipTrigger
+            label={gt`Read from here`}
+            render={
+              <Button
+                type="button"
+                size="icon-xs-pill"
+                variant="ghost"
+                aria-label={gt`Read from here`}
+                onClick={onRead}
+              />
+            }
+          >
+            <Volume2Icon aria-hidden="true" />
+          </SharedTooltipTrigger>
+        ) : (
+          <Button type="button" size={citations ? "xs" : "sm"} variant="ghost" onClick={onRead}>
+            <Volume2Icon aria-hidden="true" />
+            {gt`Read from here`}
+          </Button>
+        )
       ) : null}
     </div>
   );

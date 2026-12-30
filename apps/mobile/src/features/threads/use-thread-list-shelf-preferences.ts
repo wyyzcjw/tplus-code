@@ -1,6 +1,7 @@
 import { useAtomValue } from "@effect/atom-react";
 import { toggleThreadGroupCollapse } from "@t3tools/client-runtime/state/thread-groups";
 import type { ThreadListGroupHeading } from "@t3tools/client-runtime/state/thread-list";
+import { resolveCompletedShelfExpanded } from "@t3tools/client-runtime/plus/topShelves";
 import * as AsyncResult from "effect/reactivity/AsyncResult";
 import { useMemo } from "react";
 
@@ -18,6 +19,7 @@ export function useThreadListShelfPreferences(options?: {
     loaded && preferencesResult.value.threadListSnoozedShelfExpanded === true;
   const settledShelfExpanded =
     loaded && preferencesResult.value.threadListSettledShelfExpanded === true;
+  const completedShelfExpanded = !loaded || resolveCompletedShelfExpanded(preferencesResult.value);
   const workingShelfEnabled = loaded && preferencesResult.value.workingShelfEnabled !== false;
   const workingShelfExpanded =
     loaded &&
@@ -52,6 +54,14 @@ export function useThreadListShelfPreferences(options?: {
     void savePreferences({
       transform: (current) => ({
         threadListSettledShelfExpanded: current.threadListSettledShelfExpanded !== true,
+      }),
+    });
+  };
+  const toggleCompletedShelf = () => {
+    if (!loaded) return;
+    void savePreferences({
+      transform: (current) => ({
+        plusCompletedShelfExpanded: !resolveCompletedShelfExpanded(current),
       }),
     });
   };
@@ -93,6 +103,7 @@ export function useThreadListShelfPreferences(options?: {
 
   return {
     loaded,
+    completedShelfExpanded,
     settledShelfExpanded,
     snoozedShelfExpanded,
     workingShelfEnabled,
@@ -103,6 +114,7 @@ export function useThreadListShelfPreferences(options?: {
     collapsedProjectFolderKeys,
     toggledGroupKeys,
     toggleThreadGroup,
+    toggleCompletedShelf,
     toggleSettledShelf,
     toggleSnoozedShelf,
     toggleWorkingShelf,

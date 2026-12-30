@@ -101,9 +101,9 @@ import {
   NewTaskRepositoriesPickerRouteScreen,
 } from "./features/threads/NewTaskContextPickerScreens";
 import {
-  ExistingThreadSettingsRouteScreen,
-  NewTaskThreadSettingsRouteScreen,
-} from "./features/threads/ThreadSettingsSheet";
+  SwitchableExistingThreadSettingsRouteScreen as ExistingThreadSettingsRouteScreen,
+  SwitchableNewTaskThreadSettingsRouteScreen as NewTaskThreadSettingsRouteScreen,
+} from "./plus/model-selector/PlusThreadSettingsRoute";
 import { NewTaskFlowProvider } from "./features/threads/new-task-flow-provider";
 import { newTaskFlowKey } from "./features/threads/new-task-flow-state";
 import { NewTaskRouteScreen } from "./features/threads/NewTaskRouteScreen";
