@@ -8432,5 +8432,22 @@
   "9eb2dbf6073def42": "Guardar",
   "bdb693bfedbc9c8b": "Navegador integrado",
   "d15c3375b72fa1de": "Muestra los hilos de las carpetas en dos líneas: el título y, debajo, los elementos que colocas en la tarjeta de hilo de la barra lateral en Apariencia.",
-  "6601877529f4e924": "Filas de carpeta en dos líneas"
+  "6601877529f4e924": "Filas de carpeta en dos líneas",
+  "3464abb250025c1e": "Recientes",
+  "6905df6ac0664289": [["count", "plural", { "one": [["count"], " hilo completado"], "other": [["count"], " hilos completados"] }]],
+  "39aba18714b768c1": "Contrae los hilos completados.",
+  "73cde88db5edbc34": "Expande los hilos completados.",
+  "5353e855cb7d596e": "Completados",
+  "ec8d146a2c411dc1": ["Mostrar modelo: ", ["provider"], ", ", ["model"]],
+  "b574088365d63a31": ["Ocultar modelo: ", ["provider"], ", ", ["model"]],
+  "3810eda57e4cf9bb": "Mostrar modelos heredados",
+  "a146ee1d9ef69ff7": "Gestionar modelos ocultos",
+  "480f20e643e73358": "Actualizar modelos",
+  "425b2c7b908e8200": "Opciones del modelo",
+  "0ed645b93e33d0b7": "Rápido",
+  "12cf096dc7f93d43": "Estándar",
+  "5247616dc4bf5c38": "Desactivado",
+  "ec8f64656b3d83a8": "Activado",
+  "1d32c07064d34e6a": "Velocidad",
+  "333eec3b51e0d0ae": ["Ejecución: ", ["mode"]]
 }

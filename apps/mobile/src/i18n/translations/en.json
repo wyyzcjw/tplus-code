@@ -7940,5 +7940,22 @@
   "9eb2dbf6073def42": "Save",
   "bdb693bfedbc9c8b": "In-app browser",
   "d15c3375b72fa1de": "Show folder threads on two lines: the title, then the items you place on the sidebar thread card in Appearance.",
-  "6601877529f4e924": "Two-line folder rows"
+  "6601877529f4e924": "Two-line folder rows",
+  "3464abb250025c1e": "Recent",
+  "6905df6ac0664289": [["count", "plural", { "one": [["count"], " completed thread"], "other": [["count"], " completed threads"] }]],
+  "39aba18714b768c1": "Collapses the completed threads.",
+  "73cde88db5edbc34": "Expands the completed threads.",
+  "5353e855cb7d596e": "Completed",
+  "ec8d146a2c411dc1": ["Show model: ", ["provider"], ", ", ["model"]],
+  "b574088365d63a31": ["Hide model: ", ["provider"], ", ", ["model"]],
+  "3810eda57e4cf9bb": "Show legacy models",
+  "a146ee1d9ef69ff7": "Manage hidden models",
+  "480f20e643e73358": "Refresh models",
+  "425b2c7b908e8200": "Model options",
+  "0ed645b93e33d0b7": "Fast",
+  "12cf096dc7f93d43": "Standard",
+  "5247616dc4bf5c38": "Off",
+  "ec8f64656b3d83a8": "On",
+  "1d32c07064d34e6a": "Speed",
+  "333eec3b51e0d0ae": ["Runtime: ", ["mode"]]
 }

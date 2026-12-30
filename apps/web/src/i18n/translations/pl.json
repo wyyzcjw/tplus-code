@@ -14406,5 +14406,7 @@
   "136f1eec1e3e73bf": "Dwuwierszowe wiersze folderów (mobilne)",
   "af21bd55a31d538e": "Pokaż opcję Wiersze folderów w dwóch liniach w mobilnym Labs, aby wyświetlać elementy karty wątku pod tytułami folderów.",
   "8824e8e4400279fd": "Kolorowe tło folderów projektów",
-  "8e988f5755a6aceb": "Gdy opcja „Tło w kolorze grupy” jest włączona, zabarwia foldery projektów kolorem ikony projektu lub automatycznym kolorem na podstawie jego nazwy."
+  "8e988f5755a6aceb": "Gdy opcja „Tło w kolorze grupy” jest włączona, zabarwia foldery projektów kolorem ikony projektu lub automatycznym kolorem na podstawie jego nazwy.",
+  "0cea24d0cd1cad27": "Kompaktowy arkusz modeli mobilny",
+  "7a34ec09ba37282b": "Używa arkusza wyboru modeli Liquid Glass o połowie wysokości z kartami dostawców, przesuwaniem, natychmiastowym wyborem i dolnym panelem rozumowania."
 }

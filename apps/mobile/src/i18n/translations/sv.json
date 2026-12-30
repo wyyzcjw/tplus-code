@@ -8192,5 +8192,22 @@
   "9eb2dbf6073def42": "Spara",
   "bdb693bfedbc9c8b": "Inbyggd webbläsare",
   "d15c3375b72fa1de": "Visa trådar i mappar på två rader: rubriken och därunder de objekt du placerar på sidofältets trådkort under Utseende.",
-  "6601877529f4e924": "Mapprader på två rader"
+  "6601877529f4e924": "Mapprader på två rader",
+  "3464abb250025c1e": "Senaste",
+  "6905df6ac0664289": [["count", "plural", { "one": [["count"], " slutförd tråd"], "other": [["count"], " slutförda trådar"] }]],
+  "39aba18714b768c1": "Döljer de slutförda trådarna.",
+  "73cde88db5edbc34": "Visar de slutförda trådarna.",
+  "5353e855cb7d596e": "Slutförda",
+  "ec8d146a2c411dc1": ["Visa modell: ", ["provider"], ", ", ["model"]],
+  "b574088365d63a31": ["Dölj modell: ", ["provider"], ", ", ["model"]],
+  "3810eda57e4cf9bb": "Visa äldre modeller",
+  "a146ee1d9ef69ff7": "Hantera dolda modeller",
+  "480f20e643e73358": "Uppdatera modeller",
+  "425b2c7b908e8200": "Modellalternativ",
+  "0ed645b93e33d0b7": "Snabb",
+  "12cf096dc7f93d43": "Standard",
+  "5247616dc4bf5c38": "Av",
+  "ec8f64656b3d83a8": "På",
+  "1d32c07064d34e6a": "Hastighet",
+  "333eec3b51e0d0ae": ["Körning: ", ["mode"]]
 }

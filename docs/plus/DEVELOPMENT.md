@@ -216,3 +216,9 @@ T37 复用页面时间和额度快照，不新增轮询。每组账号和窗口�
 - `packages/client-runtime/src/state/threadListLayout.ts` 在 `buildProjectFolderSections` 与 `spliceProjectFolderListItems` 统一计算 `isLastInFolder`、`folderKey` 与 `folderEnd`，并在 `projectFolderListItemsAreEqual` / `threadListRowsAreEqual` 中纳入比较；注意折叠文件夹包含当前选中会话时 `rowCount` 可为 1，必须用 `rowCount === 0 && !hasMoreRow` 而非仅凭 `collapsed` 判定标题底圆角。
 - `apps/mobile` 的 `ThreadListRow` 区分 `folderMultiline` 分支与单行 `variant === "folder"` 分支，两条渲染分支都必须挂载 `ThreadGroupTint`；`folderTintByKey` 须同时受 `plus.workspace.projectFolderTint` 与 `sidebarThreadGroupTint` 门控，着色行须对 `swipeContainerStyle` 与 `cardStyle`/`slimStyle` 清除 `marginVertical` 与中间行 `borderRadius` 裁剪（仅末行保留 10px 底圆角）。Nitro 分栏模式标题与「显示更多」行保持 `inset={8}` 与 `SIDEBAR_ROW_LAYOUT` 对齐，行容器同理去圆角以合并为整块连续背景。
 - Web 端 `SidebarThreadRow` 的 `[content-visibility:auto]` 会裁剪 `before:-top-px`，着色行须将 `skipOffscreenClassName` 下沉到内层 surface 节点；同时在 `apps/web/src/plus/tokens.css` 对 `li[data-thread-item][data-plus-tinted="true"]` 清除 E1 主题的 `margin-block: 1px` 与外层 `border-radius`，确保无描边整块背景 0px 无缝拼接。
+- 着色行悬停禁止回落到默认中性灰 `hover:bg-sidebar-row-hover` / `bg-row-hover`：Web 端统一走 `projectIconTintHoverClassName`（`hover:bg-<color>-500/12 dark:hover:bg-<color>-400/14`），`apps/mobile` 通过 `RowPressable` 的 `interactionStyle` 在 iPad 指针悬停时叠加同色高光（`0.12` / `0.14`）。
+
+### T40 与 iOS 底栏原生守卫联调
+
+- `T3TabBarVisibilityGuardView` 与 `preferredWidth` 位于 `apps/mobile/modules/t3-native-controls/ios/T3SidebarTabBarView.swift` 及 `T3NativeControlsModule.swift`，需重建 iOS 原生客户端生效；JS 侧通过 `try { requireNativeView(...) } catch { return null }` 兼容旧原生包。
+- `PlusThreadSettingsRoute.tsx` 通过 `useMobileFlag("plus.mobile.modelSelectorSheet")` 动态切换 `PlusThreadSettingsSheet` 与上游 `ThreadSettingsSheet`，并使用 `navigation.setOptions({ sheetAllowedDetents: [0.58, 0.9] })` 保持 Vanilla 预设零残留。

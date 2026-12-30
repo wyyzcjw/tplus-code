@@ -1,6 +1,6 @@
 # TPlus Code · 架构与开关
 
-日期：2026-12-28｜当前发布：v0.1.18-plus.2｜基线：pingdotgg/t3code `v0.1.18`
+日期：2026-12-30｜当前发布：v0.1.18-plus.2｜基线：pingdotgg/t3code `v0.1.18`
 
 ## 扩展点边界
 
@@ -86,6 +86,7 @@
 | usage     | `plus.usage.compactLimits`（T37）                 | 开         | 按账号组合和窗口隔离本地采样，关闭后不读写历史。                                                                                                                                                                                                           |
 | usage     | `plus.usage.magpie`（T38）                        | 开         | 复用 HTTP 额度源、密钥与快照。仅用户配置后读取，自动读取缓存，手动刷新请求最新额度。                                                                                                                                                                       |
 | composer  | `plus.composer.flattenSingleSubProvider`（T39）   | 开         | 独立环境开关，Web、桌面与移动端共用 client-runtime 判定，无额外存储。Nitro 与 E4 已直接列出模型。                                                                                                                                                          |
+| composer  | `plus.mobile.modelSelectorSheet`（T40）           | 开         | `apps/mobile` 独立半屏 Liquid Glass 模型选择面板（标签栏、横向翻页、轻点即用行与底部思考深度区），记忆页签存于隔离本地键 `plusModelPickerLastTab`；关则还原上游 `ThreadSettingsSheet`。Nitro 保持自身原生选择器。                                          |
 | theme     | `plus.theme.chatgpt`（E1）                        | 开         | 明/暗/跟随系统复用上游切换；关 = 回上游主题，其余 Plus UI 降级配色                                                                                                                                                                                         |
 | privacy   | `plus.privacy.noTelemetry`（E2）                  | 开         | 需重启；整组开关，状态明细只读展示                                                                                                                                                                                                                         |
 | workspace | `plus.workspace.tray`（E3）                       | 开         | 仅桌面端；v0.1.18 起关窗留托盘让位上游「Keep running in tray (beta)」（Win/Linux 托盘图标归上游），E3 不再拦截关窗；仅 macOS 菜单栏图标（打开/隐藏/设置/退出，简繁英）                                                                                     |

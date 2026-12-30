@@ -7,6 +7,10 @@ affiliated with or endorsed by T3 Tools, Inc. Versions are named
 
 ## Unreleased
 
+- Add **Mobile compact model sheet** (T40, `plus.mobile.modelSelectorSheet`): half-height Liquid Glass provider tab strip, swipeable pager, compact tap-to-apply rows, and bottom reasoning/permissions deck on `apps/mobile` (falls back to upstream sheet when off).
+- Unify top **Completed** and **Working** shelves across web, desktop, and mobile (`plus.workspace.workingThreadsTop`): prioritizes pending attention and errors before unread completions and drafts while preserving manual thread groups intact, and places desktop unsent drafts between Completed and Working.
+- Distinguish **Add to side chat** vs **Ask in side chat** across assistant messages, HTML previews, files, diffs, and terminals (`plus.chat.unifiedCitations`), and allow selecting text inside a side chat to fork a sibling side chat under the same parent.
+- Dismiss persistent sidebar search when clicking outside search input/results (E10), prevent late route loads from overriding manual machine/project filters (T4), preserve favorite model ordering in the web Favorites tab (T28), sync Antigravity iOS widget quotas with Usage page per-account visibility selections (T36), and guard the iOS compact tab dock against system `UITabBar` reappearance across tab switches and detail navigation.
 - Extend **Group color background** to project folders across web, desktop, and mobile (`plus.workspace.projectFolderTint`): folders use their icon color when set or a deterministic color from the project name, forming a continuous rounded tint across the header, rows, and "Show more" footer.
 - Add a **Two-line folder rows** option to Mobile Labs (`plus.mobile.folderMultilineRows`) to show Appearance thread-card metadata under project-folder row titles on mobile.
 - On macOS, control a signed-in Chrome tab and attach element details, comments, and optional screenshots to chat. Share separately to let agents and preview viewers interact with visible controls. This beta is off by default.

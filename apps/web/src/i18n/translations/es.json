@@ -13592,5 +13592,7 @@
   "136f1eec1e3e73bf": "Filas de carpeta en dos líneas (móvil)",
   "af21bd55a31d538e": "Muestra la opción Filas de carpeta en dos líneas en Labs móvil para ver los elementos de la tarjeta bajo los títulos de carpeta.",
   "8824e8e4400279fd": "Fondo de color para carpetas de proyecto",
-  "8e988f5755a6aceb": "Cuando «Fondo con el color del grupo» está activado, colorea las carpetas de proyecto usando el color del icono del proyecto o un color automático según su nombre."
+  "8e988f5755a6aceb": "Cuando «Fondo con el color del grupo» está activado, colorea las carpetas de proyecto usando el color del icono del proyecto o un color automático según su nombre.",
+  "0cea24d0cd1cad27": "Hoja compacta de modelos móvil",
+  "7a34ec09ba37282b": "Usa la hoja de selección de modelos Liquid Glass de media altura con pestañas de proveedores, paginación deslizante, filas de aplicación directa y panel inferior de razonamiento."
 }

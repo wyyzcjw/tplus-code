@@ -188,4 +188,12 @@
 ### 按项目分组双行与颜色背景复核（2026-12-28）
 
 - 移动端双行文件夹列表（`plus.mobile.folderMultilineRows`）：在 `apps/mobile` 与 `apps/mobile-nitro` 分别开启「按项目分组」后检查实验功能中出现「双行文件夹列表」开关，开启后标题下行按 Appearance 配置展示卡片元数据且不重复项目图标/项目名；关闭 Plus 开关或切回 Vanilla 后隐藏该开关并退回单行。
-- 项目文件夹颜色背景（`plus.workspace.projectFolderTint`）：在 Web/桌面与双移动端同时开启「按项目分组」与「分组颜色背景」，验证已设彩色图标项目采用图标色、未设色/Emoji 项目按项目名自动配色、折叠态/展开末行/「显示更多」行圆角无缝闭合、iPad 分栏无错位；关闭「分组颜色背景」或关闭 `plus.workspace.projectFolderTint`（含 Vanilla）后立即恢复无底色且不影响线程分组原有着色。
+- 项目文件夹颜色背景（`plus.workspace.projectFolderTint`）：在 Web/桌面（含 E1 Plus App 与原生主题）与双移动端同时开启「按项目分组」与「分组颜色背景」，验证已设彩色图标项目采用图标色、未设色/Emoji 项目按项目名自动配色、标题/子会话/「显示更多」行合并为整块无描边无缝卡片（无行间缝隙与独立圆角裁剪）、悬停着色行呈现同色系加深高光而非中性灰（含 iPad 指针悬停）、iPad 分栏无错位；关闭「分组颜色背景」或关闭 `plus.workspace.projectFolderTint`（含 Vanilla）后立即恢复无底色与默认悬停，且不影响线程分组原有着色。
+
+### 双仓增量复核（2026-12-30）
+
+- 顶部 `Completed` + `Working` 统一优先级（T29，`packages/client-runtime/src/plus/topShelves.ts`）：核查 Web/桌面、`apps/mobile` 与 `apps/mobile-nitro` 顶部 `Completed` 顺序为待处理 → 未读完成/唤醒 → 草稿且不拆散手动分组，移动端底部 `shelfGap` 跳过顶部 `Completed`/`Working`，桌面新草稿块位于 `Completed` 与 `Working` 之间；关 T29 或 Vanilla 完全回退上游。
+- 旁聊双动作（T5，`SideChatQuoteContext`）：核查主会话助手消息、HTML 预览、文件/Diff/终端选区均区分「追加侧聊」与「新建侧聊」，侧聊内划词可开同父同级侧聊；关 T5 退回上游单一 `Ask in side chat`。
+- 侧栏搜索外部点击收起（E10，`useSidebarSearchDismiss`）与手动筛选防回漂（T4，`completeSidebarRouteReveal`）。
+- T36 Antigravity iOS 小组件跟随用量页单账号勾选并遵守周期筛选；T28 Web 收藏标签在未设自定义顺序时亦保持收藏插入顺序。
+- T40 移动端紧凑模型半屏面板（`plus.mobile.modelSelectorSheet`）与 iOS `T3TabBarVisibilityGuardView`：核查 `Stack.tsx` 与 `ScheduledTaskPickerScreens.tsx` 开关切换与 Vanilla 回退，以及 iOS 切 tab / 详情返回不重现系统 `UITabBar`。enhancer 基线已推进至 `v0.2.9`（`2f7174d3`）；t4code 仅选取已批准项，保留 `baselines.json` 原巡检 SHA。

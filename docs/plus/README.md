@@ -1,7 +1,7 @@
 # TPlus Code · 特性注册表
 
-日期：2026-12-28（当前发布 `v0.1.18-plus.2`）｜基线：pingdotgg/t3code `v0.1.18`（stable，不跟 nightly；三方机器可读基线见 [baselines.json](baselines.json)）
-范围经用户确认：**E 组（E1–E11）+ T 组（T1–T39，含 T6 同步保护）+ Plus 自有增强**；2026-12-21 起长期规划**完全去除 S 组（zds-xiaoxin/stardust）复刻**，A 组其他衍生仓库亦不纳入。
+日期：2026-12-30（当前发布 `v0.1.18-plus.2`）｜基线：pingdotgg/t3code `v0.1.18`（stable，不跟 nightly；三方机器可读基线见 [baselines.json](baselines.json)）
+范围经用户确认：**E 组（E1–E11）+ T 组（T1–T40，含 T6 同步保护）+ Plus 自有增强**；2026-12-21 起长期规划**完全去除 S 组（zds-xiaoxin/stardust）复刻**，A 组其他衍生仓库亦不纳入。
 
 > **自动化接手导航**：项目级 Agent 技能位于 [.agents/skills/](../../.agents/skills/)：
 >
@@ -22,16 +22,16 @@
 | 来源      | 功能数 | 注册配置项 | 统计说明                                                                                 |
 | --------- | -----: | ---------: | ---------------------------------------------------------------------------------------- |
 | enhancer  |     11 |         24 | E4 的模型选择与强度滑块采用 enhancer 双视图                                              |
-| t4code    |     39 |         40 | T6 仅用于开发与 CI，T20 和 T25 各含一个子开关                                            |
+| t4code    |     40 |         41 | T6 仅用于开发与 CI，T20 和 T25 各含一个子开关                                            |
 | Plus 自有 |      6 |          6 | 任务列表展开、提示词建议、iOS 浏览器入口、macOS Chrome、移动双行文件夹、项目文件夹背景色 |
-| 合计      |     56 |         70 | 共 56 项独立特性，其中 55 项面向用户（不含 T6）                                          |
+| 合计      |     57 |         71 | 共 57 项独立特性，其中 56 项面向用户（不含 T6）                                          |
 
 [开关明细](ARCHITECTURE.md#开关注册表)按 [PLUS_SWITCHES](../../apps/web/src/plus/registry.ts) 的独立 ID 统计，包含子开关和单选项，不含附加参数。Full 使用默认值，Ultracode、负载三环、浮窗、草稿同步、停滞提醒、隐藏来源注记、Antigravity 预测和 macOS Chrome 连接默认关闭。
 
 规模：S ≤ 约 500 行级 / M 约 500–3000 行级 / L > 3000 行级或改核心状态。
 风险：与上游后续 stable 同步时的冲突风险。
 
-### E 组 · Barometer-2002/t3code-enhancer（基线 v0.2.8，E1 和 E8 已选取 v0.2.9 修复）
+### E 组 · Barometer-2002/t3code-enhancer（基线 v0.2.9）
 
 | 编号 | 特性                                                               | 涉及模块                          | 规模 | 冲突风险                      | 状态                                                                              |
 | ---- | ------------------------------------------------------------------ | --------------------------------- | ---- | ----------------------------- | --------------------------------------------------------------------------------- |
@@ -47,7 +47,7 @@
 | E10  | 侧栏常驻搜索、新建吸底布局与工作树和分支菜单                       | web Sidebar/新建页                | M    | 中–高                         | 已确认（2026-12-22 实机复核）                                                     |
 | E11  | 按账号查看额度、周重置推荐与低余量提示                             | Web/桌面用量限制                  | M    | 中，依赖 T16 的可见账号和窗口 | 已纳入长期规划                                                                    |
 
-### T 组 · imetn/t4code（基线 [`8f8e3699`](https://github.com/imetn/t4code/tree/8f8e36998df88a9332f61eeb2eb3f288c2c0218a)，T39 取自 [c0005a8](https://github.com/imetn/t4code/commit/c0005a80)）
+### T 组 · imetn/t4code（基线 [`8f8e3699`](https://github.com/imetn/t4code/tree/8f8e36998df88a9332f61eeb2eb3f288c2c0218a)，T39–T40 及增量修复按单提交挑入）
 
 | 编号 | 特性                                                         | 开关 ID                                                                         | 涉及模块与覆盖端                                                             | 冲突风险 | 状态                     |
 | ---- | ------------------------------------------------------------ | ------------------------------------------------------------------------------- | ---------------------------------------------------------------------------- | -------- | ------------------------ |
@@ -90,6 +90,7 @@
 | T37  | 紧凑双列额度与消耗节奏曲线                                   | `plus.usage.compactLimits`                                                      | `apps/web/src/plus/usage-limits/`                                            | 中       | 已落地（未发布）         |
 | T38  | Magpie 额度源                                                | `plus.usage.magpie`                                                             | `apps/server/src/plus/magpie/`                                               | 中       | 已落地（未发布）         |
 | T39  | 单一模型分组简化                                             | `plus.composer.flattenSingleSubProvider`                                        | `packages/client-runtime/src/plus/singleSubProvider.ts`                      | 低       | 已落地（未发布）         |
+| T40  | 移动端紧凑模型半屏选择面板                                   | `plus.mobile.modelSelectorSheet`                                                | `apps/mobile/src/plus/model-selector/`、`Stack.tsx`                          | 中       | 已落地（未发布）         |
 
 ### Plus 自有增强
 

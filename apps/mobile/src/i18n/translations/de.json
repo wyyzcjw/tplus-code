@@ -8592,5 +8592,22 @@
   "9eb2dbf6073def42": "Speichern",
   "bdb693bfedbc9c8b": "In-App-Browser",
   "d15c3375b72fa1de": "Ordner-Threads in zwei Zeilen anzeigen: der Titel, darunter die Elemente, die du in „Darstellung“ auf der Thread-Karte der Seitenleiste platzierst.",
-  "6601877529f4e924": "Zweizeilige Ordnerzeilen"
+  "6601877529f4e924": "Zweizeilige Ordnerzeilen",
+  "3464abb250025c1e": "Zuletzt",
+  "6905df6ac0664289": [["count", "plural", { "one": [["count"], " abgeschlossener Thread"], "other": [["count"], " abgeschlossene Threads"] }]],
+  "39aba18714b768c1": "Klappt die abgeschlossenen Threads ein.",
+  "73cde88db5edbc34": "Klappt die abgeschlossenen Threads aus.",
+  "5353e855cb7d596e": "Abgeschlossen",
+  "ec8d146a2c411dc1": ["Modell anzeigen: ", ["provider"], ", ", ["model"]],
+  "b574088365d63a31": ["Modell ausblenden: ", ["provider"], ", ", ["model"]],
+  "3810eda57e4cf9bb": "Ältere Modelle anzeigen",
+  "a146ee1d9ef69ff7": "Ausgeblendete Modelle verwalten",
+  "480f20e643e73358": "Modelle aktualisieren",
+  "425b2c7b908e8200": "Modelloptionen",
+  "0ed645b93e33d0b7": "Schnell",
+  "12cf096dc7f93d43": "Standard",
+  "5247616dc4bf5c38": "Aus",
+  "ec8f64656b3d83a8": "Ein",
+  "1d32c07064d34e6a": "Geschwindigkeit",
+  "333eec3b51e0d0ae": ["Laufzeit: ", ["mode"]]
 }

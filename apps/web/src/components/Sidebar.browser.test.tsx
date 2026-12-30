@@ -25,7 +25,7 @@ import { SourceControlProviderKind } from "@t3tools/contracts/sourceControl";
 import { resolveSidebarRowLayout } from "./sidebar/sidebarRowLayout";
 import { isMacPlatform } from "@t3tools/shared/keybindings";
 import { hashProjectNameToTintColor } from "@t3tools/shared/plus/projectFolderTint";
-import { projectIconTintClassName } from "../projectIconColors";
+import { projectIconTintClassName, projectIconTintHoverClassName } from "../projectIconColors";
 import { RegistryContext } from "@effect/atom-react";
 import * as Atom from "effect/reactivity/Atom";
 import * as AtomRegistry from "effect/reactivity/AtomRegistry";
@@ -1905,9 +1905,11 @@ describe("sidebar project folder color background", () => {
       )!;
 
       const emeraldClass = projectIconTintClassName("emerald").split(" ")[0]!;
+      const emeraldHoverClass = projectIconTintHoverClassName("emerald").split(" ")[0]!;
       const autoPlainClass = projectIconTintClassName(
         hashProjectNameToTintColor("plain-app"),
       ).split(" ")[0]!;
+      const styledRowSurface = styledRow.querySelector<HTMLElement>("[data-sidebar-row]")!;
 
       if (projectFolderTint) {
         expect(styledHeader.className).toContain(emeraldClass);
@@ -1915,6 +1917,8 @@ describe("sidebar project folder color background", () => {
         expect(styledRow.className).toContain("before:rounded-b-md");
         expect(styledRow.className).not.toContain("[content-visibility:auto]");
         expect(styledRow.dataset.plusTinted).toBe("true");
+        expect(styledRowSurface.className).toContain(emeraldHoverClass);
+        expect(styledRowSurface.className).not.toContain("hover:bg-sidebar-row-hover");
         expect(plainHeader.className).toContain(autoPlainClass);
         expect(plainRow.className).toContain(autoPlainClass);
         expect(plainRow.className).toContain("before:rounded-b-md");
@@ -1923,6 +1927,7 @@ describe("sidebar project folder color background", () => {
         expect(styledHeader.className).not.toContain(emeraldClass);
         expect(styledRow.className).not.toContain(emeraldClass);
         expect(styledRow.dataset.plusTinted).toBeUndefined();
+        expect(styledRowSurface.className).toContain("hover:bg-sidebar-row-hover");
         expect(plainHeader.className).not.toContain(autoPlainClass);
         expect(plainRow.className).not.toContain(autoPlainClass);
       }

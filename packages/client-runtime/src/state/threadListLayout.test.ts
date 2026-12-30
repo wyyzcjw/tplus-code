@@ -163,10 +163,19 @@ describe("buildThreadListItems", () => {
   });
 
   it("extracts the Working shelf above active threads and project folders when workingShelfPosition is top", () => {
+    const visitedActive = {
+      ...active!,
+      lastVisitedAt: NOW,
+      hasPendingApprovals: false,
+      hasPendingUserInput: false,
+      hasActionableProposedPlan: false,
+      pendingGuestMessageCount: 0,
+      pendingSubagentRequest: null,
+    };
     const threads = [
       { ...settledOther!, settledOverride: "settled" as const },
       working!,
-      active!,
+      visitedActive,
       { ...pinned!, pinnedAt: "2026-06-01T00:00:00.000Z" },
     ];
     const flatLayout = buildThreadListItems({
@@ -184,7 +193,7 @@ describe("buildThreadListItems", () => {
     expect(flatLayout.items.map((item) => item.thread.id)).toEqual([
       pinned!.id,
       working!.id,
-      active!.id,
+      visitedActive.id,
     ]);
     expect(flatLayout).toMatchObject({
       workingCount: 1,
@@ -203,7 +212,14 @@ describe("buildThreadListItems", () => {
     });
     expect(
       flatRows.map((row) => (row.type === "list-thread" ? row.item.thread.id : row.type)),
-    ).toEqual([pinned!.id, "list-working-shelf", working!.id, active!.id, "list-settled-shelf"]);
+    ).toEqual([
+      pinned!.id,
+      "list-working-shelf",
+      working!.id,
+      "list-recent-section",
+      visitedActive.id,
+      "list-settled-shelf",
+    ]);
 
     const folderLayout = buildThreadListItems({
       threads,

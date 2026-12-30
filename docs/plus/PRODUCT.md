@@ -1,10 +1,10 @@
 # TPlus Code · 产品规范
 
-日期：2026-12-28｜当前发布：v0.1.18-plus.2｜基线：pingdotgg/t3code `v0.1.18`（stable）
+日期：2026-12-30｜当前发布：v0.1.18-plus.2｜基线：pingdotgg/t3code `v0.1.18`（stable）
 
 TPlus Code 是基于 T3 Code 源码的非官方 fork（unofficial fork, not affiliated
 with or endorsed by T3 Tools, Inc.），在上游基线之上叠加一组可开关的增强。
-特性来源包括 Barometer-2002/t3code-enhancer（E1–E11）和 [imetn/t4code](https://github.com/imetn/t4code/tree/8f8e3699) 确认项（T1–T39）。
+特性来源包括 Barometer-2002/t3code-enhancer（E1–E11）和 [imetn/t4code](https://github.com/imetn/t4code/tree/8f8e3699) 确认项（T1–T40）。
 Plus 自有增强包括 macOS Chrome 标签页共享、iOS 内置浏览器入口、移动端双行文件夹列表、项目文件夹颜色背景、对话任务列表自动展开和 Antigravity 下一条提示词建议。T6 为开发期同步保护，见 [SYNC.md](SYNC.md)，不进入用户预设。
 **2026-12-21 起长期规划完全去除 zds-xiaoxin/stardust（S 组，含 S3/S5 等全部特性）复刻**，
 A 组其他衍生仓库亦不纳入。商标与归属红线见 [AGENTS.md](../../AGENTS.md) 的 Plus 增补区与
@@ -64,6 +64,7 @@ A 组其他衍生仓库亦不纳入。商标与归属红线见 [AGENTS.md](../..
 | T37  | 紧凑双列额度与消耗节奏曲线                                                                                                                   | `plus.usage.compactLimits`                                                                          | 开         |
 | T38  | Magpie 额度源                                                                                                                                | `plus.usage.magpie`                                                                                 | 开         |
 | T39  | 仅有一个可用分组且涵盖全部模型时直接列出模型                                                                                                 | `plus.composer.flattenSingleSubProvider`                                                            | 开         |
+| T40  | 移动端紧凑模型半屏选择面板（液态玻璃标签栏、滑动翻页、轻点即用行与底部思考区）                                                               | `plus.mobile.modelSelectorSheet`                                                                    | 开         |
 | E1   | Plus App 双模主题（明/暗/跟随系统）                                                                                                          | `plus.theme.chatgpt`                                                                                | 开         |
 | E2   | 全链路去遥测（需重启，整组）                                                                                                                 | `plus.privacy.noTelemetry`                                                                          | 开         |
 | E3   | macOS 菜单栏图标、长任务提醒（关窗留托盘自 v0.1.18 让位上游 Keep running in tray）                                                           | `plus.workspace.tray`（子：`notifyOnComplete` 默认关）                                              | 开         |

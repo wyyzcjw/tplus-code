@@ -9063,5 +9063,22 @@
   "9eb2dbf6073def42": "Zapisz",
   "bdb693bfedbc9c8b": "Wbudowana przeglądarka",
   "d15c3375b72fa1de": "Pokazuj wątki w folderach w dwóch wierszach: tytuł, a pod nim elementy, które umieścisz na karcie wątku na pasku bocznym w sekcji Wygląd.",
-  "6601877529f4e924": "Wiersze folderów w dwóch liniach"
+  "6601877529f4e924": "Wiersze folderów w dwóch liniach",
+  "3464abb250025c1e": "Ostatnie",
+  "6905df6ac0664289": [["count", "plural", { "one": [["count"], " ukończony wątek"], "other": [["count"], " ukończonych wątków"] }]],
+  "39aba18714b768c1": "Zwija ukończone wątki.",
+  "73cde88db5edbc34": "Rozwija ukończone wątki.",
+  "5353e855cb7d596e": "Ukończone",
+  "ec8d146a2c411dc1": ["Pokaż model: ", ["provider"], ", ", ["model"]],
+  "b574088365d63a31": ["Ukryj model: ", ["provider"], ", ", ["model"]],
+  "3810eda57e4cf9bb": "Pokaż starsze modele",
+  "a146ee1d9ef69ff7": "Zarządzaj ukrytymi modelami",
+  "480f20e643e73358": "Odśwież modele",
+  "425b2c7b908e8200": "Opcje modelu",
+  "0ed645b93e33d0b7": "Szybki",
+  "12cf096dc7f93d43": "Standardowy",
+  "5247616dc4bf5c38": "Wył.",
+  "ec8f64656b3d83a8": "Wł.",
+  "1d32c07064d34e6a": "Prędkość",
+  "333eec3b51e0d0ae": ["Środowisko: ", ["mode"]]
 }

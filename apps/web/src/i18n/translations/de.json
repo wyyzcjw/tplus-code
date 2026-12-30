@@ -13846,5 +13846,7 @@
   "136f1eec1e3e73bf": "Zweizeilige Ordnerzeilen (Mobil)",
   "af21bd55a31d538e": "Zeigt in den mobilen Laborfunktionen eine Option für zweizeilige Ordnerzeilen an, um Karteninfos unter gruppierten Ordnertiteln darzustellen.",
   "8824e8e4400279fd": "Projektordner-Farbhintergrund",
-  "8e988f5755a6aceb": "Wenn „Gruppenfarbe als Hintergrund“ aktiviert ist, werden Projektordner mit der Farbe des Projektsymbols oder einer automatischen Farbe aus dem Projektnamen eingefärbt."
+  "8e988f5755a6aceb": "Wenn „Gruppenfarbe als Hintergrund“ aktiviert ist, werden Projektordner mit der Farbe des Projektsymbols oder einer automatischen Farbe aus dem Projektnamen eingefärbt.",
+  "0cea24d0cd1cad27": "Kompaktes mobiles Modellblatt",
+  "7a34ec09ba37282b": "Verwendet das halbhohe Liquid-Glass-Modellauswahlblatt mit Anbieter-Tabs, Wisch-Seitenwechsel, Sofortauswahl und unterem Reasoning-Deck."
 }

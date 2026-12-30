@@ -13651,5 +13651,7 @@
   "136f1eec1e3e73bf": "Lignes de dossier sur deux lignes (mobile)",
   "af21bd55a31d538e": "Affiche une option Lignes de dossier sur deux lignes dans Labs mobile pour montrer les éléments de carte sous les titres de dossier.",
   "8824e8e4400279fd": "Fond coloré des dossiers de projet",
-  "8e988f5755a6aceb": "Lorsque « Fond à la couleur du groupe » est activé, teinte les dossiers de projet avec la couleur de l’icône du projet ou une couleur automatique dérivée de son nom."
+  "8e988f5755a6aceb": "Lorsque « Fond à la couleur du groupe » est activé, teinte les dossiers de projet avec la couleur de l’icône du projet ou une couleur automatique dérivée de son nom.",
+  "0cea24d0cd1cad27": "Feuille compacte des modèles mobile",
+  "7a34ec09ba37282b": "Utilise la feuille Liquid Glass mi-hauteur avec onglets fournisseurs, balayage latéral, application en un toucher et panneau inférieur de raisonnement."
 }

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updatedAt": "2026-12-27",
+  "updatedAt": "2026-12-30",
   "releaseVersion": "v0.1.18-plus.2",
   "upstream": {
     "repo": "pingdotgg/t3code",
@@ -12,9 +12,9 @@
       "repo": "Barometer-2002/t3code-enhancer",
       "group": "E",
       "features": ["E1", "E2", "E3", "E4", "E5", "E6", "E7", "E8", "E9", "E10", "E11"],
-      "releaseTag": "v0.2.8",
-      "commitSha": "ac92a593a1aaab2781639b86537db71a8f67aea9",
-      "targetUpstream": "v0.1.17",
+      "releaseTag": "v0.2.9",
+      "commitSha": "2f7174d373276674c6ea7721175f2fe9ceec5761",
+      "targetUpstream": "v0.1.18",
       "ignoredCommits": []
     },
     "t4code": {
@@ -59,7 +59,8 @@
         "T36",
         "T37",
         "T38",
-        "T39"
+        "T39",
+        "T40"
       ],
       "commitSha": "8f8e36998df88a9332f61eeb2eb3f288c2c0218a",
       "ignoredCommits": []

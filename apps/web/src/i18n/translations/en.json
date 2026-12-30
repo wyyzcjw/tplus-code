@@ -13058,5 +13058,7 @@
   "136f1eec1e3e73bf": "Mobile two-line folder rows",
   "af21bd55a31d538e": "Show a Two-line folder rows option in Mobile Labs to display thread card items under grouped folder titles.",
   "8824e8e4400279fd": "Project folder color background",
-  "8e988f5755a6aceb": "When Group color background is on, tint project folders using the project's icon color or an automatic color from its name."
+  "8e988f5755a6aceb": "When Group color background is on, tint project folders using the project's icon color or an automatic color from its name.",
+  "0cea24d0cd1cad27": "Mobile compact model sheet",
+  "7a34ec09ba37282b": "Use the half-height Liquid Glass model selector sheet with provider tabs, swipe pager, tap-to-apply rows, and bottom reasoning deck."
 }
