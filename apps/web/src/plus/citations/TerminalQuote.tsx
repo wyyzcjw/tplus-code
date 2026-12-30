@@ -6,6 +6,7 @@ import {
   resolveSelectionActionPosition,
   type SelectionActionPoint,
 } from "./SelectionActionCapsule";
+import type { SideChatDestination, SideChatQuote } from "./sideChatSelection";
 export function TerminalQuote({
   mount,
   read,
@@ -18,7 +19,7 @@ export function TerminalQuote({
   read: RefObject<(() => TerminalContextSelection | null) | null>;
   cite: (value: TerminalContextSelection) => void;
   clear: () => void;
-  onAddTerminalContextToSideChat?: (value: TerminalContextSelection) => Promise<boolean>;
+  onAddTerminalContextToSideChat?: SideChatQuote<TerminalContextSelection> | undefined;
   hasOpenSideChat?: boolean;
 }) {
   const [quote, setQuote] = useState<{ position: SelectionActionPoint; text: string } | null>(null);
@@ -69,17 +70,17 @@ export function TerminalQuote({
     };
   }, [mount, read]);
   if (!quote) return null;
-  const submit = async (toSide: boolean) => {
+  const submit = async (destination: SideChatDestination | null) => {
     const selected = read.current?.();
     if (!selected || quote.text !== selected.text || busy) return;
     setBusy(true);
     let succeeded = true;
-    if (toSide) {
+    if (destination !== null) {
       succeeded = Boolean(
-        await (side?.(selected).then(
+        await Promise.resolve(side?.(selected, destination) ?? false).then(
           (ok) => ok,
           () => false,
-        ) ?? false),
+        ),
       );
     } else {
       cite(selected);
@@ -99,8 +100,8 @@ export function TerminalQuote({
       showSideChat={!!side}
       sideChatBusy={busy}
       hasOpenSideChat={hasOpenSideChat}
-      onCite={() => void submit(false)}
-      onCiteToSideChat={() => void submit(true)}
+      onCite={() => void submit(null)}
+      onCiteToSideChat={(destination) => void submit(destination)}
       onDismiss={() => setQuote(null)}
     />
   );

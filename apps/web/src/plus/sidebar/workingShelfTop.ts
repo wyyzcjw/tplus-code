@@ -7,6 +7,7 @@ export type WorkingShelfPosition = "top" | "bottom";
  * disabling T29 (or switching to Vanilla) leaves upstream's bottom shelf state untouched.
  */
 export const WORKING_SHELF_TOP_EXPANDED_KEY = "tplus:sidebar:working-top-expanded";
+export const COMPLETED_SHELF_TOP_EXPANDED_KEY = "tplus:sidebar:completed-top-expanded";
 
 export function resolveWorkingShelfPlacement(input: {
   readonly plusWorkingTopEnabled: boolean;

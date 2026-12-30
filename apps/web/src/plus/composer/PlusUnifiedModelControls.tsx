@@ -1,6 +1,6 @@
 // E4 unified model/effort/speed popover aligned 1:1 with t3code-enhancer's
 // `T3UnifiedModelControls` (288px dual-view card, 24px track,
-// colored Fast/Ultrafast bolts, 2x2 harness grid, one-click reset).
+// colored Fast/Ultrafast bolts, 2x3 harness grid, one-click reset).
 import { EffortSlider } from "./EffortSlider";
 import { normalizeProviderAccentColor } from "@t3tools/client-runtime/state/provider-instance-display";
 import { remainingPercent } from "@t3tools/shared/usageLimits";
@@ -88,7 +88,7 @@ import {
 
 const PROVIDER_ORDER_STORAGE_KEY = "tplus-code:composer-provider-order";
 const LEGACY_PROVIDER_ORDER_STORAGE_KEY = "tcode-plus:composer-provider-order";
-const HARNESS_COLLAPSED_LIMIT = 4;
+const HARNESS_COLLAPSED_LIMIT = 6;
 const COMPACT_SELECT_ID = "cyberAccessProgram";
 
 type TraitsSelection = ReturnType<typeof useTraitsSelection>;

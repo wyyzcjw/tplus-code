@@ -330,9 +330,7 @@ function subscriptionUsageProps(
           expiresAt: 0,
           totalWindows: 0,
         };
-      const visibleWindows = displayLimitWindows(pool).filter(
-        (window) => driver !== "antigravity" || /^gemini-/i.test(window.id),
-      );
+      const visibleWindows = displayLimitWindows(pool);
       const checkedAt = Math.min(...pool.accounts.map((a) => Date.parse(a.limits.checkedAt)));
       // Preserve displayLimitWindows priority (e.g. primary Gemini before Argon/Carbon) for the
       // primary session/weekly picks, then order the remaining windows by most constrained first.

@@ -534,6 +534,7 @@ export function SubscriptionUsage(
     capsuleColor: string,
     needleColor: string,
     fillOpacity: number,
+    key: string,
     paceLeft?: number,
   ) => {
     const clamped = Math.max(0, Math.min(100, Math.round(remaining)));
@@ -549,6 +550,7 @@ export function SubscriptionUsage(
     const miniTickHeight = 6.2;
     return (
       <ZStack
+        key={key}
         alignment="center"
         modifiers={[frame({ maxWidth: Infinity }), frame({ height: miniTickHeight })]}
       >
@@ -658,13 +660,28 @@ export function SubscriptionUsage(
     return win.shortReset;
   };
 
+  const antigravityLabel = (
+    provider: SnapshotProvider,
+    win: SnapshotWindow,
+    includeGemini = false,
+  ) => {
+    if (provider.driver !== "antigravity") return undefined;
+    const prefix = win.id?.split("-")[0]?.toLowerCase();
+    let model: string;
+    if (prefix === "3p") model = "Claude & GPT";
+    else if (prefix === "claude") model = "Claude";
+    else if (prefix === "gpt") model = "GPT";
+    else if (includeGemini && (!win.id || win.id === "gemini-5h" || win.id === "gemini-weekly"))
+      model = "Gemini";
+    else return includeGemini ? win.label : undefined;
+    if (win.kind === "session") return `${model} ${text.shortSession}`;
+    if (win.kind === "weekly") return `${model} ${text.shortWeekly}`;
+    return win.label;
+  };
+
   const windowDisplayLabel = (provider: SnapshotProvider, win: SnapshotWindow) => {
-    if (provider.driver === "antigravity") {
-      // oxlint-disable-next-line t3code/no-untranslated-copy -- brand name + localized short badge
-      if (win.kind === "session") return `Gemini · ${text.shortSession}`;
-      // oxlint-disable-next-line t3code/no-untranslated-copy -- brand name + localized short badge
-      if (win.kind === "weekly") return `Gemini · ${text.shortWeekly}`;
-    }
+    const label = antigravityLabel(provider, win, true);
+    if (label) return label;
     if (win.kind === "session") return text.sessionLabel;
     if (win.kind === "weekly") return text.weeklyLabel;
     return win.label;
@@ -686,6 +703,8 @@ export function SubscriptionUsage(
     remaining <= 0 && !useMonochromeBars ? dangerColor : primary;
 
   const compactBucketLabel = (provider: SnapshotProvider, win: SnapshotWindow) => {
+    const shared = antigravityLabel(provider, win);
+    if (shared) return shared;
     if (win.kind === "session") return text.shortSession;
     const trimmed = win.label
       .replace(/^(?:weekly|周(?:额度)?)\s*[·•:\-–—]\s*/iu, "")
@@ -699,6 +718,8 @@ export function SubscriptionUsage(
   };
 
   const singleWindowQuietLabel = (provider: SnapshotProvider, win: SnapshotWindow) => {
+    const shared = antigravityLabel(provider, win);
+    if (shared) return shared;
     if (win.kind === "weekly") return text.weeklyQuotaLabel ?? text.weeklyLabel;
     if (win.kind === "session") return text.sessionLabel;
     if (win.label.startsWith(`${provider.name} `)) {
@@ -733,6 +754,12 @@ export function SubscriptionUsage(
     const nonSessionFallback =
       windows.find((w) => w.kind !== "session" && isOwnGemini(w)) ??
       windows.find((w) => w.kind !== "session");
+    const periodWindows = (lead: SnapshotWindow | undefined) => {
+      if (!lead) return [];
+      return provider.driver === "antigravity"
+        ? [lead, ...windows.filter((w) => w !== lead && w.kind === lead.kind)]
+        : [lead];
+    };
     if (period === "weekly") {
       // Monthly/custom-cycle providers (e.g. Cursor) have no weekly bucket; show their primary non-session quota.
       const primaryLongCycle = weekly ?? nonSessionFallback;
@@ -740,7 +767,7 @@ export function SubscriptionUsage(
         stale: false,
         weekly: primaryLongCycle,
         session: undefined,
-        shown: primaryLongCycle ? [primaryLongCycle] : [],
+        shown: periodWindows(primaryLongCycle),
       };
     }
     if (period === "session") {
@@ -750,17 +777,20 @@ export function SubscriptionUsage(
         stale: false,
         weekly: undefined,
         session: primaryShortCycle,
-        shown: primaryShortCycle ? [primaryShortCycle] : [],
+        shown: periodWindows(primaryShortCycle),
       };
     }
-    // Both / Auto: keep 5h session first, then weekly, plus own extra buckets (never Antigravity 3P windows).
+    // The snapshot already applied the account's visibility preferences. Gemini leads among peers.
     const pair = [session, weekly].filter((w): w is SnapshotWindow => w !== undefined);
-    const extras = windows.filter((w) => !pair.includes(w) && isOwnGemini(w));
+    const extras = windows.filter((w) => !pair.includes(w));
     return {
       stale: false,
       weekly,
       session,
-      shown: pair.length > 0 ? [...pair, ...extras] : fallback ? [fallback] : [],
+      shown:
+        pair.length > 0 || provider.driver === "antigravity"
+          ? [...pair, ...extras]
+          : windows.slice(0, 1),
     };
   };
 
@@ -855,8 +885,11 @@ export function SubscriptionUsage(
     const provider = visibleProviders[0]!;
     const color = providerBarColor(provider);
     const picked = pickWindows(provider);
-    const isCursorMulti = provider.driver === "cursor" && picked.shown.length > 1;
-    const shown = isCursorMulti ? picked.shown.slice(0, 3) : picked.shown.slice(0, 2);
+    const isAntigravity = provider.driver === "antigravity";
+    const multiBucket =
+      (provider.driver === "cursor" && picked.shown.length > 1) ||
+      (isAntigravity && picked.shown.length > 2);
+    const shown = picked.shown.slice(0, isAntigravity ? 4 : multiBucket ? 3 : 2);
     const soloWindow = shown.length === 1 ? shown[0] : undefined;
     const soloPace = soloWindow ? paceDisplayText(soloWindow.pace) : undefined;
 
@@ -902,11 +935,11 @@ export function SubscriptionUsage(
               <Spacer minLength={0} />
               {disconnectedFooter}
             </VStack>
-          ) : isCursorMulti ? (
+          ) : multiBucket ? (
             <VStack alignment="leading" spacing={0}>
               {(() => {
                 const lead = shown[0]!;
-                const subRows = shown.slice(1, 3);
+                const subRows = shown.slice(1);
                 const leadCountdown = visibleCountdownFor(lead);
                 return (
                   <>
@@ -921,7 +954,7 @@ export function SubscriptionUsage(
                             lineLimit(1),
                           ]}
                         >
-                          {lead.label}
+                          {isAntigravity ? windowDisplayLabel(provider, lead) : lead.label}
                         </Text>
                         {leadCountdown ? renderResetChip(leadCountdown, 8.5) : null}
                       </VStack>
@@ -961,23 +994,31 @@ export function SubscriptionUsage(
                       paceRemainingFor(lead),
                     )}
                     <Spacer minLength={8} />
-                    <VStack alignment="leading" spacing={5}>
+                    <VStack alignment="leading" spacing={subRows.length > 2 ? 2 : 5}>
                       {subRows.map((sub) => (
                         <HStack key={sub.id ?? sub.label} spacing={5} alignment="center">
                           <Text
                             modifiers={[
-                              font({ size: 9, weight: "medium" }),
+                              font({
+                                size: isAntigravity ? 8.5 : 9,
+                                weight: "medium",
+                              }),
                               foregroundStyle(secondary),
                               lineLimit(1),
-                              frame({ width: 36, alignment: "leading" }),
+                              frame({
+                                width: isAntigravity ? 70 : 36,
+                                alignment: "leading",
+                              }),
                             ]}
                           >
-                            {sub.label.replace(/ Models$/i, "")}
+                            {isAntigravity
+                              ? windowDisplayLabel(provider, sub)
+                              : sub.label.replace(/ Models$/i, "")}
                           </Text>
                           {renderSegmentedScale(
                             sub.remaining,
                             color,
-                            10,
+                            isAntigravity ? 5 : 10,
                             5.5,
                             1.8,
                             1.8,
@@ -1301,30 +1342,31 @@ export function SubscriptionUsage(
     const color = providerBarColor(provider);
     const capsuleColor = providerCapsuleColor(provider);
     const picked = pickWindows(provider);
-    const primaryWin =
-      period === "session"
-        ? (picked.session ?? picked.shown[0])
-        : period === "weekly"
-          ? (picked.weekly ?? picked.shown[0])
-          : (picked.weekly ?? picked.shown[0]);
-    const sessionWin =
-      period === "auto" || period === "both"
-        ? picked.session && picked.session !== primaryWin
-          ? picked.session
-          : undefined
-        : undefined;
-    const extraWin =
-      period === "auto" || period === "both"
-        ? picked.shown.find((w) => w !== primaryWin && w !== sessionWin)
-        : undefined;
-    const isThreeLine = Boolean(primaryWin && extraWin && sessionWin);
-    const soloSecondary = !isThreeLine ? (sessionWin ?? extraWin) : undefined;
-    const isTwoLine = Boolean(primaryWin && soloSecondary);
+    const primaryWin = picked.weekly ?? picked.session ?? picked.shown[0];
+    const sessionWin = picked.session !== primaryWin ? picked.session : undefined;
+    const extras = picked.shown.filter((w) => w !== primaryWin && w !== sessionWin);
+    const secondaryWindows = extras.slice(
+      0,
+      provider.driver === "antigravity" ? (sessionWin ? 2 : 3) : 1,
+    );
+    if (sessionWin) secondaryWindows.push(sessionWin);
+    const captions = secondaryWindows.map((win) => ({
+      win,
+      caption: `${compactBucketLabel(provider, win)} ${win.remaining}%`,
+    }));
+    if (primaryWin) {
+      const primaryLabel =
+        captions.length === 0
+          ? singleWindowQuietLabel(provider, primaryWin)
+          : antigravityLabel(provider, primaryWin);
+      if (primaryLabel) captions.unshift({ win: primaryWin, caption: primaryLabel });
+    }
+    const dense = captions.length > 2;
 
     const primaryCountdown = primaryWin ? visibleCountdownFor(primaryWin) : undefined;
     const sessionExhaustedCountdown =
       sessionWin && sessionWin.remaining <= 0 ? formatCountdown(sessionWin) : undefined;
-    const extraCountdown = extraWin ? visibleCountdownFor(extraWin) : undefined;
+    const extraCountdown = extras[0] ? visibleCountdownFor(extras[0]) : undefined;
     const headerCountdown = !primaryWin
       ? undefined
       : primaryWin.remaining > 0 && sessionExhaustedCountdown
@@ -1382,16 +1424,20 @@ export function SubscriptionUsage(
         ) : (
           <VStack
             alignment="leading"
-            spacing={3}
+            spacing={dense ? 0 : 3}
             modifiers={[
               accessibilityElement("ignore"),
               accessibilityLabel(
-                text.windowAccessibility
-                  .replace("{provider}", provider.name)
-                  .replace("{window}", primaryWin.label)
-                  .replace("{remaining}", String(primaryWin.remaining))
-                  .replace("{reset}", primaryWin.reset)
-                  .replace("{detail}", provider.detail),
+                [primaryWin, ...secondaryWindows]
+                  .map((win) =>
+                    text.windowAccessibility
+                      .replace("{provider}", provider.name)
+                      .replace("{window}", win.label)
+                      .replace("{remaining}", String(win.remaining))
+                      .replace("{reset}", win.reset)
+                      .replace("{detail}", provider.detail),
+                  )
+                  .join(" "),
               ),
             ]}
           >
@@ -1424,55 +1470,22 @@ export function SubscriptionUsage(
                 </Text>
               </HStack>
               <Spacer minLength={2} />
-              {isThreeLine && extraWin && sessionWin ? (
-                <VStack alignment="trailing" spacing={1}>
+              <VStack alignment="trailing" spacing={dense ? 0 : 1}>
+                {captions.map(({ win, caption }) => (
                   <Text
+                    key={win.id ?? win.label}
                     modifiers={[
-                      font({ size: 8.5, weight: "medium" }),
+                      font({ size: dense ? 8 : 8.5, weight: "medium" }),
                       monospacedDigit(),
                       lineLimit(1),
                       foregroundStyle(tertiary),
                       opacity(tertiaryOpacity),
                     ]}
                   >
-                    {`${compactBucketLabel(provider, extraWin)} ${extraWin.remaining}%`}
+                    {caption}
                   </Text>
-                  <Text
-                    modifiers={[
-                      font({ size: 8.5, weight: "medium" }),
-                      monospacedDigit(),
-                      lineLimit(1),
-                      foregroundStyle(tertiary),
-                      opacity(tertiaryOpacity),
-                    ]}
-                  >
-                    {`${text.shortSession} ${sessionWin.remaining}%`}
-                  </Text>
-                </VStack>
-              ) : isTwoLine && soloSecondary ? (
-                <Text
-                  modifiers={[
-                    font({ size: 8.5, weight: "medium" }),
-                    monospacedDigit(),
-                    lineLimit(1),
-                    foregroundStyle(tertiary),
-                    opacity(tertiaryOpacity),
-                  ]}
-                >
-                  {`${compactBucketLabel(provider, soloSecondary)} ${soloSecondary.remaining}%`}
-                </Text>
-              ) : (
-                <Text
-                  modifiers={[
-                    font({ size: 8.5, weight: "medium" }),
-                    lineLimit(1),
-                    foregroundStyle(tertiary),
-                    opacity(tertiaryOpacity),
-                  ]}
-                >
-                  {singleWindowQuietLabel(provider, primaryWin)}
-                </Text>
-              )}
+                ))}
+              </VStack>
             </HStack>
 
             <VStack
@@ -1480,7 +1493,7 @@ export function SubscriptionUsage(
               spacing={0}
               modifiers={[frame({ height: 20, alignment: "bottom" })]}
             >
-              {isThreeLine && extraWin && sessionWin ? (
+              {secondaryWindows.length > 0 ? (
                 <VStack alignment="leading" spacing={2}>
                   {renderSegmentedScale(
                     primaryWin.remaining,
@@ -1493,41 +1506,17 @@ export function SubscriptionUsage(
                     paceRemainingFor(primaryWin),
                   )}
                   <HStack spacing={5} alignment="center">
-                    {renderSlimCapsuleLine(
-                      extraWin.remaining,
-                      capsuleColor,
-                      color,
-                      capsuleOpacity,
-                      paceRemainingFor(extraWin),
-                    )}
-                    {renderSlimCapsuleLine(
-                      sessionWin.remaining,
-                      capsuleColor,
-                      color,
-                      capsuleOpacity,
-                      paceRemainingFor(sessionWin),
+                    {secondaryWindows.map((win) =>
+                      renderSlimCapsuleLine(
+                        win.remaining,
+                        capsuleColor,
+                        color,
+                        capsuleOpacity,
+                        win.id ?? win.label,
+                        paceRemainingFor(win),
+                      ),
                     )}
                   </HStack>
-                </VStack>
-              ) : isTwoLine && soloSecondary ? (
-                <VStack alignment="leading" spacing={2}>
-                  {renderSegmentedScale(
-                    primaryWin.remaining,
-                    color,
-                    12,
-                    8.6,
-                    2.2,
-                    2.5,
-                    false,
-                    paceRemainingFor(primaryWin),
-                  )}
-                  {renderSlimCapsuleLine(
-                    soloSecondary.remaining,
-                    capsuleColor,
-                    color,
-                    capsuleOpacity,
-                    paceRemainingFor(soloSecondary),
-                  )}
                 </VStack>
               ) : (
                 renderSegmentedScale(
@@ -1579,7 +1568,8 @@ export function SubscriptionUsage(
   const renderLargeProvider = (provider: SnapshotProvider, index: number) => {
     const color = providerBarColor(provider);
     const picked = pickWindows(provider);
-    const shown = picked.shown.slice(0, 2);
+    const shown = picked.shown.slice(0, provider.driver === "antigravity" ? 4 : 2);
+    const dense = shown.length > 2;
     const paceLabel = paceDisplayText(shown[0]?.pace ?? shown[1]?.pace);
     return (
       <VStack
@@ -1628,16 +1618,11 @@ export function SubscriptionUsage(
                   ? text.noWeeklyLimit
                   : provider.detail}
           </Text>
-        ) : shown.length === 2 ? (
-          <HStack alignment="top" spacing={12}>
+        ) : shown.length >= 2 ? (
+          <HStack alignment="top" spacing={dense ? 6 : 12}>
             {shown.map((win) => {
               const countdown = visibleCountdownFor(win);
-              const label =
-                win.kind === "session"
-                  ? (text.sessionLabel ?? win.label)
-                  : win.kind === "weekly"
-                    ? (text.weeklyLabel ?? win.label)
-                    : win.label;
+              const label = windowDisplayLabel(provider, win);
               return (
                 <VStack
                   key={`${win.kind}:${win.label}`}
@@ -1656,15 +1641,26 @@ export function SubscriptionUsage(
                     ),
                   ]}
                 >
-                  <HStack spacing={4} alignment="center">
+                  {dense ? (
                     <Text
                       modifiers={[
-                        font({ size: 10, weight: "medium" }),
+                        font({ size: 8.5, weight: "medium" }),
                         foregroundStyle(secondary),
                         lineLimit(1),
                       ]}
                     >
-                      {countdown ? `${label} · ${countdown}` : label}
+                      {label}
+                    </Text>
+                  ) : null}
+                  <HStack spacing={4} alignment="center">
+                    <Text
+                      modifiers={[
+                        font({ size: dense ? 8.5 : 10, weight: "medium" }),
+                        foregroundStyle(secondary),
+                        lineLimit(1),
+                      ]}
+                    >
+                      {dense ? (countdown ?? "") : [label, countdown].filter(Boolean).join(" ")}
                     </Text>
                     <Spacer minLength={2} />
                     <Text
@@ -1721,7 +1717,8 @@ export function SubscriptionUsage(
                       lineLimit(1),
                     ]}
                   >
-                    {win.kind === "weekly" ? (text.weeklyQuotaLabel ?? win.label) : win.label}
+                    {antigravityLabel(provider, win) ??
+                      (win.kind === "weekly" ? (text.weeklyQuotaLabel ?? win.label) : win.label)}
                   </Text>
                   <Spacer minLength={2} />
                   {countdown ? renderResetChip(countdown, 9) : null}
@@ -1758,7 +1755,7 @@ export function SubscriptionUsage(
   const renderDetailedMediumProvider = (provider: SnapshotProvider) => {
     const color = providerBarColor(provider);
     const picked = pickWindows(provider);
-    const shown = picked.shown.slice(0, 2);
+    const shown = picked.shown.slice(0, provider.driver === "antigravity" ? 4 : 2);
     return (
       <VStack
         key={provider.driver}
@@ -1787,7 +1784,7 @@ export function SubscriptionUsage(
             {picked.stale ? text.refresh : provider.detail}
           </Text>
         ) : (
-          <VStack alignment="leading" spacing={8}>
+          <VStack alignment="leading" spacing={shown.length > 2 ? 4 : 8}>
             {shown.map((win) => {
               const countdown = visibleCountdownFor(win);
               return (

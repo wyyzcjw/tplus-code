@@ -311,7 +311,8 @@
     "./plus/questions": "./src/plus/questions.ts",
     "./plus/draftSync": "./src/plus/draftSync.ts",
     "./plus/safeCleanup": "./src/plus/safeCleanup.ts",
-    "./plus/folderMultilineLayout": "./src/plus/folderMultilineLayout.ts"
+    "./plus/folderMultilineLayout": "./src/plus/folderMultilineLayout.ts",
+    "./plus/topShelves": "./src/plus/topShelves.ts"
   },
   "dependencies": {
     "@pierre/diffs": "catalog:",

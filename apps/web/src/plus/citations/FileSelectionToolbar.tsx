@@ -6,6 +6,7 @@ import {
   SelectionActionCapsule,
   type SelectionActionPoint,
 } from "./SelectionActionCapsule";
+import type { SideChatDestination, SideChatQuote } from "./sideChatSelection";
 import {
   buildFileSelectionExcerpt,
   FILE_EXCERPT_MAX_TEXT_LENGTH,
@@ -300,7 +301,7 @@ interface PlusFileSelectionToolbarProps {
   fileContents?: string | null | undefined;
   editorRef?: { readonly current: FileSelectionEditorHandle | null } | undefined;
   onCite: (excerpt: ReviewCommentContext) => boolean | void;
-  onCiteToSideChat?: ((excerpt: ReviewCommentContext) => boolean | Promise<boolean>) | undefined;
+  onCiteToSideChat?: SideChatQuote<ReviewCommentContext> | undefined;
   hasOpenSideChat?: boolean | undefined;
 }
 
@@ -411,10 +412,10 @@ export function FileSelectionToolbar({
     dismiss();
     return true;
   };
-  const citeToSideChat = () => {
+  const citeToSideChat = (destination: SideChatDestination) => {
     if (tooLong || !onCiteToSideChat || sideChatBusy) return;
     setSideChatBusy(true);
-    void Promise.resolve(onCiteToSideChat(selection.excerpt))
+    void Promise.resolve(onCiteToSideChat(selection.excerpt, destination))
       .then((accepted) => {
         if (!accepted) return;
         clearSelection();

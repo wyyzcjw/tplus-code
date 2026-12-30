@@ -4,12 +4,11 @@ import { useState } from "react";
 import { type DraftId, useComposerDraftStore } from "~/composerDraftStore";
 import type { ReviewCommentContext } from "~/reviewCommentContext";
 import { DiffSelectionToolbar } from "./DiffSelectionToolbar";
+import type { SideChatQuote } from "./sideChatSelection";
 
 export interface PlusDiffCiteProps {
   onCiteExcerpt?: ((excerpt: ReviewCommentContext) => boolean | void) | undefined;
-  onCiteExcerptToSideChat?:
-    | ((excerpt: ReviewCommentContext) => boolean | Promise<boolean>)
-    | undefined;
+  onCiteExcerptToSideChat?: SideChatQuote<ReviewCommentContext> | undefined;
   hasOpenSideChat?: boolean | undefined;
 }
 

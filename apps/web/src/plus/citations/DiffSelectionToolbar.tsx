@@ -8,6 +8,7 @@ import {
   SelectionActionCapsule,
   type SelectionActionPoint,
 } from "./SelectionActionCapsule";
+import type { SideChatDestination, SideChatQuote } from "./sideChatSelection";
 
 interface CapturedDiffSelection {
   readonly excerpt: ReviewCommentContext;
@@ -160,7 +161,7 @@ export function DiffSelectionToolbar({
   knownFilePaths: readonly string[];
   disabled?: boolean;
   onCite: (excerpt: ReviewCommentContext) => boolean | void;
-  onCiteToSideChat?: ((excerpt: ReviewCommentContext) => boolean | Promise<boolean>) | undefined;
+  onCiteToSideChat?: SideChatQuote<ReviewCommentContext> | undefined;
   hasOpenSideChat?: boolean | undefined;
 }) {
   const [selection, setSelection] = useState<CapturedDiffSelection | null>(null);
@@ -241,10 +242,10 @@ export function DiffSelectionToolbar({
     ownerWindow.getSelection()?.removeAllRanges();
     dismiss();
   };
-  const citeToSideChat = () => {
+  const citeToSideChat = (destination: SideChatDestination) => {
     if (tooLong || !onCiteToSideChat || sideChatBusy) return;
     setSideChatBusy(true);
-    void Promise.resolve(onCiteToSideChat(selection.excerpt))
+    void Promise.resolve(onCiteToSideChat(selection.excerpt, destination))
       .then((accepted) => {
         if (!accepted) return;
         ownerWindow.getSelection()?.removeAllRanges();

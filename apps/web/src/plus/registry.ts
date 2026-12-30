@@ -79,6 +79,16 @@ export const PLUS_SWITCHES: ReadonlyArray<PlusSwitch> = [
     feature: "T31",
   },
   {
+    id: "plus.mobile.modelSelectorSheet",
+    pack: "composer",
+    label: msg("Mobile compact model sheet"),
+    description: msg(
+      "Use the half-height Liquid Glass model selector sheet with provider tabs, swipe pager, tap-to-apply rows, and bottom reasoning deck.",
+    ),
+    defaultValue: true,
+    feature: "T40",
+  },
+  {
     id: "plus.mobile.mentionPreferences",
     pack: "composer",
     label: msg("Mobile @ mention preferences"),

@@ -7,6 +7,13 @@ import type { TerminalContextSelection } from "~/lib/terminalContext";
 import type { ReviewCommentContext } from "~/reviewCommentContext";
 import { useComposerDraftStore } from "../../composerDraftStore";
 
+export type SideChatDestination = "append" | "new";
+
+export type SideChatQuote<T> = (
+  selection: T,
+  destination: SideChatDestination,
+) => boolean | Promise<boolean>;
+
 /** File, diff and terminal selections start a side chat with a quote chip. */
 export type SideChatSelection =
   | { readonly image: File }

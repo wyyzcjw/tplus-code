@@ -41,6 +41,7 @@ export function PlusSearchField({
   const isCombobox = resultsId !== undefined;
   return (
     <div
+      role="search"
       data-plus-search-field=""
       className={cn(
         "flex h-8 min-w-0 flex-1 items-center gap-2 rounded-lg bg-transparent ps-2.5 pe-2 text-(length:--plus-label-size) leading-5 text-(--plus-ink-2)",
