@@ -1,3 +1,4 @@
+import { useNitroPlusFlag } from "../../plus/useNitroPlusFlag.ts";
 import { WorkingBreath } from "../../plus/sidebar/WorkingBreath.tsx";
 import type { ProjectIconColor } from "@t3tools/contracts/project";
 import { MACHINE_SYMBOLS } from "@t3tools/client-runtime/machine-symbols";
@@ -933,11 +934,7 @@ export function threadCardLines(props: ThreadCardProps, theme: Theme, m: Message
             }}
             layout={ROW_CENTER_LAYOUT}
           >
-            {card.status === "working" && live?.workingIndex !== undefined ? (
-              <WorkingBreath index={live?.workingIndex} environmentId={thread.environmentId}>
-                <Icon name="circle.dashed" size={13} color={statusColor} opacity={fadeOpacity} />
-              </WorkingBreath>
-            ) : (
+            {live?.workingIndex !== undefined ? null : (
               <Icon
                 name={card.showsWoke ? "alarm.fill" : card.entry!.icon}
                 size={13}
@@ -949,7 +946,7 @@ export function threadCardLines(props: ThreadCardProps, theme: Theme, m: Message
               fontSize={13}
               fontWeight="bold"
               color={statusColor}
-              layout={MARGIN_LEFT_4_LAYOUT}
+              layout={live?.workingIndex === undefined ? MARGIN_LEFT_4_LAYOUT : undefined}
               style={fadeStyle}
             >
               {card.showsWoke
@@ -1030,11 +1027,7 @@ function renderStatusControl(input: {
       }}
       layout={ROW_CENTER_LAYOUT}
     >
-      {card.status === "working" && input.workingIndex !== undefined ? (
-        <WorkingBreath index={input.workingIndex} environmentId={input.environmentId}>
-          <Icon name="circle.dashed" size={13} color={color} opacity={fadeOpacity} />
-        </WorkingBreath>
-      ) : (
+      {input.workingIndex !== undefined ? null : (
         <Icon
           name={card.showsWoke ? "alarm.fill" : (card.entry?.icon ?? "")}
           size={hasStatus ? 13 : 0}
@@ -1046,7 +1039,7 @@ function renderStatusControl(input: {
         fontSize={13}
         fontWeight={hasStatus ? "bold" : "regular"}
         color={color}
-        layout={hasStatus ? MARGIN_LEFT_4_LAYOUT : undefined}
+        layout={hasStatus && input.workingIndex === undefined ? MARGIN_LEFT_4_LAYOUT : undefined}
         style={fadeStyle}
       >
         {card.showsWoke
@@ -1710,8 +1703,14 @@ function ThreadListRowView(props: ThreadRowData) {
             if (issue) openIssue(issue);
           });
         };
+  const breathEnabled = useNitroPlusFlag(thread.environmentId, "plus.workspace.workingBreath");
   const live: ThreadCardLive = {
-    workingIndex: item.item.workingIndex,
+    workingIndex:
+      breathEnabled &&
+      item.item.workingIndex !== undefined &&
+      resolveThreadListRowStatus(thread) === "working"
+        ? item.item.workingIndex
+        : undefined,
     hostPressure,
     runningTerminalCount: runningTerminalIds.length,
     onOpenTerminal: openRunningTerminal,
@@ -1983,17 +1982,28 @@ function ThreadListRowView(props: ThreadRowData) {
       </View>
     );
 
+  const cardBody =
+    live.workingIndex === undefined ? (
+      body
+    ) : (
+      <View layout={{ flexDirection: "row", alignItems: "center" }}>
+        <WorkingBreath index={live.workingIndex}>
+          <Icon name="circle.dashed" size={13} color={tone.status ?? theme.working} />
+        </WorkingBreath>
+        <View layout={{ flex: 1, marginLeft: 8 }}>{body}</View>
+      </View>
+    );
   const bodyWithSelection =
     selectionMode && cardLayout && !replacesProjectIcon ? (
       <View layout={cardLayout} style={syncStyle}>
         <View layout={SELECTION_WRAP_LAYOUT}>
           <View layout={SELECTION_CHECKBOX_WRAP_LAYOUT}>{selectionCheckbox}</View>
-          <View layout={FLEX_ONE_LAYOUT}>{body}</View>
+          <View layout={FLEX_ONE_LAYOUT}>{cardBody}</View>
         </View>
       </View>
     ) : cardLayout ? (
       <View layout={cardLayout} style={syncStyle}>
-        {body}
+        {cardBody}
       </View>
     ) : (
       body

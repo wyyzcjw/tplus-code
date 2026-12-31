@@ -1,3 +1,4 @@
+import { usePlusFlag } from "../../plus/usePlusFlag";
 import { WorkingBreath } from "../../plus/sidebar/WorkingBreath";
 import { formatModelSlugName } from "@t3tools/shared/model";
 import { useSharedThreadPullRequestBadge } from "~/state/pullRequests";
@@ -849,7 +850,7 @@ export function resolveSidebarThreadStatus(
 }
 
 export function ThreadTopStatusLabel(props: {
-  workingIndex?: number | undefined;
+  leadingIcon?: boolean;
   topStatus: NonNullable<ReturnType<typeof resolveSidebarThreadStatus>["topStatus"]>;
   status: ThreadListStatus;
   thread: Pick<SidebarThreadSummary, "environmentId" | "latestRun" | "runtime">;
@@ -863,13 +864,7 @@ export function ThreadTopStatusLabel(props: {
         : null;
   return (
     <span className={cn("inline-flex items-center gap-1 font-medium", topStatus.className)}>
-      {status === "working" && props.workingIndex !== undefined ? (
-        <WorkingBreath environmentId={thread.environmentId} index={props.workingIndex}>
-          <TopStatusIcon icon={topStatus.icon} />
-        </WorkingBreath>
-      ) : (
-        <TopStatusIcon icon={topStatus.icon} />
-      )}
+      {props.leadingIcon ? null : <TopStatusIcon icon={topStatus.icon} />}
       {/* Not a live region: a collapsed sidebar is inert, so
           BackgroundThreadAnnouncer and the open thread's
           timeline speak status changes instead. */}
@@ -1666,12 +1661,23 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
         {runningSubagents}
       </SharedTooltipTrigger>
     ) : null;
+  const breathEnabled = usePlusFlag(thread.environmentId, "plus.workspace.workingBreath");
+  const leadingIcon =
+    breathEnabled &&
+    props.workingIndex !== undefined &&
+    !pendingSync &&
+    status === "working" &&
+    topStatus?.icon === "working" ? (
+      <WorkingBreath index={props.workingIndex}>
+        <TopStatusIcon icon={topStatus.icon} className={topStatus.className} />
+      </WorkingBreath>
+    ) : null;
   // The status takes the time's place, wherever the layout puts the time.
   const statusNode = pendingSync ? (
     <PendingSyncLabel />
   ) : topStatus ? (
     <ThreadTopStatusLabel
-      workingIndex={props.workingIndex}
+      leadingIcon={leadingIcon !== null}
       topStatus={topStatus}
       status={status}
       thread={thread}
@@ -2037,6 +2043,7 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
                 ) : null}
               </span>
             )}
+            {leadingIcon}
             {outline && shows("projectIcon") ? projectFavicon : null}
             {draftIndicator}
             {title}
@@ -2100,7 +2107,7 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
                         topStatus.className,
                       )}
                     >
-                      <TopStatusIcon icon={topStatus.icon} />
+                      {leadingIcon ? null : <TopStatusIcon icon={topStatus.icon} />}
                       {outline ? null : topStatus.label}
                     </span>
                   ) : outline ? null : (
@@ -2249,7 +2256,10 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
             unstyled contents would overflow a fixed height onto the next card. */}
         <div
           className={cn(
-            "relative z-10 px-(--sidebar-row-content-inset) py-(--sidebar-content-inset)",
+            "relative z-10 py-(--sidebar-content-inset)",
+            leadingIcon
+              ? "ps-8 pe-(--sidebar-row-content-inset)"
+              : "px-(--sidebar-row-content-inset)",
             titleGrows ? "min-h-(--sidebar-card-height)" : "h-(--sidebar-card-height)",
           )}
           style={{ "--sidebar-card-height": cardHeight } as CSSProperties}
@@ -2261,6 +2271,19 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
               titleWraps && titleLine === "top" ? "h-10 items-start" : "h-5 items-center",
             )}
           >
+            {leadingIcon ? (
+              <span
+                aria-hidden
+                className={cn(
+                  // Centered on the title's first line: 20px lines, 4px under the top, 2px over the meta.
+                  "pointer-events-none absolute top-(--sidebar-content-inset) start-(--sidebar-row-content-inset) flex h-5 items-center",
+                  titleLine === "middle" && "mt-6",
+                  titleLine === "bottom" && (middleFolds ? "mt-5.5" : "mt-11.5"),
+                )}
+              >
+                {leadingIcon}
+              </span>
+            ) : null}
             {/* Clipped, so a crowded line cannot push the status slot and its hover controls out of
                 the card. */}
             <div

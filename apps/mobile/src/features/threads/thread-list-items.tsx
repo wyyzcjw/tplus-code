@@ -1,3 +1,4 @@
+import { useMobileFlag } from "../../plus/useMobileFlag";
 import { WorkingBreath } from "../../plus/sidebar/WorkingBreath";
 import {
   threadGroupRowLayout,
@@ -339,7 +340,7 @@ export type ThreadRowStatusValue =
 export function ThreadRowStatus(props: {
   readonly environmentId: EnvironmentId;
   readonly selected: boolean;
-  readonly workingIndex?: number | undefined;
+  readonly leadingIcon?: boolean;
   readonly value: ThreadRowStatusValue;
 }) {
   const gt = useGT();
@@ -389,13 +390,7 @@ export function ThreadRowStatus(props: {
   );
   return (
     <View className="flex-row items-center gap-1">
-      {props.workingIndex === undefined ? (
-        icon
-      ) : (
-        <WorkingBreath index={props.workingIndex} environmentId={props.environmentId}>
-          {icon}
-        </WorkingBreath>
-      )}
+      {props.leadingIcon ? null : icon}
       <Text
         className={cn(
           "text-xs font-t3-bold",
@@ -2580,6 +2575,25 @@ export const ThreadListRow = memo(function ThreadListRow(props: {
   const showsError =
     (rawStatus === "failed" || rawStatus === "limited") && Boolean(thread.runtime?.lastError);
   const hasTopTrailing = Boolean(props.hasQueuedMessages || pinnedRow || hostPressure);
+  const breathEnabled = useMobileFlag("plus.workspace.workingBreath", thread.environmentId);
+  const leadingIcon =
+    breathEnabled &&
+    !pendingSync &&
+    status === "working" &&
+    statusEntry &&
+    props.workingIndex !== undefined ? (
+      <WorkingBreath index={props.workingIndex}>
+        <SymbolView
+          name={statusEntry.icon}
+          size={STATUS_ICON_SIZE}
+          tintColorClassName={
+            selected ? selectedThreadRowColors.iconTintClassName : statusEntry.iconTintClassName
+          }
+          type="monochrome"
+          weight="semibold"
+        />
+      </WorkingBreath>
+    ) : null;
   const statusNode = pendingSync ? (
     <Text className={cn("text-xs", rowItemContent.tone.time)}>{pendingLabel}</Text>
   ) : showsWoke ? (
@@ -2592,7 +2606,7 @@ export const ThreadListRow = memo(function ThreadListRow(props: {
     <ThreadRowStatus
       environmentId={thread.environmentId}
       selected={selected}
-      workingIndex={status === "working" ? props.workingIndex : undefined}
+      leadingIcon={leadingIcon !== null}
       value={{
         kind: "run",
         label: statusEntry,
@@ -2719,7 +2733,14 @@ export const ThreadListRow = memo(function ThreadListRow(props: {
   // Keep one View around ThreadRowLines so sync/busy opacity changes do not remount its subtree mid-tap.
   const dimmedCardContent = (
     <View style={fadeCard ? FADED_CARD_STYLE : syncDimmed ? SYNC_DIMMED_STYLE : undefined}>
-      {cardContent}
+      {leadingIcon ? (
+        <View className="flex-row items-center gap-2">
+          {leadingIcon}
+          <View className="min-w-0 flex-1">{cardContent}</View>
+        </View>
+      ) : (
+        cardContent
+      )}
     </View>
   );
 

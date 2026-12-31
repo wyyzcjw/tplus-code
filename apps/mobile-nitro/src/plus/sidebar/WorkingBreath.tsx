@@ -1,18 +1,11 @@
-import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import { AnimationCurve, View, type ViewRef } from "nitro-ui-renderer";
 import { useEffect, useRef, type ReactNode } from "react";
 import { useAppForeground, useIsFocused } from "../../lib/screenState.ts";
-import { useNitroPlusFlag } from "../useNitroPlusFlag.ts";
 
-export function WorkingBreath(props: {
-  environmentId: EnvironmentId;
-  index: number;
-  children: ReactNode;
-}) {
-  const enabled = useNitroPlusFlag(props.environmentId, "plus.workspace.workingBreath");
+export function WorkingBreath(props: { index: number; children: ReactNode }) {
   const foreground = useAppForeground();
   const focused = useIsFocused();
-  const running = enabled && foreground && focused;
+  const running = foreground && focused;
   const ref = useRef<ViewRef | null>(null);
   useEffect(() => {
     const view = ref.current;
