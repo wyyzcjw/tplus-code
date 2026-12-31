@@ -50,6 +50,18 @@ export const PLUS_SWITCHES: ReadonlyArray<PlusSwitch> = [
     feature: "E1",
   },
   {
+    id: "plus.theme.windowVibrancy",
+    pack: "theme",
+    label: msg("macOS window vibrancy"),
+    description: msg(
+      "Let the desktop show softly blurred behind the macOS app window and sidebar. Works with both stock and Plus App themes.",
+    ),
+    defaultValue: false,
+    desktopOnly: true,
+    requiresRestart: true,
+    feature: "Plus",
+  },
+  {
     id: "plus.privacy.noTelemetry",
     pack: "privacy",
     label: msg("Disable telemetry"),

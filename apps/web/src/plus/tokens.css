@@ -416,3 +416,41 @@ li[data-thread-item][data-plus-tinted="true"] {
 [data-plus-streaming-reveal] [data-assistant-meta] {
   opacity: 0;
 }
+
+/* macOS under-window vibrancy (plus.theme.windowVibrancy); inactive unless data-plus-vibrancy="true" is set on macOS Electron. */
+:root[data-plus-vibrancy="true"],
+:root[data-plus-vibrancy="true"] body {
+  background-color: transparent !important;
+}
+
+:root[data-plus-vibrancy="true"] [data-slot="sidebar-container"],
+:root[data-plus-vibrancy="true"] [data-slot="sidebar-inner"],
+:root[data-plus-vibrancy="true"] [data-sidebar="sidebar"] {
+  background-color: color-mix(in srgb, var(--sidebar) 62%, transparent) !important;
+}
+
+:root.dark[data-plus-vibrancy="true"] [data-slot="sidebar-container"],
+:root.dark[data-plus-vibrancy="true"] [data-slot="sidebar-inner"],
+:root.dark[data-plus-vibrancy="true"] [data-sidebar="sidebar"] {
+  background-color: color-mix(in srgb, var(--sidebar) 56%, transparent) !important;
+}
+
+:root[data-plus-vibrancy="true"] [data-slot="sidebar-inset"],
+:root[data-plus-vibrancy="true"] main {
+  background-color: color-mix(in srgb, var(--background) 82%, transparent);
+}
+
+:root.dark[data-plus-vibrancy="true"] [data-slot="sidebar-inset"],
+:root.dark[data-plus-vibrancy="true"] main {
+  background-color: color-mix(in srgb, var(--background) 76%, transparent);
+}
+
+:root[data-plus-vibrancy="true"][data-theme-id="chatgpt-app"] [data-slot="sidebar-inset"],
+:root[data-plus-vibrancy="true"][data-theme-id="chatgpt-app"] main {
+  background-color: color-mix(in srgb, var(--card) 86%, transparent);
+}
+
+:root.dark[data-plus-vibrancy="true"][data-theme-id="chatgpt-app"] [data-slot="sidebar-inset"],
+:root.dark[data-plus-vibrancy="true"][data-theme-id="chatgpt-app"] main {
+  background-color: color-mix(in srgb, var(--card) 80%, transparent);
+}
