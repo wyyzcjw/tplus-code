@@ -29,6 +29,7 @@ import {
   restoreTrailingTokenSpace,
 } from "@t3tools/shared/composerInlineTokens";
 import { markdownMathRanges } from "@t3tools/shared/markdownMath";
+import { mentionsQueuedSkill } from "@t3tools/shared/plus/queuedSkillGuard";
 import { T3UIKit } from "app-t3uikit";
 import * as Atom from "effect/reactivity/Atom";
 import { msg, plural, part } from "gt-i18n";
@@ -36,8 +37,10 @@ import { useEffect, useRef, useState } from "react";
 import { renderRoot, Text, View, ViewController } from "nitro-ui-renderer";
 
 import { m as mNow, useMessages } from "../../i18n/messages.ts";
+import { useNitroPlusFlag } from "../../plus/useNitroPlusFlag.ts";
 import { appAtomRegistry } from "../../state/registry.ts";
 import { useEnvironmentScope, useScheduledTaskTitle } from "../../state/server.ts";
+import { environmentServerConfigsAtom } from "../../state/threadList.ts";
 import {
   beginQueuedRunEdit,
   isQueuedRunEditSaving,
@@ -120,6 +123,15 @@ function ThreadQueue(props: { readonly target: QueueTarget }) {
   const [resuming, setResuming] = useState(false);
   const [failure, setFailure] = useState<{ reason: string; move?: boolean } | null>(null);
   const queuedRuns = workflow?.queuedRuns ?? [];
+  const skillQueueGuardEnabled = useNitroPlusFlag(
+    target.environmentId,
+    "plus.composer.skillQueueGuard",
+  );
+  const environmentSkills = useAtomValue(environmentServerConfigsAtom, (configs) =>
+    (configs.get(target.environmentId)?.providers ?? []).flatMap(
+      (provider) => provider.skills ?? [],
+    ),
+  );
   const mentionedModels = useMentionedModels(
     target.environmentId,
     queuedRuns.map(({ text, message }) => message?.text ?? text).join("\n"),
@@ -246,12 +258,15 @@ function ThreadQueue(props: { readonly target: QueueTarget }) {
         </Text>
       ) : null}
       {queuedRuns.map(({ run, text, attachments, context, message, startsOwnTurn }, index) => {
+        const waitsForSkill =
+          skillQueueGuardEnabled && mentionsQueuedSkill(message?.text ?? text, environmentSkills);
+        const effectiveStartsOwnTurn = startsOwnTurn || waitsForSkill;
         const isEditing = editing?.runId === run.id;
         const busy = resuming || busyRunId !== null;
         const canSteer =
           !workspaceMissing &&
           (workflow?.canPromoteToSteer ?? false) &&
-          (!startsOwnTurn || workflow?.promoteSkipsCompaction === true);
+          (!effectiveStartsOwnTurn || workflow?.promoteSkipsCompaction === true);
         const canSend =
           !busy && !workspaceMissing && (canSteer || (workflow?.canSendNow ?? false)) && !isEditing;
         const canEdit =

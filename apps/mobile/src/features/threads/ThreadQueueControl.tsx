@@ -19,6 +19,7 @@ import {
 import { AuthOrchestrationOperateScope } from "@t3tools/contracts/auth";
 import type { EnvironmentId, RunId, ThreadId } from "@t3tools/contracts/baseSchemas";
 import type { ChatAttachment } from "@t3tools/contracts/chatAttachment";
+import { mentionsQueuedSkill } from "@t3tools/shared/plus/queuedSkillGuard";
 import * as Atom from "effect/reactivity/Atom";
 import { Image } from "expo-image";
 import * as Haptics from "expo-haptics";
@@ -46,6 +47,7 @@ import { armAgentAwarenessLiveActivityForLocalWork } from "../agent-awareness/re
 import { useMissingWorkspace } from "./useThreadWorkspace";
 import { useQuietThreadShell } from "../../state/entities";
 import { useEnvironmentQuery } from "../../state/query";
+import { useMobileFlag } from "../../plus/useMobileFlag";
 import { environmentServerConfigsAtom, serverEnvironment } from "../../state/server";
 import { useEnvironmentScope } from "../../state/session";
 import { useModelMentions } from "../../state/model-mentions";
@@ -176,6 +178,15 @@ export function ThreadQueueSheet({ route }: StaticScreenProps<QueueTarget>) {
   const [previewFile, setPreviewFile] = useState<FilePreviewSource | null>(null);
   const busyRef = useRef(false);
   const queuedRuns = workflow?.queuedRuns ?? [];
+  const skillQueueGuardEnabled = useMobileFlag(
+    "plus.composer.skillQueueGuard",
+    target.environmentId,
+  );
+  const environmentSkills = useAtomValue(environmentServerConfigsAtom, (configs) =>
+    (configs.get(target.environmentId)?.providers ?? []).flatMap(
+      (provider) => provider.skills ?? [],
+    ),
+  );
   const mentionedModels = useModelMentions(
     target.environmentId,
     queuedRuns.map(({ text }) => text).join("\n"),
@@ -325,13 +336,16 @@ export function ThreadQueueSheet({ route }: StaticScreenProps<QueueTarget>) {
         </Text>
       ) : null}
       {queuedRuns.map(({ run, text, attachments, context, message }, index) => {
+        const waitsForSkill =
+          skillQueueGuardEnabled && mentionsQueuedSkill(message?.text ?? text, environmentSkills);
+        const startsOwnTurn = queuedRuns[index]!.startsOwnTurn || waitsForSkill;
         const controls = resolveThreadQueueRowControls({
           busy: busyRunId !== null,
           canPromoteToSteer:
             !workspaceMissing &&
             (workflow?.canPromoteToSteer ?? false) &&
             !queuedRuns[index]!.stopBlocksPromotion &&
-            (!queuedRuns[index]!.startsOwnTurn || workflow?.promoteSkipsCompaction === true),
+            (!startsOwnTurn || workflow?.promoteSkipsCompaction === true),
           canSendNow: !workspaceMissing && workflow?.canSendNow === true,
           editBlocked: editBlockedReason !== null,
           isEditing: editing?.runId === run.id,

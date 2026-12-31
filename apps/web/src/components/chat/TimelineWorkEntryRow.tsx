@@ -21,6 +21,7 @@ import {
   resolveViewedImageAsset,
   resolveWorkEntryToolPresentation,
   toolGroupAction,
+  type ViewedImage,
   workEntryViewedImageDimensions,
   workEntryViewedImagePath,
 } from "@t3tools/client-runtime/work-log/presentation";
@@ -375,6 +376,47 @@ export const SimpleWorkEntryRow = memo(function SimpleWorkEntryRow(props: WorkEn
     />
   );
 });
+
+const COMPACT_VIEWED_IMAGE_THUMBNAIL_STYLE = {
+  width: "2.25rem",
+  maxWidth: "none",
+  height: "1.375rem",
+  maxHeight: "none",
+  minHeight: 0,
+} as const;
+
+export function ViewedImageThumbnails({ images }: { images: ReadonlyArray<ViewedImage> }) {
+  const { threadRef, workspaceRoot, onImageExpand } = use(TimelineRowCtx);
+  if (!threadRef) return null;
+  return (
+    <div
+      className="flex h-5.5 max-w-39 shrink-0 justify-end gap-1 overflow-hidden *:shrink-0"
+      data-image-gallery
+    >
+      {images.map(({ path, dimensions }) => {
+        const image = resolveViewedImageAsset(path, {
+          threadId: threadRef.threadId,
+          workspaceRoot,
+        });
+        return image ? (
+          <ChatMarkdownAssetImage
+            key={path}
+            environmentId={threadRef.environmentId}
+            resource={image.resource}
+            alt={image.alt}
+            srcFragment={image.srcFragment}
+            knownSize={dimensions}
+            workspaceRoot={workspaceRoot}
+            hideUnavailable
+            style={COMPACT_VIEWED_IMAGE_THUMBNAIL_STYLE}
+            className="rounded-sm object-cover object-top"
+            onImageExpand={onImageExpand}
+          />
+        ) : null;
+      })}
+    </div>
+  );
+}
 
 export function ViewedImagesTimelineRow({
   row,

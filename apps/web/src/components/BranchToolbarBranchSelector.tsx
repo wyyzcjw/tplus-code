@@ -78,6 +78,10 @@ import {
   toBranchActionErrorMessage,
 } from "./BranchToolbar.logic";
 import {
+  dismissTrackedAgentWorktree,
+  useTrackedAgentWorktree,
+} from "../plus/worktree-sync/useAgentWorktreeSync";
+import {
   ThreadLinkedIssueBadgeControl,
   ThreadPullRequestBadgeControl,
   resolveDisplayedThreadPr,
@@ -188,10 +192,11 @@ export function BranchToolbarBranchSelector({
     activeThreadBranchOverride !== undefined
       ? activeThreadBranchOverride
       : (serverThread?.branch ?? draftThread?.branch ?? null);
+  const trackedAgentWorktree = useTrackedAgentWorktree(threadRef);
   const activeWorktreePath = forceNewWorktree
     ? null
     : serverThread
-      ? serverThread.worktreePath
+      ? (serverThread.worktreePath ?? trackedAgentWorktree)
       : (draftThread?.worktreePath ?? null);
   const activeProjectCwd = activeProject?.workspaceRoot ?? null;
   const branchCwd = activeWorktreePath ?? activeProjectCwd;
@@ -342,7 +347,9 @@ export function BranchToolbarBranchSelector({
     activeProjectCwd !== null &&
     isWorktreeChangeBlocked({
       runtime: serverSession,
-      currentWorktreePath: serverThread ? serverThread.worktreePath : activeWorktreePath,
+      currentWorktreePath: serverThread
+        ? (serverThread.worktreePath ?? trackedAgentWorktree)
+        : activeWorktreePath,
       nextWorktreePath: isSelectingWorktreeBase
         ? null
         : resolveBranchSelectionTarget({
@@ -549,6 +556,7 @@ export function BranchToolbarBranchSelector({
 
   const selectBranch = async (listedRef: VcsRef) => {
     if (!canUpdateThreadBranch || !branchCwd || !activeProjectCwd || isBranchActionPending) return;
+    if (isWorktreeChangeBlockedForRef(listedRef)) return;
     const isCurrentPick = beginBranchPick();
     const projectCheckoutRoot = activeProjectCheckoutRoot;
     const projectRefName = projectStatusQuery.data?.refName ?? null;
@@ -586,6 +594,7 @@ export function BranchToolbarBranchSelector({
       })
     )
       return;
+    if (hasServerThread) dismissTrackedAgentWorktree(threadRef);
 
     if (
       selectionTarget.reuseExistingWorktree &&

@@ -1,4 +1,5 @@
 import type { VoiceInputState } from "@t3tools/client-runtime/voice-input";
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import type { ResolvedKeybindingsConfig } from "@t3tools/contracts/keybindings";
 import { useEffect, useRef, type RefObject } from "react";
 
@@ -8,6 +9,13 @@ import {
   threadFindTakesEscape,
 } from "../components/chat/composerFocusRedirect";
 import { stashDrawerTakesEscape } from "../components/chat/ComposerStashMenu";
+import {
+  isBareRightCommandPress,
+  isRightCommandDictationSupported,
+  RIGHT_COMMAND_SHORTCUT_LABEL,
+  trackRightCommandPress,
+} from "../plus/dictation/rightCommandDictation";
+import { usePlusFlag } from "../plus/usePlusFlag";
 import { useClientSettings } from "../hooks/useSettings";
 import { resolveShortcutCommand, shortcutLabelForCommand } from "../keybindings";
 import { isElementOfAnyWindow, useOwnerWindow } from "../lib/ownerWindow";
@@ -37,6 +45,7 @@ export type DictationKeyHandlers = {
 };
 
 type ShortcutInput = {
+  environmentId?: EnvironmentId | null | undefined;
   keybindings: ResolvedKeybindingsConfig;
   speech: SpeechActions;
   disabled: boolean;
@@ -180,15 +189,50 @@ function beginHold(press: HoldPress) {
   press.view.addEventListener("blur", releaseHoldOnBlur);
 }
 
+function handleRightCommandDictation(
+  view: Window,
+  speech: SpeechActions,
+  mode: HoldPress["mode"],
+  code: string,
+) {
+  if (speech.state.phase === "recording") {
+    const recording = speech.bindRecording();
+    trackRightCommandPress(view, { onRelease: () => void recording.stop() });
+    return;
+  }
+  const startedAt = performance.now();
+  trackRightCommandPress(view, {
+    onChord: cancelHold,
+    onBlur: () => {
+      if (performance.now() - startedAt < HOLD_THRESHOLD_MS) cancelHold();
+    },
+  });
+  holdGeneration += 1;
+  beginHold({
+    view,
+    generation: holdGeneration,
+    code,
+    modifiers: [],
+    startedAt,
+    mode,
+    starting: speech.start(),
+    recording: speech.bindRecording(),
+  });
+}
+
 export function useDictationShortcut(input: ShortcutInput) {
   const view = useOwnerWindow();
   const id = useRef(Symbol("dictation-target"));
   const subscribeKeys = input.subscribeKeys;
   const mode = useClientSettings((settings) => settings.voiceShortcutMode);
-  const current = useRef(input);
+  const rightCommandEnabled = usePlusFlag(
+    input.environmentId,
+    "plus.composer.rightCommandDictation",
+  );
+  const current = useRef({ ...input, rightCommandEnabled });
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- publishes committed actions to the window keyboard listener and shortcut registry
   useEffect(() => {
-    current.current = input;
+    current.current = { ...input, rightCommandEnabled };
   });
 
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- owns the window keyboard listeners and dictation target registry entry
@@ -235,6 +279,14 @@ export function useDictationShortcut(input: ShortcutInput) {
       }
       const { keybindings, terminalOpen, modelPickerOpen, disabled } = current.current;
       const previewFocus = current.current.previewFocus ?? false;
+      if (current.current.rightCommandEnabled && isBareRightCommandPress(event)) {
+        const { phase } = speech.state;
+        const ready = (phase === "idle" || phase === "error") && speech.available && !disabled;
+        if (getTerminalFocusOwner(view.document) === null && (ready || phase === "recording")) {
+          handleRightCommandDictation(view, speech, mode, event.code);
+        }
+        return;
+      }
       const command = resolveShortcutCommand(event, keybindings, {
         matchCommand: (candidate) => candidate === "composer.dictation",
         readContext: () => ({
@@ -291,6 +343,9 @@ export function useDictationShortcut(input: ShortcutInput) {
     };
   }, [mode, subscribeKeys, view]);
 
+  if (rightCommandEnabled && isRightCommandDictationSupported()) {
+    return RIGHT_COMMAND_SHORTCUT_LABEL;
+  }
   return shortcutLabelForCommand(input.keybindings, "composer.dictation", {
     context: { terminalFocus: false, terminalOpen: input.terminalOpen },
   });

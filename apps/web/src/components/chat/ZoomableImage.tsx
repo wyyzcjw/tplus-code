@@ -61,6 +61,8 @@ export function ZoomableImage({
   name,
   mimeType,
   onError,
+  onFitted,
+  reservedHeight = 160,
   overlay,
   ref,
 }: {
@@ -68,6 +70,8 @@ export function ZoomableImage({
   name: string;
   mimeType?: string | undefined;
   onError: () => void;
+  onFitted?: ((viewport: HTMLDivElement) => void) | undefined;
+  reservedHeight?: number | undefined;
   /** Covers the image at its fitted size; zoom and pan are off while it is shown. */
   overlay?: ReactNode;
   ref?: Ref<ZoomableImageHandle>;
@@ -101,7 +105,7 @@ export function ZoomableImage({
   const [dragging, setDragging] = useState(false);
   // In short windows, move the image down to make room for the toolbar without shrinking it as much.
   const toolbarSpace = overlay && viewerSize.width < 768 ? 128 : 0;
-  const availableHeight = viewerSize.height - 160 - toolbarSpace;
+  const availableHeight = viewerSize.height - reservedHeight - toolbarSpace;
   const toolbarOffset = Math.min(toolbarSpace, Math.max(0, 100 - availableHeight));
   const fittedHeight = Math.min(viewerSize.height * 0.86, availableHeight + toolbarOffset);
   const maxHeight = Math.max(1, fittedHeight);
@@ -283,10 +287,16 @@ export function ZoomableImage({
             naturalSize.width ? { width, height } : { maxWidth: "var(--media-width)", maxHeight }
           }
           onLoad={(event) => {
-            setNaturalSize({
+            const size = {
               width: event.currentTarget.naturalWidth,
               height: event.currentTarget.naturalHeight,
-            });
+            };
+            if (!onFitted) {
+              setNaturalSize(size);
+              return;
+            }
+            flushSync(() => setNaturalSize(size));
+            if (viewportRef.current) onFitted(viewportRef.current);
           }}
           onError={onError}
         />

@@ -40,6 +40,9 @@ import { errorDisplayMessage, thrownErrorMessage } from "@t3tools/client-runtime
 import { useId, useImperativeHandle, useRef, useState, type ReactNode, type Ref } from "react";
 
 import { useAssetUrls } from "../../assets/assetUrls";
+import type { ServerProviderSkill } from "@t3tools/contracts/server";
+import { mentionsQueuedSkill } from "@t3tools/shared/plus/queuedSkillGuard";
+import { usePlusFlag } from "../../plus/usePlusFlag";
 import { threadEnvironment } from "../../state/threads";
 import { useQuietThreadProjection } from "../../state/entities";
 import { useThreadTitle } from "../../state/threadTitles";
@@ -96,6 +99,7 @@ export function QueuedRunsControl({
 }: {
   readonly ref?: Ref<QueuedRunsControlHandle>;
   readonly canOperateThread: boolean;
+  readonly skills?: ReadonlyArray<Pick<ServerProviderSkill, "name">> | undefined;
   readonly steerShortcut?: KeybindingShortcut | null;
   readonly editShortcutLabel?: string | null;
   readonly environmentId: EnvironmentId;
@@ -138,8 +142,15 @@ export function QueuedRunsControl({
     props.environmentId,
     queuedImageAttachmentResources,
   );
+  const skillQueueGuardEnabled = usePlusFlag(props.environmentId, "plus.composer.skillQueueGuard");
   const workflow = projection ? deriveThreadQueueWorkflowState(projection, messages) : null;
-  const queued = workflow?.queuedRuns ?? [];
+  const queued = (workflow?.queuedRuns ?? []).map((entry) => {
+    const waitsForSkill =
+      skillQueueGuardEnabled &&
+      props.skills !== undefined &&
+      mentionsQueuedSkill(entry.message?.text ?? entry.text, props.skills);
+    return { ...entry, waitsForSkill, startsOwnTurn: entry.startsOwnTurn || waitsForSkill };
+  });
   const activeRun = workflow?.activeRun ?? null;
   const canSendRun = (startsOwnTurn: boolean, stopBlocksPromotion = false) =>
     !props.workspaceMissing &&
@@ -163,6 +174,7 @@ export function QueuedRunsControl({
       runId: run.id,
       messageId: run.userMessageId,
       startsOwnTurn: queued[serverIndex]!.startsOwnTurn,
+      waitsForSkill: queued[serverIndex]!.waitsForSkill,
       stopBlocksPromotion: queued[serverIndex]!.stopBlocksPromotion,
       serverIndex,
       text,
@@ -185,6 +197,7 @@ export function QueuedRunsControl({
       runId: null,
       messageId: null,
       startsOwnTurn: false,
+      waitsForSkill: false,
       stopBlocksPromotion: false,
       serverIndex: null,
       text: message.text,
@@ -439,6 +452,10 @@ export function QueuedRunsControl({
                       </Button>
                     </SharedTooltipTrigger>
                   </>
+                ) : item.waitsForSkill && activeRun !== null && !isEditing ? (
+                  <span className="px-1">
+                    <T>Sends when this turn ends</T>
+                  </span>
                 ) : null}
                 {item.pending ? (
                   <span className="flex items-center gap-1 px-1">

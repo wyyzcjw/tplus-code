@@ -1,3 +1,4 @@
+import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import { memo, useRef, useState, type ReactNode, type KeyboardEvent } from "react";
 import { flushSync } from "react-dom";
 import { useGT } from "gt-react";
@@ -27,6 +28,18 @@ import {
   SnapShotContentsButton,
   snapShotAccessibilityDetails,
 } from "./SnapShotAttachmentDetails";
+import {
+  ImageGalleryArrow,
+  ImageGalleryHeader,
+  ImageGalleryNames,
+} from "../../plus/image-experience/ImageGalleryChrome";
+import {
+  createHorizontalSwipe,
+  createImageFlight,
+  thumbnailAt,
+} from "../../plus/image-experience/imageFlight";
+import { usePlusFlag } from "../../plus/usePlusFlag";
+import { useStableCallback } from "~/hooks/useStableCallback";
 import { ZoomableImage, type ZoomableImageHandle } from "./ZoomableImage";
 import {
   type EditedImage,
@@ -46,6 +59,8 @@ import { useOwnerWindow } from "../../lib/ownerWindow";
 
 interface ExpandedImageDialogProps {
   preview: ExpandedImagePreview;
+  thumbnail?: HTMLImageElement | null | undefined;
+  enhanced?: boolean | undefined;
   onClose: () => void;
   onAttachFile?: AttachPreviewFile | undefined;
 }
@@ -131,11 +146,15 @@ function ExpandedVideo({ item }: { readonly item: ExpandedImageItem }) {
 
 export const ExpandedImageDialog = memo(function ExpandedImageDialog({
   preview,
+  thumbnail,
+  enhanced = false,
   onClose,
   onAttachFile,
 }: ExpandedImageDialogProps) {
   const gt = useGT();
   const [imageOffset, setImageOffset] = useState(0);
+  const [enhancedIndex, setEnhancedIndex] = useState(preview.index);
+  const [fittedIndex, setFittedIndex] = useState<number | null>(null);
   const [failedImageSrc, setFailedImageSrc] = useState<string | null>(null);
   const [accessibilityDetailsSrc, setAccessibilityDetailsSrc] = useState<string | null>(null);
   const zoomableImageRef = useRef<ZoomableImageHandle>(null);
@@ -156,17 +175,24 @@ export const ExpandedImageDialog = memo(function ExpandedImageDialog({
   // The host unmounts the dialog outright, so Base UI never runs finalFocus. Without
   // this, focus stays on the removed dialog, and the composer that owned the opener
   // reads that as a blur and rests. Preserve mouse focus when Escape closes it.
-  const close = () => {
+  const finishClose = () => {
     flushSync(onClose);
     const { target, focusVisible } = returnFocus;
     if (target?.isConnected) target.focus({ preventScroll: true, focusVisible });
   };
+  const [flight] = useState(() =>
+    enhanced ? createImageFlight(thumbnail ?? null, preview.index, preview.images.length) : null,
+  );
+  const close = () => (flight ? flight.leave(finishClose) : finishClose());
   const closeButtonRef = useRef<HTMLButtonElement>(null);
   // Only a press that starts and ends on the empty area closes; a drag across it does not.
   const emptyAreaPressRef = useRef(false);
   const imageCount = preview.images.length;
-  const index =
-    imageCount > 0 ? (((preview.index + imageOffset) % imageCount) + imageCount) % imageCount : 0;
+  const index = enhanced
+    ? enhancedIndex
+    : imageCount > 0
+      ? (((preview.index + imageOffset) % imageCount) + imageCount) % imageCount
+      : 0;
   const previewItem = preview.images[index];
   const editedImage = editedImages[index];
   const item =
@@ -216,7 +242,24 @@ export const ExpandedImageDialog = memo(function ExpandedImageDialog({
     if (!editStatus.saving) exitEdit();
   };
 
+  const canShowEnhanced = (next: number) =>
+    next >= 0 && next < imageCount && !(editing && editStatus.dirty);
+  const showEnhancedImage = (next: number) => {
+    if (next === index || !canShowEnhanced(next)) return;
+    if (editing) exitEdit();
+    flight?.depart(next);
+    setEnhancedIndex(next);
+  };
+  const showEnhancedRelative = useStableCallback((direction: -1 | 1) =>
+    showEnhancedImage(index + direction),
+  );
+  const [swipe] = useState(() => createHorizontalSwipe(showEnhancedRelative));
+
   const navigateImage = (direction: -1 | 1) => {
+    if (enhanced) {
+      showEnhancedImage(index + direction);
+      return;
+    }
     if (editing) {
       if (editStatus.dirty) return;
       exitEdit();
@@ -287,9 +330,28 @@ export const ExpandedImageDialog = memo(function ExpandedImageDialog({
         mediaControlsPlacement="inside"
         showCloseButton={false}
         bottomStickOnMobile={false}
-        className="row-start-1 h-full max-h-[92vh] w-[92vw] max-w-[92vw] items-center justify-center overflow-visible [--media-width:92vw] [--media-height:min(calc((100vh-var(--native-titlebar-height,0px))*0.86),calc(100vh-var(--native-titlebar-height,0px)-160px))] sm:[--media-width:calc(92vw-96px)]"
+        data-image-flight={enhanced && flight?.fromThumbnail ? "" : undefined}
+        className={
+          enhanced
+            ? "row-start-1 h-full max-h-none w-full max-w-none items-center justify-center overflow-visible [--media-width:92vw] [--media-height:min(calc((100vh-var(--native-titlebar-height,0px))*0.86),calc(100vh-var(--native-titlebar-height,0px)-160px))] sm:[--media-width:calc(92vw-96px)]"
+            : "row-start-1 h-full max-h-[92vh] w-[92vw] max-w-[92vw] items-center justify-center overflow-visible [--media-width:92vw] [--media-height:min(calc((100vh-var(--native-titlebar-height,0px))*0.86),calc(100vh-var(--native-titlebar-height,0px)-160px))] sm:[--media-width:calc(92vw-96px)]"
+        }
         onKeyDown={onKeyDown}
-        initialFocus={closeButtonRef}
+        onWheel={
+          enhanced
+            ? (event) => {
+                const zoomed =
+                  event.target instanceof Element && event.target.closest('[role="region"]');
+                if (!editing && !(zoomed && zoomed.scrollWidth > zoomed.clientWidth)) swipe(event);
+              }
+            : undefined
+        }
+        initialFocus={
+          enhanced
+            ? () =>
+                closeButtonRef.current?.closest<HTMLElement>('[data-slot="dialog-popup"]') ?? true
+            : closeButtonRef
+        }
         finalFocus={() => returnFocus.target}
         onPointerDown={(event) => {
           emptyAreaPressRef.current = event.target === event.currentTarget;
@@ -320,7 +382,29 @@ export const ExpandedImageDialog = memo(function ExpandedImageDialog({
             </Button>
           </div>
         )}
-        {imageCount > 1 && (
+        {enhanced ? (
+          <div
+            data-media-chrome=""
+            className={cn(
+              "absolute end-0 top-0 z-20 flex max-w-full items-center gap-1",
+              editing && "invisible",
+            )}
+          >
+            <span className="sr-only" aria-live="polite" aria-atomic="true">
+              {item.name}
+            </span>
+            <Button
+              type="button"
+              ref={closeButtonRef}
+              size="icon"
+              variant="media-action"
+              onClick={close}
+              aria-label={isVideo ? gt`Close video preview` : gt`Close image preview`}
+            >
+              <XIcon aria-hidden="true" />
+            </Button>
+          </div>
+        ) : imageCount > 1 ? (
           <Button
             type="button"
             size="icon"
@@ -332,87 +416,157 @@ export const ExpandedImageDialog = memo(function ExpandedImageDialog({
           >
             <ChevronLeftIcon className="size-5" />
           </Button>
-        )}
+        ) : null}
         <MediaActions source={actionsSource} showTooltip={false}>
-          <div className="relative isolate z-10 flex max-h-full max-w-[var(--media-width)] flex-col items-center">
-            <div
-              className={cn(
-                "mb-2 flex w-full min-w-[min(14rem,var(--media-width))] items-center gap-2 contain-inline-size",
-                editing && "invisible",
-              )}
-            >
-              <span
-                dir="auto"
-                className="mr-auto truncate text-sm font-medium text-white/90"
-                aria-live="polite"
-                aria-atomic="true"
+          <div
+            data-image-slide={enhanced ? "" : undefined}
+            className="relative isolate z-10 flex max-h-full max-w-[var(--media-width)] flex-col items-center"
+          >
+            {enhanced ? (
+              <ImageGalleryHeader
+                name={item.name}
+                index={index}
+                count={imageCount}
+                ready={isVideo || imageUnavailable || fittedIndex === index}
+                hidden={editing}
               >
-                {item.name}
-                {imageCount > 1 ? ` (${index + 1}/${imageCount})` : ""}
-              </span>
-              {accessibilityDetails && item.source ? (
-                <SharedTooltipTrigger
-                  render={
-                    <Button
-                      aria-label={contentsLabel}
-                      aria-pressed={showingAccessibilityDetails}
-                      onClick={() =>
-                        setAccessibilityDetailsSrc(showingAccessibilityDetails ? null : item.src)
-                      }
-                      size="icon"
-                      variant="media-action"
-                    />
-                  }
-                  label={contentsLabel}
-                >
-                  {showingAccessibilityDetails ? (
-                    <ImageIcon aria-hidden="true" />
-                  ) : (
-                    <TextIcon aria-hidden="true" />
-                  )}
-                </SharedTooltipTrigger>
-              ) : item.source ? (
-                <SnapShotContentsButton source={item.source} expanded />
-              ) : null}
-              {item.onCopySnapshot && <SnapShotCopyButton onCopy={item.onCopySnapshot} expanded />}
-              {onAttachFile ? (
-                <AttachPreviewFileButton
-                  source={actionsSource}
-                  disabled={
-                    (item.src === null && actionsSource.asset === undefined) ||
-                    (!isVideo && failedImageSrc === item.src)
-                  }
-                  onAttach={onAttachFile}
-                />
-              ) : null}
-              {item.edit && !isVideo ? (
-                <SharedTooltipTrigger
-                  render={
-                    <Button
-                      ref={editButtonRef}
-                      aria-label={gt`Draw on image`}
-                      disabled={showingAccessibilityDetails || imageUnavailable}
-                      onClick={() => setEditing(true)}
-                      size="icon"
-                      variant="media-action"
-                    />
-                  }
-                  label={gt`Draw on image`}
-                >
-                  <PencilIcon aria-hidden="true" />
-                </SharedTooltipTrigger>
-              ) : null}
-              <Button
-                type="button"
-                ref={closeButtonRef}
-                size="icon"
-                variant="media-action"
-                onClick={close}
-                aria-label={isVideo ? gt`Close video preview` : gt`Close image preview`}
+                {accessibilityDetails && item.source ? (
+                  <SharedTooltipTrigger
+                    render={
+                      <Button
+                        aria-label={contentsLabel}
+                        aria-pressed={showingAccessibilityDetails}
+                        onClick={() =>
+                          setAccessibilityDetailsSrc(showingAccessibilityDetails ? null : item.src)
+                        }
+                        size="icon"
+                        variant="media-action"
+                      />
+                    }
+                    label={contentsLabel}
+                  >
+                    {showingAccessibilityDetails ? (
+                      <ImageIcon aria-hidden="true" />
+                    ) : (
+                      <TextIcon aria-hidden="true" />
+                    )}
+                  </SharedTooltipTrigger>
+                ) : item.source ? (
+                  <SnapShotContentsButton source={item.source} expanded />
+                ) : null}
+                {item.onCopySnapshot && (
+                  <SnapShotCopyButton onCopy={item.onCopySnapshot} expanded />
+                )}
+                {onAttachFile ? (
+                  <AttachPreviewFileButton
+                    source={actionsSource}
+                    disabled={
+                      (item.src === null && actionsSource.asset === undefined) ||
+                      (!isVideo && failedImageSrc === item.src)
+                    }
+                    onAttach={onAttachFile}
+                  />
+                ) : null}
+                {item.edit && !isVideo ? (
+                  <SharedTooltipTrigger
+                    render={
+                      <Button
+                        ref={editButtonRef}
+                        aria-label={gt`Draw on image`}
+                        disabled={showingAccessibilityDetails || imageUnavailable}
+                        onClick={() => setEditing(true)}
+                        size="icon"
+                        variant="media-action"
+                      />
+                    }
+                    label={gt`Draw on image`}
+                  >
+                    <PencilIcon aria-hidden="true" />
+                  </SharedTooltipTrigger>
+                ) : null}
+              </ImageGalleryHeader>
+            ) : (
+              <div
+                className={cn(
+                  "mb-2 flex w-full min-w-[min(14rem,var(--media-width))] items-center gap-2 contain-inline-size",
+                  editing && "invisible",
+                )}
               >
-                <XIcon aria-hidden="true" />
-              </Button>
-            </div>
+                <span
+                  dir="auto"
+                  className="mr-auto truncate text-sm font-medium text-white/90"
+                  aria-live="polite"
+                  aria-atomic="true"
+                >
+                  {item.name}
+                  {imageCount > 1 ? ` (${index + 1}/${imageCount})` : ""}
+                </span>
+                {accessibilityDetails && item.source ? (
+                  <SharedTooltipTrigger
+                    render={
+                      <Button
+                        aria-label={contentsLabel}
+                        aria-pressed={showingAccessibilityDetails}
+                        onClick={() =>
+                          setAccessibilityDetailsSrc(showingAccessibilityDetails ? null : item.src)
+                        }
+                        size="icon"
+                        variant="media-action"
+                      />
+                    }
+                    label={contentsLabel}
+                  >
+                    {showingAccessibilityDetails ? (
+                      <ImageIcon aria-hidden="true" />
+                    ) : (
+                      <TextIcon aria-hidden="true" />
+                    )}
+                  </SharedTooltipTrigger>
+                ) : item.source ? (
+                  <SnapShotContentsButton source={item.source} expanded />
+                ) : null}
+                {item.onCopySnapshot && (
+                  <SnapShotCopyButton onCopy={item.onCopySnapshot} expanded />
+                )}
+                {onAttachFile ? (
+                  <AttachPreviewFileButton
+                    source={actionsSource}
+                    disabled={
+                      (item.src === null && actionsSource.asset === undefined) ||
+                      (!isVideo && failedImageSrc === item.src)
+                    }
+                    onAttach={onAttachFile}
+                  />
+                ) : null}
+                {item.edit && !isVideo ? (
+                  <SharedTooltipTrigger
+                    render={
+                      <Button
+                        ref={editButtonRef}
+                        aria-label={gt`Draw on image`}
+                        disabled={showingAccessibilityDetails || imageUnavailable}
+                        onClick={() => setEditing(true)}
+                        size="icon"
+                        variant="media-action"
+                      />
+                    }
+                    label={gt`Draw on image`}
+                  >
+                    <PencilIcon aria-hidden="true" />
+                  </SharedTooltipTrigger>
+                ) : null}
+                <Button
+                  type="button"
+                  ref={closeButtonRef}
+                  size="icon"
+                  variant="media-action"
+                  onClick={close}
+                  aria-label={isVideo ? gt`Close video preview` : gt`Close image preview`}
+                >
+                  <XIcon aria-hidden="true" />
+                </Button>
+              </div>
+            )}
             {item.type === "video" ? (
               <ExpandedVideo key={index} item={item} />
             ) : showingAccessibilityDetails ? (
@@ -438,6 +592,15 @@ export const ExpandedImageDialog = memo(function ExpandedImageDialog({
                 src={item.src}
                 name={item.name}
                 mimeType={itemMimeType(item)}
+                onFitted={
+                  enhanced
+                    ? (image) => {
+                        setFittedIndex(index);
+                        flight?.arrive(image);
+                      }
+                    : undefined
+                }
+                reservedHeight={enhanced && imageCount > 1 ? 232 : 160}
                 onError={() => {
                   setFailedImageSrc(item.src);
                   setEditing(false);
@@ -460,19 +623,42 @@ export const ExpandedImageDialog = memo(function ExpandedImageDialog({
             )}
           </div>
         </MediaActions>
-        {imageCount > 1 && (
-          <Button
-            type="button"
-            size="icon"
-            variant="media-navigation"
-            className="right-0 top-auto bottom-0 translate-y-0 sm:top-1/2 sm:bottom-auto sm:-translate-y-1/2"
-            aria-label={gt`Next media`}
-            disabled={editing && editStatus.dirty}
-            onClick={() => navigateImage(1)}
-          >
-            <ChevronRightIcon className="size-5" />
-          </Button>
-        )}
+        {imageCount > 1 &&
+          (enhanced ? (
+            <>
+              <ImageGalleryArrow
+                side="left"
+                label={gt`Previous media`}
+                disabled={!canShowEnhanced(index - 1)}
+                onClick={() => showEnhancedImage(index - 1)}
+              />
+              <ImageGalleryArrow
+                side="right"
+                label={gt`Next media`}
+                disabled={!canShowEnhanced(index + 1)}
+                onClick={() => showEnhancedImage(index + 1)}
+              />
+              {editing ? null : (
+                <ImageGalleryNames
+                  names={preview.images.map((image) => image.name)}
+                  index={index}
+                  onSelect={showEnhancedImage}
+                />
+              )}
+            </>
+          ) : (
+            <Button
+              type="button"
+              size="icon"
+              variant="media-navigation"
+              className="right-0 top-auto bottom-0 translate-y-0 sm:top-1/2 sm:bottom-auto sm:-translate-y-1/2"
+              aria-label={gt`Next media`}
+              disabled={editing && editStatus.dirty}
+              onClick={() => navigateImage(1)}
+            >
+              <ChevronRightIcon className="size-5" />
+            </Button>
+          ))}
       </DialogPopup>
     </Dialog>
   );
@@ -482,6 +668,7 @@ export const ExpandedImageDialog = memo(function ExpandedImageDialog({
 type ExpandedImagePreviewState = {
   readonly threadKey: string;
   readonly preview: ExpandedImagePreview;
+  readonly thumbnail: HTMLImageElement | null;
   readonly fromTimeline: boolean;
 } | null;
 
@@ -507,7 +694,8 @@ export function openExpandedImagePreview(
   preview: ExpandedImagePreview,
   fromTimeline = false,
 ): void {
-  setExpandedImagePreview({ threadKey, preview, fromTimeline });
+  const thumbnail = thumbnailAt(window.event?.target) ?? thumbnailAt(document.activeElement);
+  setExpandedImagePreview({ threadKey, preview, thumbnail, fromTimeline });
 }
 
 function closeExpandedImagePreview(): void {
@@ -522,18 +710,23 @@ registerChatOverlay((shown) => {
 
 export function ExpandedImageDialogHost({
   threadKey,
+  environmentId,
   onAttachFile,
 }: {
   readonly threadKey: string;
+  readonly environmentId?: EnvironmentId | null | undefined;
   readonly onAttachFile?: AttachPreviewFile | undefined;
 }) {
+  const enhanced = usePlusFlag(environmentId, "plus.chat.imageExperience");
   const state = useAtomValue(expandedImagePreviewAtom);
   if (state?.threadKey !== threadKey) return null;
-  const { preview, fromTimeline } = state;
+  const { preview, thumbnail, fromTimeline } = state;
   return (
     <ExpandedImageDialog
       key={expandedImageKey(preview)}
       preview={preview}
+      thumbnail={thumbnail}
+      enhanced={enhanced}
       onClose={closeExpandedImagePreview}
       onAttachFile={fromTimeline ? onAttachFile : undefined}
     />

@@ -2580,6 +2580,7 @@ export const ChatComposer = memo(function ChatComposer(props: ChatComposerProps)
     composerMenuOpen && !hiddenThread && !speechInput.freezesEditor;
   const composerSuggestionListVisible = composerSuggestionsVisible && composerMenuItems.length > 0;
   const dictationShortcutLabel = useDictationShortcut({
+    environmentId,
     keybindings,
     speech: speechInput,
     menuOpen: composerSuggestionsVisible,

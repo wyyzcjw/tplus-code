@@ -146,6 +146,8 @@ import {
 import { threadLinkOrigins } from "./MarkdownThreadLink";
 import { McpServerIconsProvider } from "./McpServerIconsContext";
 import { TimelineRowTimestamp, ActivityShimmerOverlay } from "./TimelineRowParts";
+import { useTimelineMotion } from "../../plus/chat-motion/useTimelineMotion";
+import { usePlusFlag } from "../../plus/usePlusFlag";
 import {
   WorkGroupSection,
   WorkingTimelineRow,
@@ -154,7 +156,7 @@ import {
   LiveWorkEntryTimelineRow,
   WorkGroupToggleTimelineRow,
 } from "./TimelineWorkGroupRows";
-import { ViewedImagesTimelineRow } from "./TimelineWorkEntryRow";
+import { ViewedImagesTimelineRow, ViewedImageThumbnails } from "./TimelineWorkEntryRow";
 import { UserMessageRow } from "./TimelineUserMessageRow";
 import {
   AssistantTimelineRow,
@@ -757,6 +759,14 @@ const ConversationTimeline = memo(function ConversationTimeline({
   const pendingApprovalRequestIds = new Set(
     pendingApprovals.filter(isVisiblePendingApproval).map((approval) => approval.requestId),
   );
+  const smoothStreamingEnabled = usePlusFlag(
+    activeThreadEnvironmentId,
+    "plus.chat.smoothStreaming",
+  );
+  const imageExperienceEnabled = usePlusFlag(
+    activeThreadEnvironmentId,
+    "plus.chat.imageExperience",
+  );
   const rawRows = useIncrementalTimelineRows(`${listIdentityKey}\0${workspaceRoot ?? ""}`, {
     timelineEntries,
     pendingApprovalRequestIds,
@@ -777,8 +787,13 @@ const ConversationTimeline = memo(function ConversationTimeline({
     worktreeSetup,
     toolCallVisibility,
     revealedMessageId,
+    compactViewedImages: imageExperienceEnabled,
   });
   const rows = useStableRows(rawRows, listIdentityKey);
+  const userMessageRows = rows.filter(
+    (row) => row.kind === "message" && row.message.role === "user",
+  );
+  const onlyUserSend = userMessageRows.length === 1 ? userMessageRows[0] : undefined;
   // A long turn can page its user message out; that thread opens at the end like any other.
   const anchorLastUserMessage =
     openAtLastUserMessage &&
@@ -889,6 +904,16 @@ const ConversationTimeline = memo(function ConversationTimeline({
   // The list can attach twice on a cold open; a restore holding the first viewport would
   // release follow where nothing listens.
   const [attachedViewport, setAttachedViewport] = useState<TimelineViewport | null>(null);
+  useTimelineMotion({
+    enabled: smoothStreamingEnabled,
+    scroller: attachedViewport?.scrollNode ?? null,
+    identity: listIdentityKey,
+    rows,
+    working: isWorking,
+    suspended: findActive || restoringThreadPosition,
+    synced: !syncing,
+    firstSendAt: onlyUserSend?.kind === "message" ? onlyUserSend.message.createdAt : null,
+  });
   const navigateTimeline = () => viewportRef.current?.navigate({ releasesFollow: true });
   const restoreReady = restoringThreadPosition && rows.length > 0;
   const reportLeftEnd = useStableCallback(() => onIsAtEndChange(false));
@@ -2149,6 +2174,12 @@ const TimelineRowContent = memo(function TimelineRowContent({ row }: { row: Time
   const isExpandedToolGroupHeader =
     (row.kind === "work-toggle" || row.kind === "work-live" || row.kind === "thinking") &&
     row.expanded === true;
+  const thumbnails =
+    row.viewedImages && row.kind !== "turn-fold" ? (
+      <div className="mt-0.75 shrink-0">
+        <ViewedImageThumbnails images={row.viewedImages} />
+      </div>
+    ) : null;
 
   return (
     <div
@@ -2177,6 +2208,7 @@ const TimelineRowContent = memo(function TimelineRowContent({ row }: { row: Time
           row.kind === "assistant-meta"
           ? "group/assistant"
           : null,
+        thumbnails && "flex items-start gap-2 *:first:min-w-0 *:first:flex-1",
       )}
       data-timeline-row-id={row.id}
       data-timeline-row-kind={row.kind}
@@ -2226,6 +2258,7 @@ const TimelineRowContent = memo(function TimelineRowContent({ row }: { row: Time
       {row.kind === "working" ? <WorkingTimelineRow row={row} /> : null}
       {row.kind === "worktree-setup" ? <WorktreeSetupTimelineRow row={row} /> : null}
       {row.kind === "event" ? <V2EventTimelineRow row={row} /> : null}
+      {thumbnails}
     </div>
   );
 });
@@ -2402,11 +2435,10 @@ function TurnFoldTimelineRow({ row }: { row: Extract<TimelineRow, { kind: "turn-
           agents={row.agents}
           label={error ? `${row.label} · ${error}` : row.label}
         />
-        <TimelineRowTimestamp
-          createdAt={row.createdAt}
-          timestampFormat={ctx.timestampFormat}
-          className="ms-auto"
-        />
+        <div className="-me-0.5 ms-auto flex shrink-0 items-center gap-1">
+          <TimelineRowTimestamp createdAt={row.createdAt} timestampFormat={ctx.timestampFormat} />
+          {row.viewedImages ? <ViewedImageThumbnails images={row.viewedImages} /> : null}
+        </div>
       </div>
       {loading ? <WorkHistorySkeleton /> : null}
     </div>

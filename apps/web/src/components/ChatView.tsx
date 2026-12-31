@@ -55,6 +55,8 @@ import { closeThreadFindIn, openThreadFind, useThreadFindOpen } from "./chat/thr
 import { THREAD_FIND_BAR_RESERVED_HEIGHT } from "./chat/ThreadFindBar";
 import { useUsageLimitRecoveryBannerItem } from "./chat/UsageLimitRecoveryBanner";
 import { usePlusCyberPolicyRecoveryBannerItem } from "../plus/recovery/PlusCyberPolicyRecoveryBanner";
+import { useAgentWorktreeSync } from "../plus/worktree-sync/useAgentWorktreeSync";
+import { usePlusFlag } from "../plus/usePlusFlag";
 import {
   isThreadEnvironmentLocked,
   resolveDraftHeroState,
@@ -2171,6 +2173,17 @@ export default function ChatView(props: ChatViewProps) {
   const activeProjectCwd = activeProject?.workspaceRoot ?? null;
   const activeThreadWorktreePath = activeThread?.worktreePath ?? null;
   const activeWorkspaceRoot = activeThreadWorktreePath ?? activeProjectCwd ?? undefined;
+  const agentWorktreeSyncEnabled = usePlusFlag(environmentId, "plus.workspace.agentWorktreeSync");
+  useAgentWorktreeSync({
+    enabled: agentWorktreeSyncEnabled,
+    threadRef: routeThreadRef,
+    detailRef:
+      isServerThread && canOperateThread && activeThreadWorktreePath === null
+        ? routeThreadRef
+        : null,
+    projectCwd: activeProjectCwd,
+    runtime: activeThread?.runtime ?? null,
+  });
   const activeTerminalLaunchContext =
     terminalUiLaunchContext?.threadId === activeThreadId ? terminalUiLaunchContext : null;
   const liveIsGitRepo = gitStatusQuery.data?.isRepo;
@@ -3961,6 +3974,7 @@ export default function ChatView(props: ChatViewProps) {
         <QueuedRunsControl
           ref={queuedRunsControlRef}
           canOperateThread={canOperateThread}
+          skills={timelineSkills}
           steerShortcut={steerShortcut}
           editShortcutLabel={shortcutLabelForCommand(keybindings, "thread.editQueuedMessage", {
             context: { composerFocus: true },
@@ -5216,6 +5230,7 @@ export default function ChatView(props: ChatViewProps) {
       <ThreadVisitWatermark threadRef={routeThreadRef} />
       <ExpandedImageDialogHost
         threadKey={routeThreadKey}
+        environmentId={activeThread?.environmentId ?? environmentId}
         onAttachFile={canAttachPreviewFile ? onAttachPreviewFile : undefined}
       />
     </div>

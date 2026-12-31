@@ -574,6 +574,7 @@ const LIVE_ACTIVITY_ROW_ID = "live-activity-row";
 export type MessagesTimelineRow = MessagesTimelineRowContent & {
   readonly continuesWorkLog?: boolean;
   readonly historyEndOrdinal?: number | undefined;
+  readonly viewedImages?: ReadonlyArray<ViewedImage>;
 };
 
 export function timelineRowHistoryEndOrdinal(row: MessagesTimelineRow): number | undefined {
@@ -807,6 +808,18 @@ function viewedImagesRows(
   return images.length === 0
     ? []
     : [{ kind: "viewed-images", id: `${groupId}:viewed-images`, createdAt, images }];
+}
+
+function attachViewedImages(
+  rows: MessagesTimelineRow[],
+  groupedEntries: ReadonlyArray<WorkLogEntry>,
+): void {
+  const images = workEntriesViewedImages(groupedEntries).filter(({ pending }) => !pending);
+  const last = rows.at(-1);
+  // An expanded group's details follow its header, which keeps the thumbnails.
+  const index = rows.length - (last?.kind === "work" && last.isExpandedToolGroup ? 2 : 1);
+  const row = rows[index];
+  if (row && images.length > 0) rows[index] = { ...row, viewedImages: images };
 }
 
 export function resolveAssistantMessageCopyState({
@@ -1975,6 +1988,7 @@ export function deriveMessagesTimelineRows(
     worktreeSetup?: WorktreeSetupSnapshot | null;
     toolCallVisibility?: ToolCallVisibility;
     revealedMessageId?: MessageId | null;
+    compactViewedImages?: boolean;
   },
   resolve: MessageResolver = mSource,
 ): MessagesTimelineRow[] {
@@ -2395,13 +2409,17 @@ export function deriveMessagesTimelineRows(
         ),
       );
     }
-    nextRows.push(
-      ...viewedImagesRows(
-        activeWorkRow.groupId,
-        activeWorkRow.createdAt,
-        activeWorkRow.groupedEntries,
-      ),
-    );
+    if (input.compactViewedImages) {
+      attachViewedImages(nextRows, activeWorkRow.groupedEntries);
+    } else {
+      nextRows.push(
+        ...viewedImagesRows(
+          activeWorkRow.groupId,
+          activeWorkRow.createdAt,
+          activeWorkRow.groupedEntries,
+        ),
+      );
+    }
   };
 
   for (let index = 0; index < timelineEntries.length; index += 1) {
@@ -2429,10 +2447,20 @@ export function deriveMessagesTimelineRows(
           ? [String(entry.entry.projectedItem.sourceItemId)]
           : [];
       });
+      const foldViewedImages =
+        input.compactViewedImages && !expanded
+          ? workEntriesViewedImages(
+              [...turnFold.hiddenEntryIds].flatMap((entryId) => {
+                const entry = timelineEntryById.get(entryId);
+                return entry?.kind === "work" ? [entry.entry] : [];
+              }),
+            ).filter(({ pending }) => !pending)
+          : [];
       nextRows.push({
         kind: "turn-fold",
         id: `turn-fold:${turnFold.runId}`,
         ...(deferredWorkItemIds.length > 0 ? { deferredWorkItemIds } : {}),
+        ...(foldViewedImages.length > 0 ? { viewedImages: foldViewedImages } : {}),
         createdAt: turnFold.createdAt,
         historyEndOrdinal: expanded
           ? timelineEntryHistoryOrdinal(timelineEntry)
@@ -2715,13 +2743,17 @@ export function deriveMessagesTimelineRows(
             );
           }
         }
-        nextRows.push(
-          ...viewedImagesRows(
-            workGroupId(timelineEntry.id),
-            timelineEntry.createdAt,
-            visibleGroupedEntries,
-          ),
-        );
+        if (input.compactViewedImages) {
+          attachViewedImages(nextRows, visibleGroupedEntries);
+        } else {
+          nextRows.push(
+            ...viewedImagesRows(
+              workGroupId(timelineEntry.id),
+              timelineEntry.createdAt,
+              visibleGroupedEntries,
+            ),
+          );
+        }
       }
       index = cursor - 1;
       continue;
@@ -2975,7 +3007,11 @@ export function deriveMessagesTimelineRows(
       if (expanded) {
         nextRows.push(expandedWorkGroupRow(groupId, failedGroupAnchor.createdAt, groupedEntries));
       }
-      nextRows.push(...viewedImagesRows(groupId, failedGroupAnchor.createdAt, groupedEntries));
+      if (input.compactViewedImages) {
+        attachViewedImages(nextRows, groupedEntries);
+      } else {
+        nextRows.push(...viewedImagesRows(groupId, failedGroupAnchor.createdAt, groupedEntries));
+      }
     } else {
       const waitingOn =
         unsettledRunId === null
@@ -3361,8 +3397,28 @@ function sameWorkEntries(a: ReadonlyArray<WorkLogEntry>, b: ReadonlyArray<WorkLo
   return Equal.equals(a, b);
 }
 
+function sameViewedImages(
+  a: ReadonlyArray<ViewedImage> | undefined,
+  b: ReadonlyArray<ViewedImage> | undefined,
+): boolean {
+  if (a === b) return true;
+  if (!a || !b || a.length !== b.length) return false;
+  return a.every(
+    (image, index) =>
+      image.path === b[index]?.path &&
+      image.pending === b[index]?.pending &&
+      image.dimensions === b[index]?.dimensions,
+  );
+}
+
 function isRowUnchanged(a: MessagesTimelineRow, b: MessagesTimelineRow): boolean {
-  if (a.kind !== b.kind || a.id !== b.id || a.continuesWorkLog !== b.continuesWorkLog) return false;
+  if (
+    a.kind !== b.kind ||
+    a.id !== b.id ||
+    a.continuesWorkLog !== b.continuesWorkLog ||
+    !sameViewedImages(a.viewedImages, b.viewedImages)
+  )
+    return false;
 
   switch (a.kind) {
     case "working":
