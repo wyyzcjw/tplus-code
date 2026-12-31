@@ -584,7 +584,9 @@ export function ProjectFolderMoreRow(props: {
         paddingRight: sidebarPane ? SIDEBAR_EDGE_INSET : 20,
       }}
     >
-      {props.tintColor ? <ThreadGroupTint color={props.tintColor} end inset={8} /> : null}
+      {props.tintColor ? (
+        <ThreadGroupTint color={props.tintColor} folderChild end inset={8} />
+      ) : null}
       <Icon name={count === 0 ? "chevron.up" : "chevron.down"} size={13} color={color} />
       <Text fontSize={14} color={color} layout={{ flex: 1 }}>
         {count > 0

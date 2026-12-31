@@ -85,10 +85,10 @@ Enhancements are organized into **E-group** (adapted from
 
 | ID   | Feature                                                                                               | Switch                                    |
 | ---- | ----------------------------------------------------------------------------------------------------- | ----------------------------------------- |
-| Plus | macOS native under-window vibrancy (desktop-only, opt-in, restart required)                           | `plus.theme.windowVibrancy`               |
 | Plus | [Control and annotate a Chrome tab on macOS](docs/user/browser.md#connect-a-chrome-tab-on-macos-beta) | `plus.workspace.chromeTab`                |
 | Plus | Open the in-app browser from the iOS composer `+` menu                                                | `plus.mobile.composerBrowser`             |
 | Plus | Two-line project folder rows in mobile Labs                                                           | `plus.mobile.folderMultilineRows`         |
+| Plus | Breathing icons for running threads in Working                                                        | `plus.workspace.workingBreath`            |
 | Plus | Project folder color background (extends Group color background on web, desktop, and mobile)          | `plus.workspace.projectFolderTint`        |
 | Plus | Auto-expand task lists in the conversation                                                            | `plus.chat.expandTasks`                   |
 | Plus | Activity label smoothing (1s minimum tool dwell, delayed brief thinking flashes)                      | `plus.chat.activitySmoothing`             |

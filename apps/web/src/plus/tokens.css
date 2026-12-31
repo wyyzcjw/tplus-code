@@ -416,10 +416,3 @@ li[data-thread-item][data-plus-tinted="true"] {
 [data-plus-streaming-reveal] [data-assistant-meta] {
   opacity: 0;
 }
-
-/* macOS under-window vibrancy (plus.theme.windowVibrancy); full translucent layer is injected at <head> tail by windowVibrancyController.ts so it wins over dynamic theme styles. */
-:root[data-plus-vibrancy="true"],
-:root[data-plus-vibrancy="true"] body {
-  background: transparent !important;
-  background-color: transparent !important;
-}

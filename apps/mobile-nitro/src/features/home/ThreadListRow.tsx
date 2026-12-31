@@ -1,3 +1,4 @@
+import { WorkingBreath } from "../../plus/sidebar/WorkingBreath.tsx";
 import type { ProjectIconColor } from "@t3tools/contracts/project";
 import { MACHINE_SYMBOLS } from "@t3tools/client-runtime/machine-symbols";
 import { ThreadGroupTint } from "./ThreadGroupEditSheet.tsx";
@@ -754,6 +755,7 @@ type ThreadPrBadge = NonNullable<ReturnType<typeof threadPrBadge>>;
 
 /** What a listed card reads and does beyond drawing its thread. */
 interface ThreadCardLive {
+  readonly workingIndex: number | undefined;
   readonly hostPressure: ThreadHostPressureNote | null;
   readonly runningTerminalCount: number;
   readonly onOpenTerminal: (() => void) | undefined;
@@ -931,12 +933,18 @@ export function threadCardLines(props: ThreadCardProps, theme: Theme, m: Message
             }}
             layout={ROW_CENTER_LAYOUT}
           >
-            <Icon
-              name={card.showsWoke ? "alarm.fill" : card.entry!.icon}
-              size={13}
-              color={statusColor}
-              opacity={fadeOpacity}
-            />
+            {card.status === "working" && live?.workingIndex !== undefined ? (
+              <WorkingBreath index={live?.workingIndex} environmentId={thread.environmentId}>
+                <Icon name="circle.dashed" size={13} color={statusColor} opacity={fadeOpacity} />
+              </WorkingBreath>
+            ) : (
+              <Icon
+                name={card.showsWoke ? "alarm.fill" : card.entry!.icon}
+                size={13}
+                color={statusColor}
+                opacity={fadeOpacity}
+              />
+            )}
             <Text
               fontSize={13}
               fontWeight="bold"
@@ -999,6 +1007,7 @@ export function threadCardLines(props: ThreadCardProps, theme: Theme, m: Message
 }
 
 function renderStatusControl(input: {
+  readonly workingIndex: number | undefined;
   readonly card: ReturnType<typeof threadCardStatus>;
   readonly environmentId: EnvironmentId;
   readonly timeLabel: string;
@@ -1021,12 +1030,18 @@ function renderStatusControl(input: {
       }}
       layout={ROW_CENTER_LAYOUT}
     >
-      <Icon
-        name={card.showsWoke ? "alarm.fill" : (card.entry?.icon ?? "")}
-        size={hasStatus ? 13 : 0}
-        color={color}
-        opacity={fadeOpacity}
-      />
+      {card.status === "working" && input.workingIndex !== undefined ? (
+        <WorkingBreath index={input.workingIndex} environmentId={input.environmentId}>
+          <Icon name="circle.dashed" size={13} color={color} opacity={fadeOpacity} />
+        </WorkingBreath>
+      ) : (
+        <Icon
+          name={card.showsWoke ? "alarm.fill" : (card.entry?.icon ?? "")}
+          size={hasStatus ? 13 : 0}
+          color={color}
+          opacity={fadeOpacity}
+        />
+      )}
       <Text
         fontSize={13}
         fontWeight={hasStatus ? "bold" : "regular"}
@@ -1142,6 +1157,7 @@ function defaultThreadCard(
             tone,
             theme,
             m,
+            workingIndex: live.workingIndex,
             onAcknowledgeWoke: live.onAcknowledgeWoke,
           })}
         </View>
@@ -1695,6 +1711,7 @@ function ThreadListRowView(props: ThreadRowData) {
           });
         };
   const live: ThreadCardLive = {
+    workingIndex: item.item.workingIndex,
     hostPressure,
     runningTerminalCount: runningTerminalIds.length,
     onOpenTerminal: openRunningTerminal,
@@ -1944,6 +1961,7 @@ function ThreadListRowView(props: ThreadRowData) {
             tone,
             theme,
             m,
+            workingIndex: live.workingIndex,
             onAcknowledgeWoke: live.onAcknowledgeWoke,
           })
         ) : snoozedRow && item.snoozeWakeLabelText !== undefined ? (
@@ -2002,6 +2020,7 @@ function ThreadListRowView(props: ThreadRowData) {
       ) : props.folderTint ? (
         <ThreadGroupTint
           color={props.folderTint}
+          folderChild
           end={item.item.folderEnd === true}
           inset={sidebarPane ? 0 : 8}
         />

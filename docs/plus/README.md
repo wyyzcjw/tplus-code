@@ -19,12 +19,12 @@
 
 ## 已确认特性清单
 
-| 来源      | 功能数 | 注册配置项 | 统计说明                                                                                                                                                                                          |
-| --------- | -----: | ---------: | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| enhancer  |     11 |         24 | E4 的模型选择与强度滑块采用 enhancer 双视图                                                                                                                                                       |
-| t4code    |     40 |         41 | T6 仅用于开发与 CI，T20 和 T25 各含一个子开关                                                                                                                                                     |
-| Plus 自有 |     13 |         13 | 任务列表展开、提示词建议、iOS 浏览器入口、macOS Chrome、macOS 窗口毛玻璃、移动双行文件夹、项目文件夹背景色、活动防闪烁、流式平滑揭示、图片交互增强、工作树自动关联、技能排队保护、右 Command 听写 |
-| 合计      |     64 |         78 | 共 64 项独立特性，其中 63 项面向用户（不含 T6）                                                                                                                                                   |
+| 来源      | 功能数 | 注册配置项 | 统计说明                                                                                                                                                                        |
+| --------- | -----: | ---------: | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| enhancer  |     11 |         24 | E4 的模型选择与强度滑块采用 enhancer 双视图                                                                                                                                     |
+| t4code    |     40 |         41 | T6 仅用于开发与 CI，T20 和 T25 各含一个子开关                                                                                                                                   |
+| Plus 自有 |     12 |         12 | 任务列表展开、提示词建议、iOS 浏览器入口、macOS Chrome、移动双行文件夹、项目文件夹背景色、活动防闪烁、流式平滑揭示、图片交互增强、工作树自动关联、技能排队保护、右 Command 听写 |
+| 合计      |     63 |         77 | 共 63 项独立特性，其中 62 项面向用户（不含 T6）                                                                                                                                 |
 
 [开关明细](ARCHITECTURE.md#开关注册表)按 [PLUS_SWITCHES](../../apps/web/src/plus/registry.ts) 的独立 ID 统计，包含子开关和单选项，不含附加参数。Full 使用默认值，Ultracode、负载三环、浮窗、草稿同步、停滞提醒、隐藏来源注记、Antigravity 预测和 macOS Chrome 连接默认关闭。
 
@@ -94,21 +94,21 @@
 
 ### Plus 自有增强
 
-| 编号 | 特性                         | 开关 ID                                   | 涉及模块                                                                                     | 冲突风险 | 状态             |
-| ---- | ---------------------------- | ----------------------------------------- | -------------------------------------------------------------------------------------------- | -------- | ---------------- |
-| Plus | macOS 窗口毛玻璃             | `plus.theme.windowVibrancy`               | `apps/desktop/src/plus/vibrancy/`、`DesktopWindow.ts`、`windowVibrancyController.ts`         | 低       | 默认关（需重启） |
-| Plus | macOS Chrome 交互与元素标注  | `plus.workspace.chromeTab`                | 桌面端扩展与本机连接、Web 预览面板                                                           | 中       | Beta，默认关     |
-| Plus | iOS 内置浏览器入口           | `plus.mobile.composerBrowser`             | 会话附件菜单、`ThreadLocalPreview`                                                           | 低       | 未发布           |
-| Plus | 移动端双行文件夹列表         | `plus.mobile.folderMultilineRows`         | `packages/client-runtime/src/plus/folderMultilineLayout.ts`、双移动端设置与列表行            | 低–中    | 未发布           |
-| Plus | 项目文件夹颜色背景           | `plus.workspace.projectFolderTint`        | `packages/shared/src/plus/projectFolderTint.ts`、`threadListLayout.ts`、Web/双移动           | 低–中    | 未发布           |
-| Plus | Antigravity 下一条提示词建议 | `plus.agent.antigravityPromptSuggestions` | `apps/server/src/plus/antigravity/promptSuggestion.ts`、ACP 适配器                           | 中       | Beta，默认关     |
-| Plus | 对话任务列表展开             | `plus.chat.expandTasks`                   | Web 时间线任务列表渲染                                                                       | 低       | 已落地           |
-| Plus | 工具活动防闪烁               | `plus.chat.activitySmoothing`             | `packages/client-runtime/src/plus/activitySmoothing.ts`、`ReadableActivity.tsx`              | 低       | 已落地           |
-| Plus | 流式平滑揭示与时间线微动效   | `plus.chat.smoothStreaming`               | `apps/web/src/plus/chat-motion/`、`MessagesTimeline.tsx`、`tokens.css`                       | 中       | 已落地           |
-| Plus | 图片查看体验增强             | `plus.chat.imageExperience`               | `apps/web/src/plus/image-experience/`、`ExpandedImageDialog.tsx`、`TimelineWorkEntryRow.tsx` | 中       | 已落地           |
-| Plus | 代理终端工作树自动关联       | `plus.workspace.agentWorktreeSync`        | `packages/client-runtime/src/plus/agentWorktree.ts`、`useAgentWorktreeSync.ts`               | 低–中    | 已落地           |
-| Plus | 技能排队消息等待下一轮       | `plus.composer.skillQueueGuard`           | `packages/shared/src/plus/queuedSkillGuard.ts`、Web/双移动端队列控制                         | 低       | 已落地           |
-| Plus | macOS 右 Command 语音听写    | `plus.composer.rightCommandDictation`     | `apps/web/src/plus/dictation/rightCommandDictation.ts`、`useDictationShortcut.ts`            | 低       | 已落地           |
+| 编号 | 特性                         | 开关 ID                                   | 涉及模块                                                                                     | 冲突风险 | 状态         |
+| ---- | ---------------------------- | ----------------------------------------- | -------------------------------------------------------------------------------------------- | -------- | ------------ |
+| Plus | macOS Chrome 交互与元素标注  | `plus.workspace.chromeTab`                | 桌面端扩展与本机连接、Web 预览面板                                                           | 中       | Beta，默认关 |
+| Plus | iOS 内置浏览器入口           | `plus.mobile.composerBrowser`             | 会话附件菜单、`ThreadLocalPreview`                                                           | 低       | 未发布       |
+| Plus | 移动端双行文件夹列表         | `plus.mobile.folderMultilineRows`         | `packages/client-runtime/src/plus/folderMultilineLayout.ts`、双移动端设置与列表行            | 低–中    | 未发布       |
+| Plus | 工作中图标呼吸动效           | `plus.workspace.workingBreath`            | Web、双移动 `plus/sidebar/WorkingBreath.tsx`                                                 | 低       | 未发布       |
+| Plus | 项目文件夹颜色背景           | `plus.workspace.projectFolderTint`        | `packages/shared/src/plus/projectFolderTint.ts`、`threadListLayout.ts`、Web/双移动           | 低–中    | 未发布       |
+| Plus | Antigravity 下一条提示词建议 | `plus.agent.antigravityPromptSuggestions` | `apps/server/src/plus/antigravity/promptSuggestion.ts`、ACP 适配器                           | 中       | Beta，默认关 |
+| Plus | 对话任务列表展开             | `plus.chat.expandTasks`                   | Web 时间线任务列表渲染                                                                       | 低       | 已落地       |
+| Plus | 工具活动防闪烁               | `plus.chat.activitySmoothing`             | `packages/client-runtime/src/plus/activitySmoothing.ts`、`ReadableActivity.tsx`              | 低       | 已落地       |
+| Plus | 流式平滑揭示与时间线微动效   | `plus.chat.smoothStreaming`               | `apps/web/src/plus/chat-motion/`、`MessagesTimeline.tsx`、`tokens.css`                       | 中       | 已落地       |
+| Plus | 图片查看体验增强             | `plus.chat.imageExperience`               | `apps/web/src/plus/image-experience/`、`ExpandedImageDialog.tsx`、`TimelineWorkEntryRow.tsx` | 中       | 已落地       |
+| Plus | 代理终端工作树自动关联       | `plus.workspace.agentWorktreeSync`        | `packages/client-runtime/src/plus/agentWorktree.ts`、`useAgentWorktreeSync.ts`               | 低–中    | 已落地       |
+| Plus | 技能排队消息等待下一轮       | `plus.composer.skillQueueGuard`           | `packages/shared/src/plus/queuedSkillGuard.ts`、Web/双移动端队列控制                         | 低       | 已落地       |
+| Plus | macOS 右 Command 语音听写    | `plus.composer.rightCommandDictation`     | `apps/web/src/plus/dictation/rightCommandDictation.ts`、`useDictationShortcut.ts`            | 低       | 已落地       |
 
 ### S 组 · zds-xiaoxin/stardust（已从长期规划移除）
 

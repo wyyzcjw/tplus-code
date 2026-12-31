@@ -1,0 +1,44 @@
+[data-plus-working-breath] {
+  display: inline-flex;
+  position: relative;
+  flex-shrink: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-plus-working-breath][data-running] {
+    animation-name: plus-working-breath;
+    animation-duration: 3s;
+    animation-timing-function: ease-in-out;
+    animation-iteration-count: infinite;
+  }
+  [data-plus-working-breath][data-running]::before {
+    content: "";
+    position: absolute;
+    inset: -2px;
+    pointer-events: none;
+    background: radial-gradient(circle, transparent 28%, currentColor 50%, transparent 71%);
+    animation: inherit;
+    animation-name: plus-working-glow;
+  }
+}
+@keyframes plus-working-breath {
+  0%,
+  100% {
+    opacity: 0.55;
+    transform: scale(0.92);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.04);
+  }
+}
+@keyframes plus-working-glow {
+  0%,
+  100% {
+    opacity: 0.04;
+    transform: scale(0.65);
+  }
+  50% {
+    opacity: 0.22;
+    transform: scale(1);
+  }
+}

@@ -29,6 +29,7 @@ import { editThreadGroup, threadGroupDraft } from "./threadGroupActions";
 export function ThreadGroupTint(props: {
   readonly color: ProjectIconColor;
   readonly heading?: boolean;
+  readonly folderChild?: boolean;
   readonly end: boolean;
   readonly fullWidthContainer?: boolean;
   readonly sidebarPane?: boolean;
@@ -51,7 +52,7 @@ export function ThreadGroupTint(props: {
       pointerEvents="none"
       className="absolute inset-y-0"
       style={{
-        opacity: colorScheme === "dark" ? 0.1 : 0.08,
+        opacity: (colorScheme === "dark" ? 0.1 : 0.08) * (props.folderChild ? 0.3 : 1),
         left,
         right,
         backgroundColor: PROJECT_ICON_COLORS[props.color],

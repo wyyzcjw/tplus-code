@@ -1,3 +1,4 @@
+import { WorkingBreath } from "../../plus/sidebar/WorkingBreath";
 import {
   threadGroupRowLayout,
   type ThreadGroupDestination,
@@ -338,6 +339,7 @@ export type ThreadRowStatusValue =
 export function ThreadRowStatus(props: {
   readonly environmentId: EnvironmentId;
   readonly selected: boolean;
+  readonly workingIndex?: number | undefined;
   readonly value: ThreadRowStatusValue;
 }) {
   const gt = useGT();
@@ -374,17 +376,26 @@ export function ThreadRowStatus(props: {
     );
   }
   const { label } = value;
+  const icon = (
+    <SymbolView
+      name={label.icon}
+      size={STATUS_ICON_SIZE}
+      tintColorClassName={
+        selected ? selectedThreadRowColors.iconTintClassName : label.iconTintClassName
+      }
+      type="monochrome"
+      weight="semibold"
+    />
+  );
   return (
     <View className="flex-row items-center gap-1">
-      <SymbolView
-        name={label.icon}
-        size={STATUS_ICON_SIZE}
-        tintColorClassName={
-          selected ? selectedThreadRowColors.iconTintClassName : label.iconTintClassName
-        }
-        type="monochrome"
-        weight="semibold"
-      />
+      {props.workingIndex === undefined ? (
+        icon
+      ) : (
+        <WorkingBreath index={props.workingIndex} environmentId={props.environmentId}>
+          {icon}
+        </WorkingBreath>
+      )}
       <Text
         className={cn(
           "text-xs font-t3-bold",
@@ -1136,7 +1147,13 @@ const ThreadListProjectFolderMoreRow = memo(function ThreadListProjectFolderMore
       style={({ pressed }) => ({ opacity: pressed ? 0.6 : 1 })}
     >
       {props.tintColor ? (
-        <ThreadGroupTint color={props.tintColor} end fullWidthContainer sidebarPane={sidebarPane} />
+        <ThreadGroupTint
+          color={props.tintColor}
+          folderChild
+          end
+          fullWidthContainer
+          sidebarPane={sidebarPane}
+        />
       ) : null}
       <SymbolView
         name="chevron.down"
@@ -1544,6 +1561,7 @@ export const ThreadListRow = memo(function ThreadListRow(props: {
   readonly folderEnd?: boolean;
   readonly thread: EnvironmentThreadShell;
   readonly variant: ThreadListVariant;
+  readonly workingIndex?: number | undefined;
   readonly folderMultiline?: boolean;
   readonly hasQueuedMessages?: boolean;
   readonly snoozed?: boolean;
@@ -2574,6 +2592,7 @@ export const ThreadListRow = memo(function ThreadListRow(props: {
     <ThreadRowStatus
       environmentId={thread.environmentId}
       selected={selected}
+      workingIndex={status === "working" ? props.workingIndex : undefined}
       value={{
         kind: "run",
         label: statusEntry,
@@ -2847,6 +2866,7 @@ export const ThreadListRow = memo(function ThreadListRow(props: {
         ) : folderTintOverlay ? (
           <ThreadGroupTint
             color={folderTintOverlay}
+            folderChild
             end={props.folderEnd === true}
             sidebarPane={sidebarPane}
           />
@@ -2903,6 +2923,7 @@ export const ThreadListRow = memo(function ThreadListRow(props: {
         {folderTintOverlay ? (
           <ThreadGroupTint
             color={folderTintOverlay}
+            folderChild
             end={props.folderEnd === true}
             sidebarPane={sidebarPane}
           />

@@ -61,11 +61,11 @@ const wiring: Record<string, readonly string[]> = {
     "projectIconTintHoverClassName",
   ],
   "apps/web/src/components/sidebar/SidebarThreadRow.tsx": [
+    "WorkingBreath",
     "data-plus-tinted",
     "projectIconTintHoverClassName",
   ],
-  "apps/web/src/plus/tokens.css": ['[data-plus-tinted="true"]', '[data-plus-vibrancy="true"]'],
-  "apps/web/src/appInit.tsx": ["startPlusWindowVibrancy()"],
+  "apps/web/src/plus/tokens.css": ['[data-plus-tinted="true"]'],
   "apps/web/src/components/Sidebar.logic.ts": ["adjustInsertionSlotForTopWorkingShelf"],
   "apps/web/src/components/Sidebar.drag.ts": ["hasTopWorkingShelf"],
   "apps/web/src/components/ChatView.tsx": [
@@ -275,16 +275,15 @@ const wiring: Record<string, readonly string[]> = {
     "plus.workspace.workingThreadsTop",
     "plus.workspace.projectFolderTint",
   ],
-  "apps/mobile-nitro/src/features/home/ThreadListRow.tsx": ["buildFolderMultilineRowLayout"],
+  "apps/mobile-nitro/src/features/home/ThreadListRow.tsx": [
+    "buildFolderMultilineRowLayout",
+    "WorkingBreath",
+  ],
   "apps/mobile-nitro/src/features/settings/LabsScreen.tsx": ["plus.mobile.folderMultilineRows"],
   "apps/desktop/src/app/DesktopStatePaths.ts": ['".tplus"'],
   "apps/desktop/src/app/DesktopUserData.ts": ['"tplus-code-v2"', '"tplus-code-dev"'],
-  // E3 yields close-to-tray to upstream's DesktopTray (v0.1.18); vibrancy hooks also live here.
-  "apps/desktop/src/window/DesktopWindow.ts": [
-    "registerPlusTrayMainWindow(",
-    "readWindowVibrancySync(",
-    "resolveMacWindowVibrancyOptions(",
-  ],
+  // E3 yields close-to-tray to upstream's DesktopTray (v0.1.18): only these hooks remain.
+  "apps/desktop/src/window/DesktopWindow.ts": ["registerPlusTrayMainWindow("],
   "apps/desktop/src/app/DesktopApp.ts": ["installPlusTray("],
   "apps/desktop/src/ipc/methods/notificationBadge.ts": ["notifyPlusTrayTaskComplete("],
   "apps/mobile/src/features/home/HomeScreen.tsx": [
@@ -296,7 +295,10 @@ const wiring: Record<string, readonly string[]> = {
     "plus.mobile.folderMultilineRows",
     "plus.workspace.projectFolderTint",
   ],
-  "apps/mobile/src/features/threads/thread-list-items.tsx": ["buildFolderMultilineRowLayout"],
+  "apps/mobile/src/features/threads/thread-list-items.tsx": [
+    "buildFolderMultilineRowLayout",
+    "WorkingBreath",
+  ],
   "apps/mobile/src/features/settings/ThreadSettingsSections.tsx": [
     "plus.mobile.folderMultilineRows",
   ],
@@ -317,6 +319,7 @@ const wiring: Record<string, readonly string[]> = {
   ],
   "apps/desktop/src/plus/chrome/ipc.ts": ['"dom.js": dom'],
   "apps/web/src/plus/registry.ts": [
+    "plus.workspace.workingBreath",
     "plus.workspace.chromeTab",
     "plus.composer.flattenSingleSubProvider",
     "plus.agent.stallWatchdog",

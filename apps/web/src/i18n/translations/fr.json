@@ -13670,6 +13670,6 @@
   "01c00604b157d960": "Appuyez ou maintenez la touche Commande droite seule sur macOS pour démarrer et arrêter la dictée vocale.",
   "f7195995ce9ef383": "Rattacher les worktrees créés par l'agent",
   "04b34727a4be4a50": "Détecte les worktrees git créés par l'agent au terminal, les affiche aussitôt et les rattache au fil en fin de tour.",
-  "bd8e8221463c2ded": "Verre dépoli de la fenêtre macOS",
-  "4d9e6eeac1f75c3f": "Laisse apparaître le bureau légèrement flouté derrière la fenêtre et la barre latérale sur macOS. Compatible avec le thème natif et Plus App."
+  "87dd7886d1a68dd0": "Pulsation des icônes d’état",
+  "78edcc31937ee4c7": "Fait pulser doucement les icônes des fils actifs dans la section « En cours »."
 }

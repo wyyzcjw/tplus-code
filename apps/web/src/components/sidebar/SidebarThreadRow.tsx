@@ -1,3 +1,4 @@
+import { WorkingBreath } from "../../plus/sidebar/WorkingBreath";
 import { formatModelSlugName } from "@t3tools/shared/model";
 import { useSharedThreadPullRequestBadge } from "~/state/pullRequests";
 import { useAtomMount, useAtomValue } from "@effect/atom-react";
@@ -848,6 +849,7 @@ export function resolveSidebarThreadStatus(
 }
 
 export function ThreadTopStatusLabel(props: {
+  workingIndex?: number | undefined;
   topStatus: NonNullable<ReturnType<typeof resolveSidebarThreadStatus>["topStatus"]>;
   status: ThreadListStatus;
   thread: Pick<SidebarThreadSummary, "environmentId" | "latestRun" | "runtime">;
@@ -861,7 +863,13 @@ export function ThreadTopStatusLabel(props: {
         : null;
   return (
     <span className={cn("inline-flex items-center gap-1 font-medium", topStatus.className)}>
-      <TopStatusIcon icon={topStatus.icon} />
+      {status === "working" && props.workingIndex !== undefined ? (
+        <WorkingBreath environmentId={thread.environmentId} index={props.workingIndex}>
+          <TopStatusIcon icon={topStatus.icon} />
+        </WorkingBreath>
+      ) : (
+        <TopStatusIcon icon={topStatus.icon} />
+      )}
       {/* Not a live region: a collapsed sidebar is inert, so
           BackgroundThreadAnnouncer and the open thread's
           timeline speak status changes instead. */}
@@ -895,6 +903,7 @@ type SidebarThreadRowProps = {
   navigationParent?: string | undefined;
   /** Read by the list motion, which fades a row that moves into or out of Working. */
   section?: SidebarSection | undefined;
+  workingIndex?: number | undefined;
   alignWithFolder?: boolean;
   variantAction: SidebarSweepAction;
   settlementSupported: boolean;
@@ -1661,7 +1670,12 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
   const statusNode = pendingSync ? (
     <PendingSyncLabel />
   ) : topStatus ? (
-    <ThreadTopStatusLabel topStatus={topStatus} status={status} thread={thread} />
+    <ThreadTopStatusLabel
+      workingIndex={props.workingIndex}
+      topStatus={topStatus}
+      status={status}
+      thread={thread}
+    />
   ) : null;
   const itemNode = (token: SidebarRowToken): ReactNode => {
     switch (token.id) {
@@ -1942,6 +1956,7 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
             cn(
               "isolate before:pointer-events-none before:absolute before:inset-x-0 before:-top-px before:bottom-0 before:-z-10",
               props.lastInGroup && "before:rounded-b-md",
+              !outline && "before:opacity-30",
               projectIconTintClassName(groupTint),
             ),
         )}

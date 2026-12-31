@@ -974,6 +974,7 @@ export function HomeScreen(props: HomeScreenProps) {
         onNewThreadOnBranch={props.onNewThreadOnBranch}
         thread={thread}
         variant={item.item.variant}
+        workingIndex={item.item.workingIndex}
         folderMultiline={folderMultilineEnabled}
         outline={item.item.outline}
         groupEnd={item.item.groupEnd}

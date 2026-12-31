@@ -188,6 +188,7 @@
 ### 按项目分组双行与颜色背景复核（2026-12-28）
 
 - 移动端双行文件夹列表（`plus.mobile.folderMultilineRows`）：在 `apps/mobile` 与 `apps/mobile-nitro` 分别开启「按项目分组」后检查实验功能中出现「双行文件夹列表」开关，开启后标题下行按 Appearance 配置展示卡片元数据且不重复项目图标/项目名；关闭 Plus 开关或切回 Vanilla 后隐藏该开关并退回单行。
+- 检查 `plus.workspace.workingBreath` 在顶部和底部工作中分区均有效，等待、完成、关闭开关和 Vanilla 均恢复静态图标，读秒不变。
 - 项目文件夹颜色背景（`plus.workspace.projectFolderTint`）：在 Web/桌面（含 E1 Plus App 与原生主题）与双移动端同时开启「按项目分组」与「分组颜色背景」，验证已设彩色图标项目采用图标色、未设色/Emoji 项目按项目名自动配色、标题/子会话/「显示更多」行合并为整块无描边无缝卡片（无行间缝隙与独立圆角裁剪）、悬停着色行呈现同色系加深高光而非中性灰（含 iPad 指针悬停）、iPad 分栏无错位；关闭「分组颜色背景」或关闭 `plus.workspace.projectFolderTint`（含 Vanilla）后立即恢复无底色与默认悬停，且不影响线程分组原有着色。
 
 ### 双仓增量复核（2026-12-30）
@@ -202,4 +203,3 @@
 
 - 核查 `plus.chat.activitySmoothing`（`ReadableActivity` 最小停留 1 秒 + 思考延迟 1 秒）、`plus.chat.smoothStreaming`（`useTimelineMotion` / `CSS.highlights` 渐进揭示与平滑滚底，且切会话无残影、遵守 `prefers-reduced-motion`）、`plus.chat.imageExperience`（工具行/折叠行迷你缩略图 + `ExpandedImageDialog` FLIP 飞入与名称胶囊条）、`plus.workspace.agentWorktreeSync`（终端 `git worktree add` 预览与回合结束自动绑定 + 手动切分支取消追踪）、`plus.composer.skillQueueGuard`（Web/Mobile/Nitro 三端排队技能消息禁用立即发送）及 `plus.composer.rightCommandDictation`（macOS 右 `⌘` 单独按放启停听写）；关闭任一开关或切回 Vanilla 后均完整退回上游原版零残留。
 - 核查 `scripts/build-local-mac.ts --local-sign` 保持与无签名默认构建兼容，且所有新增接线已登记在 `scripts/plus-guard.ts` 锁表中。
-- 核查 `plus.theme.windowVibrancy`（默认关、需重启）在 macOS 桌面端主窗口与独立弹出窗口启用 `vibrancy: "under-window"` 且 `syncWindowAppearance` 不覆写透明底色，Web 端仅在 macOS Electron 且开关开启时挂载 `data-plus-vibrancy="true"`；关开关或切 Vanilla 恢复不透明窗口零残留。

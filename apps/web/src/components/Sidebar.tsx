@@ -4237,6 +4237,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                       dragState === null || isContextDrag
                         ? undefined
                         : groupOutlines.get(dragState.activeKey);
+                    let workingIndex = 0;
                     const renderThreadRow = (
                       thread: EnvironmentThreadShell,
                       section: SidebarSection,
@@ -4302,6 +4303,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                           }
                           layout={rowLayout}
                           section={section}
+                          workingIndex={section === "working" ? workingIndex++ : undefined}
                           navigationParent={
                             outline?.id ??
                             folderRow ??
@@ -4560,7 +4562,7 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                                   "list-none",
                                   folderTint &&
                                     cn(
-                                      "relative isolate before:pointer-events-none before:absolute before:inset-x-0 before:-top-px before:bottom-0 before:-z-10 before:rounded-b-md",
+                                      "relative isolate before:pointer-events-none before:absolute before:inset-x-0 before:-top-px before:bottom-0 before:-z-10 before:rounded-b-md before:opacity-30",
                                       projectIconTintClassName(folderTint),
                                     ),
                                 )}

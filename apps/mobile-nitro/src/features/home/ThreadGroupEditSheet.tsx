@@ -27,6 +27,7 @@ import { editThreadGroup, threadGroupDraft } from "./threadGroupActions.ts";
 export function ThreadGroupTint(props: {
   readonly color: ProjectIconColor;
   readonly heading?: boolean;
+  readonly folderChild?: boolean;
   readonly end: boolean;
   readonly inset?: number;
 }) {
@@ -39,6 +40,7 @@ export function ThreadGroupTint(props: {
       layout={{ position: "absolute", left: inset, right: inset, top: 0, bottom: 0 }}
       style={{
         background: PROJECT_ICON_COLORS[props.color] + (theme.appearance === "dark" ? "1a" : "14"),
+        opacity: props.folderChild ? 0.3 : 1,
         cornerRadius: props.heading || props.end ? 10 : 0,
         maskedCorners: [
           ...(props.heading ? (["topLeft", "topRight"] as const) : []),

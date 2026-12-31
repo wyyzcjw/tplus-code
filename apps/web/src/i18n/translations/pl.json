@@ -14425,6 +14425,6 @@
   "01c00604b157d960": "Naciśnij lub przytrzymaj sam prawy klawisz Command na macOS, aby rozpocząć i zatrzymać dyktowanie głosowe.",
   "f7195995ce9ef383": "Automatyczne podpinanie worktree agenta",
   "04b34727a4be4a50": "Wykrywa worktree git utworzone przez agenta w terminalu, pokazuje je od razu i przypina po zakończeniu tury.",
-  "bd8e8221463c2ded": "Efekt szkła okna macOS",
-  "4d9e6eeac1f75c3f": "Delikatnie rozmywa pulpit za oknem aplikacji i paskiem bocznym na macOS. Działa z motywem domyślnym i Plus App."
+  "87dd7886d1a68dd0": "Pulsujące ikony stanu",
+  "78edcc31937ee4c7": "Ikony aktywnych wątków w sekcji „W toku” delikatnie pulsują."
 }

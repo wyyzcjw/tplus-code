@@ -4,6 +4,8 @@ import { isPlusEnabled, matchingPreset, presetValues, resolvePlusValue } from ".
 
 describe("plus registry", () => {
   it("defaults follow pixel D1-D8 decisions", () => {
+    expect(isPlusEnabled(presetValues("full"), "plus.workspace.workingBreath")).toBe(true);
+    expect(isPlusEnabled(presetValues("vanilla"), "plus.workspace.workingBreath")).toBe(false);
     expect(isPlusEnabled(undefined, "plus.theme.chatgpt")).toBe(true);
     expect(isPlusEnabled(undefined, "plus.privacy.noTelemetry")).toBe(true);
     expect(isPlusEnabled(undefined, "plus.workspace.tray")).toBe(true);
@@ -46,14 +48,6 @@ describe("plus registry", () => {
 
   it("requires opt-in for local Chrome even in Full", () => {
     const id = "plus.workspace.chromeTab";
-    expect(isPlusEnabled(undefined, id)).toBe(false);
-    expect(isPlusEnabled(presetValues("full"), id)).toBe(false);
-    expect(isPlusEnabled(presetValues("vanilla"), id)).toBe(false);
-    expect(isPlusEnabled({ [id]: true }, id)).toBe(true);
-  });
-
-  it("keeps macOS window vibrancy opt-in across defaults, Full, and Vanilla", () => {
-    const id = "plus.theme.windowVibrancy";
     expect(isPlusEnabled(undefined, id)).toBe(false);
     expect(isPlusEnabled(presetValues("full"), id)).toBe(false);
     expect(isPlusEnabled(presetValues("vanilla"), id)).toBe(false);

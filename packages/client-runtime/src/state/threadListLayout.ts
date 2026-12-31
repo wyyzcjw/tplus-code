@@ -810,6 +810,7 @@ export interface ThreadListItem {
   readonly groupActive?: boolean;
   /** The project folder key when this row sits under a boring-mode project folder. */
   readonly folderKey?: string | undefined;
+  readonly workingIndex?: number;
   /** The last visible row of its project folder (no Show more/less row after it). */
   readonly folderEnd?: boolean;
   readonly thread: EnvironmentThreadShell;
@@ -1046,6 +1047,7 @@ export function threadListRowsAreEqual<P extends ThreadListPendingTask>(
         previous.item.groupActive === item.item.groupActive &&
         previous.item.folderKey === item.item.folderKey &&
         previous.item.folderEnd === item.item.folderEnd &&
+        previous.item.workingIndex === item.item.workingIndex &&
         previous.item.variant === item.item.variant &&
         previous.item.snoozed === item.item.snoozed &&
         previous.item.pinned === item.item.pinned &&
@@ -1589,10 +1591,12 @@ export function buildThreadListItems(input: {
             selectedThreadKey,
           });
     groupHeadings.push(...grouped.headings);
+    const sectionStart = items.length;
     for (const thread of grouped.threads) {
       const folderMeta = folderRowMeta?.get(thread);
       items.push({
         thread,
+        ...(section === "working" ? { workingIndex: items.length - sectionStart } : {}),
         outline: grouped.outlines?.get(thread),
         ...(grouped.ends?.has(thread) ? { groupEnd: true } : {}),
         ...(thread.group && grouped.activeIds?.has(thread.group.id) ? { groupActive: true } : {}),
