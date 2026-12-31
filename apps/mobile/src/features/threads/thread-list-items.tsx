@@ -2717,6 +2717,7 @@ export const ThreadListRow = memo(function ThreadListRow(props: {
         ) : undefined
       }
       status={statusNode}
+      leadingTitleIcon={leadingIcon}
       belowTitle={
         props.searchMatch ? (
           <ThreadSearchMatchExcerpt
@@ -2733,14 +2734,7 @@ export const ThreadListRow = memo(function ThreadListRow(props: {
   // Keep one View around ThreadRowLines so sync/busy opacity changes do not remount its subtree mid-tap.
   const dimmedCardContent = (
     <View style={fadeCard ? FADED_CARD_STYLE : syncDimmed ? SYNC_DIMMED_STYLE : undefined}>
-      {leadingIcon ? (
-        <View className="flex-row items-center gap-2">
-          {leadingIcon}
-          <View className="min-w-0 flex-1">{cardContent}</View>
-        </View>
-      ) : (
-        cardContent
-      )}
+      {cardContent}
     </View>
   );
 
@@ -2983,6 +2977,7 @@ export const ThreadListRow = memo(function ThreadListRow(props: {
                   />
                 </View>
               ) : null}
+              {leadingIcon}
             </>
           )}
           <View className="min-w-0 flex-1">
@@ -3507,6 +3502,7 @@ export function ThreadRowLines(props: {
   readonly error?: { readonly text: string; readonly className: string } | null;
   /** The run status. It takes the Time item's place, or ends the top line when Time is hidden. */
   readonly status?: ReactNode;
+  readonly leadingTitleIcon?: ReactNode;
   readonly topTrailing?: ReactNode;
   readonly belowTitle?: ReactNode;
 }) {
@@ -3609,6 +3605,14 @@ export function ThreadRowLines(props: {
                 paddingLeft: lineIndex > titleLineIndex ? titleTextInset : 0,
               }}
             >
+              {isTitleLine && props.leadingTitleIcon ? (
+                <View
+                  className="min-w-0 shrink-0 justify-center"
+                  style={{ minHeight: metrics.titleLineHeight }}
+                >
+                  {props.leadingTitleIcon}
+                </View>
+              ) : null}
               {line === errorLine && props.error ? (
                 <>
                   <Text className={cn("flex-1 text-xs", props.error.className)} numberOfLines={1}>

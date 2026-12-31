@@ -53,15 +53,13 @@ export function createStreamReveal(scroller: HTMLElement) {
       : null;
   let frameId = 0;
   let lastFrameAt = 0;
-  let activeReply: { readonly body: HTMLElement; readonly top: number } | null = null;
-
-  const topInTimeline = (body: HTMLElement) =>
-    body.getBoundingClientRect().top + scroller.scrollTop;
 
   const release = (entry: RevealEntry) => {
     if (!entry.body.hasAttribute("data-plus-reveal")) return;
     entry.body.removeAttribute("data-plus-reveal");
     entry.body.style.maxHeight = "";
+    // Preserve the full exposed height so a later chunk on the same message never collapses it.
+    entry.bottom = Math.max(entry.bottom, Math.ceil(entry.body.scrollHeight));
   };
 
   const resolvePoint = (entry: RevealEntry, position: number): readonly [Text, number] | null => {
@@ -90,6 +88,21 @@ export function createStreamReveal(scroller: HTMLElement) {
     return range;
   };
 
+  const measureCursorRect = (entry: RevealEntry, cursor: number): DOMRect | null => {
+    const start = Math.min(cursor, entry.total - 1);
+    const range = buildRange(entry, start, start + 1);
+    const rect = range?.getBoundingClientRect();
+    if (rect && rect.height > 0) return rect;
+    // Before any height is measured, skip leading collapsed whitespace so maxHeight never hits 0px.
+    if (entry.bottom > 0) return null;
+    const limit = Math.min(entry.total, start + 32);
+    for (let position = start + 1; position < limit; position++) {
+      const candidate = buildRange(entry, position, position + 1)?.getBoundingClientRect();
+      if (candidate && candidate.height > 0) return candidate;
+    }
+    return null;
+  };
+
   const paintEntry = (entry: RevealEntry) => {
     const cursor = Math.floor(entry.written);
     const step = REVEAL_FADE_CHARS / 3;
@@ -104,8 +117,7 @@ export function createStreamReveal(scroller: HTMLElement) {
       const range = buildRange(entry, from, to);
       if (range) highlights![index]!.add(range);
     });
-    const charRange = buildRange(entry, Math.min(cursor, entry.total - 1), cursor + 1);
-    const rect = charRange?.getBoundingClientRect();
+    const rect = entry.total > 0 ? measureCursorRect(entry, cursor) : null;
     if (rect && rect.height > 0) {
       const bottom = rect.bottom - entry.body.getBoundingClientRect().top + LINE_MARGIN_PX;
       const descent = Math.ceil(bottom) - entry.bottom;
@@ -119,8 +131,13 @@ export function createStreamReveal(scroller: HTMLElement) {
         entry.bottom += descent;
       }
     }
-    const maxHeight = cursor >= entry.total ? "" : `${entry.bottom}px`;
-    if (entry.body.style.maxHeight !== maxHeight) entry.body.style.maxHeight = maxHeight;
+    if (cursor >= entry.total) {
+      if (entry.body.style.maxHeight !== "") entry.body.style.maxHeight = "";
+      entry.bottom = Math.max(entry.bottom, Math.ceil(entry.body.scrollHeight));
+    } else if (entry.bottom > 0) {
+      const maxHeight = `${entry.bottom}px`;
+      if (entry.body.style.maxHeight !== maxHeight) entry.body.style.maxHeight = maxHeight;
+    }
   };
 
   const paintAll = () => {
@@ -135,7 +152,6 @@ export function createStreamReveal(scroller: HTMLElement) {
           entry.body.dataset.plusReveal = "";
         }
         paintEntry(entry);
-        activeReply = { body: entry.body, top: topInTimeline(entry.body) };
       }
     }
     if (remaining) {
@@ -219,13 +235,18 @@ export function createStreamReveal(scroller: HTMLElement) {
         changed = true;
         continue;
       }
-      if (existing.body !== body) {
+      const bodyChanged = existing.body !== body;
+      if (bodyChanged) {
         release(existing);
         existing.body = body;
         existing.bottom = 0;
       }
       const grew = total > existing.total;
-      if (grew || finished !== existing.finished) {
+      const finishedChanged = finished !== existing.finished;
+      const textNodesChanged =
+        textNodes.length !== existing.textNodes.length ||
+        textNodes.some((item, index) => item.node !== existing.textNodes[index]?.node);
+      if (grew || finishedChanged) {
         if (grew) existing.written = Math.min(existing.written, existing.total);
         existing.targetSpeed = resolveRevealSpeed({
           remainingChars: total - existing.written,
@@ -238,12 +259,13 @@ export function createStreamReveal(scroller: HTMLElement) {
       existing.textNodes = textNodes;
       existing.total = total;
       if (document.hidden) existing.written = total + REVEAL_FADE_CHARS;
-      changed = true;
+      if (bodyChanged || grew || finishedChanged || textNodesChanged) changed = true;
     }
     for (const [id, entry] of entries) {
       if (seen.has(id)) continue;
       release(entry);
       entries.delete(id);
+      changed = true;
     }
     if (!changed || !paintAll() || frameId !== 0) return;
     lastFrameAt = now;
@@ -257,13 +279,10 @@ export function createStreamReveal(scroller: HTMLElement) {
 
   return {
     isActive: () => frameId !== 0,
-    wasPushed: () =>
-      activeReply !== null && Math.abs(topInTimeline(activeReply.body) - activeReply.top) >= 1,
     track,
     forget: () => {
       showAll();
       entries.clear();
-      activeReply = null;
     },
     isOwnMutation: ({ type, target }: MutationRecord) =>
       type === "attributes" && target instanceof HTMLElement && target.matches(".chat-markdown"),

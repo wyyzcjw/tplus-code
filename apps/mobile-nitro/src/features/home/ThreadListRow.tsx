@@ -986,6 +986,13 @@ export function threadCardLines(props: ThreadCardProps, theme: Theme, m: Message
         ) : undefined
       }
       error={threadCardError(thread, card.status, theme, tone)}
+      leadingTitleIcon={
+        live?.workingIndex === undefined ? undefined : (
+          <WorkingBreath index={live.workingIndex}>
+            <Icon name="circle.dashed" size={13} color={statusColor} opacity={fadeOpacity} />
+          </WorkingBreath>
+        )
+      }
       belowTitle={
         context.searchMatch === undefined ? undefined : (
           <View layout={project === null ? SEARCH_FLUSH_LAYOUT : SEARCH_INSET_LAYOUT}>
@@ -1084,6 +1091,18 @@ function defaultThreadCard(
   return (
     <>
       <View layout={TOP_ROW_LAYOUT}>
+        {live.workingIndex === undefined ? null : (
+          <View layout={PROJECT_ICON_WRAP_LAYOUT}>
+            <WorkingBreath index={live.workingIndex}>
+              <Icon
+                name="circle.dashed"
+                size={13}
+                color={tone.status ?? theme.working}
+                opacity={fadeOpacity}
+              />
+            </WorkingBreath>
+          </View>
+        )}
         {project === null ? null : (
           <View layout={PROJECT_ICON_WRAP_LAYOUT}>
             {props.projectIconReplacement ?? (
@@ -1884,6 +1903,11 @@ function ThreadListRowView(props: ThreadRowData) {
             )}
           </>
         )}
+        {live.workingIndex === undefined ? null : (
+          <WorkingBreath index={live.workingIndex}>
+            <Icon name="circle.dashed" size={13} color={tone.status ?? theme.working} />
+          </WorkingBreath>
+        )}
         <View layout={FLEX_ONE_LAYOUT}>
           {folderTitleParts === null ? (
             <Text
@@ -1982,28 +2006,17 @@ function ThreadListRowView(props: ThreadRowData) {
       </View>
     );
 
-  const cardBody =
-    live.workingIndex === undefined ? (
-      body
-    ) : (
-      <View layout={{ flexDirection: "row", alignItems: "center" }}>
-        <WorkingBreath index={live.workingIndex}>
-          <Icon name="circle.dashed" size={13} color={tone.status ?? theme.working} />
-        </WorkingBreath>
-        <View layout={{ flex: 1, marginLeft: 8 }}>{body}</View>
-      </View>
-    );
   const bodyWithSelection =
     selectionMode && cardLayout && !replacesProjectIcon ? (
       <View layout={cardLayout} style={syncStyle}>
         <View layout={SELECTION_WRAP_LAYOUT}>
           <View layout={SELECTION_CHECKBOX_WRAP_LAYOUT}>{selectionCheckbox}</View>
-          <View layout={FLEX_ONE_LAYOUT}>{cardBody}</View>
+          <View layout={FLEX_ONE_LAYOUT}>{body}</View>
         </View>
       </View>
     ) : cardLayout ? (
       <View layout={cardLayout} style={syncStyle}>
-        {cardBody}
+        {body}
       </View>
     ) : (
       body

@@ -1,5 +1,6 @@
 const CATCHUP_SECONDS = 0.16;
 const RESIZE_STABILIZE_MS = 150;
+const STALE_BOTTOM_RETRY_BAND_PX = 200;
 
 export interface SpringScrollState {
   readonly position: number;
@@ -23,9 +24,30 @@ export function stepCriticallyDampedScroll(
   };
 }
 
+/**
+ * LegendList's scroll-end retry can issue an instant scrollTo a slightly stale bottom offset
+ * while new streamed lines are still arriving. Keep gliding to the live bottom instead of
+ * snapping backward.
+ */
+export function isStaleBottomFollowRetry(input: {
+  readonly goal: number;
+  readonly maxScrollTop: number;
+  readonly currentScrollTop: number;
+  readonly activeTarget: number;
+  readonly stickyEnd: boolean;
+  readonly active: boolean;
+  readonly resizing: boolean;
+}): boolean {
+  if (!input.stickyEnd || !input.active || input.resizing) return false;
+  return (
+    input.goal >= Math.min(input.activeTarget, input.currentScrollTop) - 2 &&
+    input.maxScrollTop - input.goal <= STALE_BOTTOM_RETRY_BAND_PX
+  );
+}
+
 export function attachSmoothFollow(
   scroller: HTMLElement,
-  reveal: { readonly isActive: () => boolean; readonly wasPushed: () => boolean },
+  reveal: { readonly isActive: () => boolean },
 ) {
   let frameId = 0;
   let target = 0;
@@ -40,6 +62,7 @@ export function attachSmoothFollow(
   const stop = () => {
     cancelAnimationFrame(frameId);
     frameId = 0;
+    stickyEnd = false;
   };
 
   const readSizeKey = () => `${scroller.clientWidth}x${scroller.clientHeight}`;
@@ -64,11 +87,16 @@ export function attachSmoothFollow(
     scroller.scrollTop = settled ? goal : motion.position;
     lastWrittenTop = scroller.scrollTop;
     isResizing();
-    frameId = settled ? 0 : requestAnimationFrame(step);
+    if (settled) {
+      frameId = 0;
+      stickyEnd = false;
+    } else {
+      frameId = requestAnimationFrame(step);
+    }
   };
 
   const aim = (goal: number, toBottom: boolean) => {
-    target = goal;
+    target = toBottom && frameId !== 0 ? Math.max(target, goal) : goal;
     stickyEnd = toBottom;
     if (frameId !== 0) return;
     lastWrittenTop = scroller.scrollTop;
@@ -78,12 +106,25 @@ export function attachSmoothFollow(
   };
 
   const nativeScrollTo = scroller.scrollTo;
-  const nativeScrollBy = scroller.scrollBy;
 
   scroller.scrollTo = (options?: ScrollToOptions | number, y?: number) => {
     const goal = typeof options === "object" ? options.top : undefined;
-    const toBottom = goal !== undefined && goal >= maxScrollTop() - 2;
-    const continuous = toBottom && !isResizing() && (frameId !== 0 || reveal.isActive());
+    const max = maxScrollTop();
+    const resizing = isResizing();
+    const toBottom = goal !== undefined && goal >= max - 2;
+    const staleRetry =
+      goal !== undefined &&
+      isStaleBottomFollowRetry({
+        goal,
+        maxScrollTop: max,
+        currentScrollTop: scroller.scrollTop,
+        activeTarget: target,
+        stickyEnd,
+        active: frameId !== 0,
+        resizing,
+      });
+    const continuous =
+      (toBottom && !resizing && (frameId !== 0 || reveal.isActive())) || staleRetry;
     if (
       typeof options !== "object" ||
       goal === undefined ||
@@ -97,17 +138,7 @@ export function attachSmoothFollow(
       );
       return;
     }
-    aim(goal, toBottom);
-  };
-
-  scroller.scrollBy = (options?: ScrollToOptions | number, y?: number) => {
-    const delta = typeof options === "object" ? (options.top ?? 0) : 0;
-    const atBottom = frameId !== 0 || maxScrollTop() - scroller.scrollTop <= 2 * delta + 2;
-    if (delta > 0 && atBottom && !isResizing() && reveal.isActive() && !reveal.wasPushed()) {
-      aim(maxScrollTop(), true);
-      return;
-    }
-    Reflect.apply(nativeScrollBy, scroller, typeof options === "number" ? [options, y] : [options]);
+    aim(staleRetry ? max : goal, toBottom || staleRetry);
   };
 
   const gestures = ["wheel", "touchmove", "pointerdown", "keydown"] as const;
@@ -119,7 +150,6 @@ export function attachSmoothFollow(
     dispose: () => {
       stop();
       Reflect.deleteProperty(scroller, "scrollTo");
-      Reflect.deleteProperty(scroller, "scrollBy");
       for (const gesture of gestures) scroller.removeEventListener(gesture, stop);
     },
   };

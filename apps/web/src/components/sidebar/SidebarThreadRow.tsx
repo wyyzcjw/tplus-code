@@ -1886,22 +1886,54 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
   const iconCount = topTokens[0]?.id === "projectIcon" ? 1 : 0;
   const leadingTopTokens =
     props.alignWithFolder && topTokens[iconCount]?.id === "projectName" ? iconCount + 1 : iconCount;
+  const leadingIconOnLine = (line: "top" | "middle" | "bottom") =>
+    leadingIcon !== null && titleLine === line;
+  const leadingIconSlot = leadingIcon ? (
+    <span
+      aria-hidden
+      className={cn(
+        "inline-flex h-5 w-4 shrink-0 items-center justify-center",
+        props.alignWithFolder && tokensFor(titleLine)[0]?.id !== "projectIcon" && "me-1",
+      )}
+    >
+      {leadingIcon}
+    </span>
+  ) : null;
   const folderInset = (line: "top" | "middle" | "bottom") =>
-    props.alignWithFolder && tokensFor(line)[0]?.id !== "projectIcon" && "ps-6.5";
+    props.alignWithFolder &&
+    !leadingIconOnLine(line) &&
+    tokensFor(line)[0]?.id !== "projectIcon" &&
+    "ps-6.5";
+  const bottomHasLeadingIcon = leadingIconOnLine("bottom") && !inFolderVariant;
   const metaLine = bottomFolds ? null : (
     <div
       className={cn(
         // A kept line holds its height with nothing on it.
-        "mt-0.5 flex min-h-4 min-w-0 items-center gap-1.5 overflow-x-clip text-secondary-label text-xs",
+        "mt-0.5 flex min-h-4 min-w-0 items-center gap-1.5 text-secondary-label text-xs",
         // Clipped across only: the line can be shorter than the badge's reach below the icon.
-        LINE_BADGE_ROOM_CLASS_NAME,
+        !bottomHasLeadingIcon && cn("overflow-x-clip", LINE_BADGE_ROOM_CLASS_NAME),
         folderInset("bottom"),
         titleLine === "bottom" &&
           !inFolderVariant &&
           (titleWraps ? (titleGrows ? "min-h-5 items-start" : "h-10 items-start") : "h-5"),
       )}
     >
-      {renderLine("bottom", tokensFor("bottom"))}
+      {bottomHasLeadingIcon ? (
+        <>
+          {leadingIconSlot}
+          <div
+            className={cn(
+              "flex min-w-0 flex-1 gap-1.5 overflow-x-clip",
+              LINE_BADGE_ROOM_CLASS_NAME,
+              titleWraps ? "items-start" : "items-center",
+            )}
+          >
+            {renderLine("bottom", tokensFor("bottom"))}
+          </div>
+        </>
+      ) : (
+        renderLine("bottom", tokensFor("bottom"))
+      )}
     </div>
   );
   const titleLineItems = renderLine("middle", tokensFor("middle"));
@@ -2256,10 +2288,7 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
             unstyled contents would overflow a fixed height onto the next card. */}
         <div
           className={cn(
-            "relative z-10 py-(--sidebar-content-inset)",
-            leadingIcon
-              ? "ps-8 pe-(--sidebar-row-content-inset)"
-              : "px-(--sidebar-row-content-inset)",
+            "relative z-10 px-(--sidebar-row-content-inset) py-(--sidebar-content-inset)",
             titleGrows ? "min-h-(--sidebar-card-height)" : "h-(--sidebar-card-height)",
           )}
           style={{ "--sidebar-card-height": cardHeight } as CSSProperties}
@@ -2271,19 +2300,7 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
               titleWraps && titleLine === "top" ? "h-10 items-start" : "h-5 items-center",
             )}
           >
-            {leadingIcon ? (
-              <span
-                aria-hidden
-                className={cn(
-                  // Centered on the title's first line: 20px lines, 4px under the top, 2px over the meta.
-                  "pointer-events-none absolute top-(--sidebar-content-inset) start-(--sidebar-row-content-inset) flex h-5 items-center",
-                  titleLine === "middle" && "mt-6",
-                  titleLine === "bottom" && (middleFolds ? "mt-5.5" : "mt-11.5"),
-                )}
-              >
-                {leadingIcon}
-              </span>
-            ) : null}
+            {leadingIconOnLine("top") ? leadingIconSlot : null}
             {/* Clipped, so a crowded line cannot push the status slot and its hover controls out of
                 the card. */}
             <div
@@ -2400,8 +2417,8 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
           {middleFolds ? null : (
             <div
               className={cn(
-                "mt-1 flex min-w-0 gap-1.5 overflow-x-clip",
-                LINE_BADGE_ROOM_CLASS_NAME,
+                "mt-1 flex min-w-0 gap-1.5",
+                !leadingIconOnLine("middle") && cn("overflow-x-clip", LINE_BADGE_ROOM_CLASS_NAME),
                 folderInset("middle"),
                 titleWraps && titleLine === "middle"
                   ? titleGrows
@@ -2410,7 +2427,22 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
                   : "h-5 items-center",
               )}
             >
-              {titleLineItems}
+              {leadingIconOnLine("middle") ? (
+                <>
+                  {leadingIconSlot}
+                  <div
+                    className={cn(
+                      "flex min-w-0 flex-1 gap-1.5 overflow-x-clip",
+                      LINE_BADGE_ROOM_CLASS_NAME,
+                      titleWraps ? "items-start" : "items-center",
+                    )}
+                  >
+                    {titleLineItems}
+                  </div>
+                </>
+              ) : (
+                titleLineItems
+              )}
             </div>
           )}
           {metaLine}

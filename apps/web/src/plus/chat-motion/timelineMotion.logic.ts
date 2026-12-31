@@ -4,8 +4,27 @@ export function resolveVisibleRowDisplacement(input: {
   readonly scrollDelta: number;
   readonly contentShrank: boolean;
 }): number {
-  if (Math.abs(input.contentDelta) < 0.5 && !input.contentShrank) return 0;
+  if (Math.abs(input.contentDelta) < 0.5) {
+    // Only animate unmoved rows when shrinking bottom content clamped scrollTop upward.
+    return input.contentShrank && input.scrollDelta < -0.5 ? -input.scrollDelta : 0;
+  }
   return input.contentDelta - input.scrollDelta;
+}
+
+/**
+ * Resolves effective Web Animation progress in [0, 1], treating pending/delay phases
+ * with `fill: "backwards"` as 0 rather than finished (1) so layout measurements stay exact.
+ */
+export function resolveAnimationProgress(input: {
+  readonly playState: AnimationPlayState;
+  readonly progress: number | null;
+  readonly localTime: number | null;
+  readonly delay: number;
+}): number {
+  if (input.playState === "finished" || input.playState === "idle") return 1;
+  if (input.progress !== null) return input.progress;
+  const local = input.localTime ?? 0;
+  return local <= input.delay ? 0 : 1;
 }
 
 /**

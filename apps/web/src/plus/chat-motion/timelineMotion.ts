@@ -1,6 +1,6 @@
 import { attachSmoothFollow } from "./smoothFollow";
 import { createStreamReveal } from "./streamReveal";
-import { resolveVisibleRowDisplacement } from "./timelineMotion.logic";
+import { resolveAnimationProgress, resolveVisibleRowDisplacement } from "./timelineMotion.logic";
 
 const EASE_OUT_QUINT = "cubic-bezier(0.22, 1, 0.36, 1)";
 const SLIDE_DURATION_MS = 260;
@@ -30,7 +30,13 @@ const activeSlides = new WeakMap<HTMLElement, { animation: Animation; from: numb
 const activeFades = new WeakMap<HTMLElement, { animation: Animation; from: number }>();
 
 function animationProgress(animation: Animation): number {
-  return animation.effect?.getComputedTiming().progress ?? 1;
+  const timing = animation.effect?.getComputedTiming();
+  return resolveAnimationProgress({
+    playState: animation.playState,
+    progress: timing?.progress ?? null,
+    localTime: typeof timing?.localTime === "number" ? timing.localTime : null,
+    delay: typeof timing?.delay === "number" ? timing.delay : 0,
+  });
 }
 
 function currentSlideOffset(element: HTMLElement): number {
@@ -61,7 +67,12 @@ function slideElement(
     [{ transform: `translateY(${from}px)` }, { transform: "none" }],
     { id: "tplus-row-slide", fill: "backwards", ...timing },
   );
-  activeSlides.set(element, { animation, from });
+  const record = { animation, from };
+  activeSlides.set(element, record);
+  const clear = () => {
+    if (activeSlides.get(element) === record) activeSlides.delete(element);
+  };
+  animation.finished.then(clear, clear);
   return animation;
 }
 
@@ -76,7 +87,30 @@ function fadeInElement(element: HTMLElement, delay: number, from = 0) {
     easing: "ease-out",
     fill: "backwards",
   });
-  activeFades.set(element, { animation, from });
+  const record = { animation, from };
+  activeFades.set(element, record);
+  const clear = () => {
+    if (activeFades.get(element) === record) activeFades.delete(element);
+  };
+  animation.finished.then(clear, clear);
+}
+
+function hasStreamingAssistantGrowth(
+  before: ReadonlyMap<string, MeasuredRow>,
+  after: ReadonlyMap<string, MeasuredRow>,
+): boolean {
+  for (const [key, row] of after) {
+    if (key.includes("\0")) continue;
+    const prev = before.get(key);
+    if (!prev || row.height <= prev.height + 0.5) continue;
+    if (
+      row.element.dataset.messageRole === "assistant" &&
+      row.element.querySelector(".chat-markdown[data-streaming], .chat-markdown[data-plus-reveal]")
+    ) {
+      return true;
+    }
+  }
+  return false;
 }
 
 function enterElement(element: HTMLElement, delay: number) {
@@ -250,6 +284,13 @@ export function attachTimelineMotion(scroller: HTMLElement, readState: () => Tim
       enterElement(after.movable, 60);
     }
 
+    const followActive = follow.isActive();
+    const streamingGrowthOnly =
+      exits === 0 &&
+      promoted.size === 0 &&
+      replaced.size === 0 &&
+      hasStreamingAssistantGrowth(measured, next);
+
     for (const [key, row] of next) {
       const before = measured.get(key);
       const separator = key.indexOf("\0");
@@ -272,10 +313,16 @@ export function attachTimelineMotion(scroller: HTMLElement, readState: () => Tim
       }
       const displacement = resolveVisibleRowDisplacement({
         contentDelta: row.top - before.top,
-        scrollDelta: scrollTopNow - lastScrollTop,
-        contentShrank: scrollHeightNow < lastScrollHeight - 0.5,
+        // Avoid double-animating smoothFollow's own frame-by-frame scrollTop glide.
+        scrollDelta: followActive ? 0 : scrollTopNow - lastScrollTop,
+        contentShrank: !followActive && scrollHeightNow < lastScrollHeight - 0.5,
       });
       if (replaced.has(key)) {
+        slideElement(row.movable, 0);
+        continue;
+      }
+      // Rows pushed down by continuous assistant text growth stay locked to the stream edge.
+      if (streamingGrowthOnly && displacement > 0) {
         slideElement(row.movable, 0);
         continue;
       }
@@ -288,7 +335,8 @@ export function attachTimelineMotion(scroller: HTMLElement, readState: () => Tim
       }
       pushedDown ||= displacement > 0;
       const delay = displacement < 0 && exits > 0 ? 80 : 0;
-      slideElement(row.movable, currentSlideOffset(before.movable) - displacement, {
+      const priorOffset = before.movable === row.movable ? currentSlideOffset(before.movable) : 0;
+      slideElement(row.movable, priorOffset - displacement, {
         duration: SLIDE_DURATION_MS,
         easing: EASE_OUT_QUINT,
         delay,

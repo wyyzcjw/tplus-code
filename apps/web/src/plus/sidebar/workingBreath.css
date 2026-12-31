@@ -3,6 +3,11 @@
   position: relative;
   flex-shrink: 0;
 }
+/* Keep the breathing ring at 14px inside themed card rows that shrink secondary-row Lucide icons. */
+[data-testid="sidebar-row-card"] > div > div:nth-child(n) [data-plus-working-breath] svg.lucide {
+  width: 0.875rem !important;
+  height: 0.875rem !important;
+}
 @media (prefers-reduced-motion: no-preference) {
   [data-plus-working-breath][data-running] {
     animation-name: plus-working-breath;

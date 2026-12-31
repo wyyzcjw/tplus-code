@@ -491,6 +491,7 @@ export function ThreadRowLines(props: {
   readonly projectIconReplacement?: ReactNode;
   readonly error?: { readonly text: string; readonly color: string } | null;
   readonly status?: ReactNode;
+  readonly leadingTitleIcon?: ReactNode;
   readonly topTrailing?: ReactNode;
   readonly belowTitle?: ReactNode;
 }) {
@@ -594,6 +595,9 @@ export function ThreadRowLines(props: {
                 hasLeadingProjectIcon && lineIndex > titleLineIndex,
               )}
             >
+              {isTitleLine && props.leadingTitleIcon ? (
+                <View layout={TITLE_LINE_NONE_LAYOUT}>{props.leadingTitleIcon}</View>
+              ) : null}
               {line === errorLine && props.error ? (
                 <>
                   <Text
