@@ -202,3 +202,4 @@
 
 - 核查 `plus.chat.activitySmoothing`（`ReadableActivity` 最小停留 1 秒 + 思考延迟 1 秒）、`plus.chat.smoothStreaming`（`useTimelineMotion` / `CSS.highlights` 渐进揭示与平滑滚底，且切会话无残影、遵守 `prefers-reduced-motion`）、`plus.chat.imageExperience`（工具行/折叠行迷你缩略图 + `ExpandedImageDialog` FLIP 飞入与名称胶囊条）、`plus.workspace.agentWorktreeSync`（终端 `git worktree add` 预览与回合结束自动绑定 + 手动切分支取消追踪）、`plus.composer.skillQueueGuard`（Web/Mobile/Nitro 三端排队技能消息禁用立即发送）及 `plus.composer.rightCommandDictation`（macOS 右 `⌘` 单独按放启停听写）；关闭任一开关或切回 Vanilla 后均完整退回上游原版零残留。
 - 核查 `scripts/build-local-mac.ts --local-sign` 保持与无签名默认构建兼容，且所有新增接线已登记在 `scripts/plus-guard.ts` 锁表中。
+- 核查 `plus.theme.windowVibrancy`（默认关、需重启）在 macOS 桌面端主窗口与独立弹出窗口启用 `vibrancy: "under-window"` 且 `syncWindowAppearance` 不覆写透明底色，Web 端仅在 macOS Electron 且开关开启时挂载 `data-plus-vibrancy="true"`；关开关或切 Vanilla 恢复不透明窗口零残留。

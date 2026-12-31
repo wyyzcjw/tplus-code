@@ -13610,5 +13610,7 @@
   "800c150f0de50afc": "Atajo de dictado con Comando derecho",
   "01c00604b157d960": "Pulsa o mantén solo la tecla Comando derecha en macOS para iniciar y detener el dictado por voz.",
   "f7195995ce9ef383": "Asociar worktrees creados por el agente",
-  "04b34727a4be4a50": "Detecta los worktrees de git creados por el agente en la terminal, los previsualiza al instante y los vincula al terminar el turno."
+  "04b34727a4be4a50": "Detecta los worktrees de git creados por el agente en la terminal, los previsualiza al instante y los vincula al terminar el turno.",
+  "bd8e8221463c2ded": "Transparencia de ventana en macOS",
+  "4d9e6eeac1f75c3f": "Muestra el escritorio suavemente desenfocado detrás de la ventana y la barra lateral en macOS. Compatible con el tema estándar y Plus App."
 }

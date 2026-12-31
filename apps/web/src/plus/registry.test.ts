@@ -52,6 +52,14 @@ describe("plus registry", () => {
     expect(isPlusEnabled({ [id]: true }, id)).toBe(true);
   });
 
+  it("keeps macOS window vibrancy opt-in across defaults, Full, and Vanilla", () => {
+    const id = "plus.theme.windowVibrancy";
+    expect(isPlusEnabled(undefined, id)).toBe(false);
+    expect(isPlusEnabled(presetValues("full"), id)).toBe(false);
+    expect(isPlusEnabled(presetValues("vanilla"), id)).toBe(false);
+    expect(isPlusEnabled({ [id]: true }, id)).toBe(true);
+  });
+
   it("stored values win, invalid values fall back to defaults", () => {
     expect(isPlusEnabled({ "plus.theme.chatgpt": false }, "plus.theme.chatgpt")).toBe(false);
     expect(isPlusEnabled({ "plus.theme.chatgpt": "yes" }, "plus.theme.chatgpt")).toBe(true);

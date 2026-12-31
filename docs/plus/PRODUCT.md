@@ -5,7 +5,7 @@
 TPlus Code 是基于 T3 Code 源码的非官方 fork（unofficial fork, not affiliated
 with or endorsed by T3 Tools, Inc.），在上游基线之上叠加一组可开关的增强。
 特性来源包括 Barometer-2002/t3code-enhancer（E1–E11）和 [imetn/t4code](https://github.com/imetn/t4code/tree/8f8e3699) 确认项（T1–T40）。
-Plus 自有增强包括 macOS Chrome 标签页共享、iOS 内置浏览器入口、移动端双行文件夹列表、项目文件夹颜色背景、对话任务列表自动展开、Antigravity 下一条提示词建议、工具活动防闪烁、流式平滑揭示与时间线微动效、图片查看体验增强、代理终端工作树自动关联、技能排队等待下一轮及 macOS 右 Command 听写快捷键。T6 为开发期同步保护，见 [SYNC.md](SYNC.md)，不进入用户预设。
+Plus 自有增强包括 macOS Chrome 标签页共享、macOS 窗口毛玻璃、iOS 内置浏览器入口、移动端双行文件夹列表、项目文件夹颜色背景、对话任务列表自动展开、Antigravity 下一条提示词建议、工具活动防闪烁、流式平滑揭示与时间线微动效、图片查看体验增强、代理终端工作树自动关联、技能排队等待下一轮及 macOS 右 Command 听写快捷键。T6 为开发期同步保护，见 [SYNC.md](SYNC.md)，不进入用户预设。
 **2026-12-21 起长期规划完全去除 zds-xiaoxin/stardust（S 组，含 S3/S5 等全部特性）复刻**，
 A 组其他衍生仓库亦不纳入。商标与归属红线见 [AGENTS.md](../../AGENTS.md) 的 Plus 增补区与
 [NOTICE](../../NOTICE)。
@@ -85,6 +85,7 @@ A 组其他衍生仓库亦不纳入。商标与归属红线见 [AGENTS.md](../..
 | E10  | 新建会话布局（输入框吸底）                                                                                                                   | `plus.workspace.newChatLayout`                                                                      | 开         |
 | E11  | 按账号比较剩余额度并推荐账号                                                                                                                 | `plus.usage.byAccount`                                                                              | 开         |
 | Plus | Antigravity 下一条提示词建议，需同时开启「建议下一条提示词」。每轮最多一次独立预测，额外消耗额度。过滤纯致谢或客套确认，保留带具体任务的建议 | `plus.agent.antigravityPromptSuggestions`                                                           | 关（Beta） |
+| Plus | macOS 窗口毛玻璃（原生 `under-window` 透视模糊，需重启，兼容原生与 Plus App 主题）                                                           | `plus.theme.windowVibrancy`                                                                         | 关         |
 | Plus | macOS Chrome 单标签页交互与 DOM 标注，Agent 与预览查看者另行授权                                                                             | `plus.workspace.chromeTab`                                                                          | 关（Beta） |
 | Plus | iOS 会话输入框轻点 `+` → 内置浏览器，独立于长按快捷选图                                                                                      | `plus.mobile.composerBrowser`                                                                       | 开         |
 | Plus | 移动端实验功能「按项目分组」下的双行文件夹列表开关（复用 Appearance 卡片项）                                                                 | `plus.mobile.folderMultilineRows`                                                                   | 开         |

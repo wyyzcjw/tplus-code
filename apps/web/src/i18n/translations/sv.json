@@ -13350,5 +13350,7 @@
   "800c150f0de50afc": "Höger Command för diktering",
   "01c00604b157d960": "Tryck eller håll ned höger Command-tangent ensam på macOS för att starta och stoppa röstdiktering.",
   "f7195995ce9ef383": "Koppla agentens worktrees automatiskt",
-  "04b34727a4be4a50": "Upptäcker git-worktrees som agenten skapat i terminalen, förhandsvisar dem direkt och kopplar dem när rundan slutar."
+  "04b34727a4be4a50": "Upptäcker git-worktrees som agenten skapat i terminalen, förhandsvisar dem direkt och kopplar dem när rundan slutar.",
+  "bd8e8221463c2ded": "Genomskinligt fönster på macOS",
+  "4d9e6eeac1f75c3f": "Låter skrivbordet synas mjukt suddigt bakom fönstret och sidofältet på macOS. Fungerar med både standardtemat och Plus App."
 }

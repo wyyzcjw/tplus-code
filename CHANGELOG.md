@@ -7,6 +7,7 @@ affiliated with or endorsed by T3 Tools, Inc. Versions are named
 
 ## Unreleased
 
+- Add **macOS window vibrancy** (`plus.theme.windowVibrancy`, desktop-only, off by default, restart required): enables native `under-window` frosted transparency on macOS main and pop-out windows with semantic translucent sidebar and canvas surfaces compatible with both stock and Plus App themes.
 - Add **Activity label smoothing** (`plus.chat.activitySmoothing`), **Smooth streaming & timeline motion** (`plus.chat.smoothStreaming`, progressive `CSS.highlights` reveal + WAAPI row transitions + critically damped scroll follow, respecting reduced motion), and **Enhanced image viewing** (`plus.chat.imageExperience`, compact viewed-image thumbnails on tool and turn-fold rows + FLIP lightbox transitions, swipe navigation, and bottom image strip).
 - Add **Auto-attach agent worktrees** (`plus.workspace.agentWorktreeSync`) to detect `git worktree add` commands executed by agents, preview the worktree immediately in the branch toolbar, and attach it automatically once the turn completes.
 - Add **Queue skill messages for next turn** (`plus.composer.skillQueueGuard`) across web, desktop, and both mobile clients to prevent mid-turn Send now on queued skill prompts, and **Right Command dictation shortcut** (`plus.composer.rightCommandDictation`) on macOS.

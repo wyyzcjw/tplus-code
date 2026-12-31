@@ -64,7 +64,8 @@ const wiring: Record<string, readonly string[]> = {
     "data-plus-tinted",
     "projectIconTintHoverClassName",
   ],
-  "apps/web/src/plus/tokens.css": ['[data-plus-tinted="true"]'],
+  "apps/web/src/plus/tokens.css": ['[data-plus-tinted="true"]', '[data-plus-vibrancy="true"]'],
+  "apps/web/src/appInit.tsx": ["startPlusWindowVibrancy()"],
   "apps/web/src/components/Sidebar.logic.ts": ["adjustInsertionSlotForTopWorkingShelf"],
   "apps/web/src/components/Sidebar.drag.ts": ["hasTopWorkingShelf"],
   "apps/web/src/components/ChatView.tsx": [
@@ -278,8 +279,12 @@ const wiring: Record<string, readonly string[]> = {
   "apps/mobile-nitro/src/features/settings/LabsScreen.tsx": ["plus.mobile.folderMultilineRows"],
   "apps/desktop/src/app/DesktopStatePaths.ts": ['".tplus"'],
   "apps/desktop/src/app/DesktopUserData.ts": ['"tplus-code-v2"', '"tplus-code-dev"'],
-  // E3 yields close-to-tray to upstream's DesktopTray (v0.1.18): only these hooks remain.
-  "apps/desktop/src/window/DesktopWindow.ts": ["registerPlusTrayMainWindow("],
+  // E3 yields close-to-tray to upstream's DesktopTray (v0.1.18); vibrancy hooks also live here.
+  "apps/desktop/src/window/DesktopWindow.ts": [
+    "registerPlusTrayMainWindow(",
+    "readWindowVibrancySync(",
+    "resolveMacWindowVibrancyOptions(",
+  ],
   "apps/desktop/src/app/DesktopApp.ts": ["installPlusTray("],
   "apps/desktop/src/ipc/methods/notificationBadge.ts": ["notifyPlusTrayTaskComplete("],
   "apps/mobile/src/features/home/HomeScreen.tsx": [

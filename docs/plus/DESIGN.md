@@ -216,3 +216,4 @@ T39 只省略唯一可用且含全部模型的非空分组标题。移动端同�
 - **代理终端工作树自动关联（`plus.workspace.agentWorktreeSync`）**：解析已完成的 `git worktree add` 命令并在分支工具栏即时预览唯一匹配的活跃工作树，运行中禁止切回冲突分支，本轮结束后自动调用线程元数据更新绑定；用户手动选择其他分支时永久取消该工作树追踪。
 - **技能排队保护（`plus.composer.skillQueueGuard`）**：Web/桌面与双移动端排队消息命中已注册技能时隐藏/禁用「立即发送（Send now）」，Web 端提示「本轮结束后发送」。
 - **macOS 右 Command 语音听写（`plus.composer.rightCommandDictation`）**：仅在 macOS 上响应单独按放右侧 `⌘`（`MetaRight`）启停听写，按下其他键、点击鼠标或窗口失焦立即取消防误触，关闭开关恢复上游听写快捷键。
+- **macOS 窗口毛玻璃（`plus.theme.windowVibrancy`）**：默认关闭、需重启，仅 macOS 桌面端生效；Electron 窗口启用 `vibrancy: "under-window"` 与透明底，Web 仅在 `data-plus-vibrancy="true"` 下使用语义变量 `color-mix` 透底（侧栏较通透、主画布保持高对比可读性），兼容明暗双模与原生/E1 双主题，关闭或非 macOS 零样式生效。

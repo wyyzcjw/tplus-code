@@ -13076,5 +13076,7 @@
   "800c150f0de50afc": "Right Command dictation shortcut",
   "01c00604b157d960": "Tap or hold the right Command key alone on macOS to start and stop voice dictation.",
   "f7195995ce9ef383": "Auto-attach agent worktrees",
-  "04b34727a4be4a50": "Detect git worktrees created by the agent in the terminal, preview them immediately, and attach them when the turn ends."
+  "04b34727a4be4a50": "Detect git worktrees created by the agent in the terminal, preview them immediately, and attach them when the turn ends.",
+  "bd8e8221463c2ded": "macOS window vibrancy",
+  "4d9e6eeac1f75c3f": "Let the desktop show softly blurred behind the macOS app window and sidebar. Works with both stock and Plus App themes."
 }

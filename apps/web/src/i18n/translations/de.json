@@ -13864,5 +13864,7 @@
   "800c150f0de50afc": "Rechte Befehlstaste für Diktat",
   "01c00604b157d960": "Auf macOS die rechte Befehlstaste allein tippen oder halten, um die Spracheingabe zu starten oder zu stoppen.",
   "f7195995ce9ef383": "Agent-Worktrees automatisch zuordnen",
-  "04b34727a4be4a50": "Erkennt vom Agent im Terminal erstellte Git-Worktrees, zeigt sie sofort an und verknüpft sie am Ende der Runde."
+  "04b34727a4be4a50": "Erkennt vom Agent im Terminal erstellte Git-Worktrees, zeigt sie sofort an und verknüpft sie am Ende der Runde.",
+  "bd8e8221463c2ded": "macOS-Fenstertransparenz",
+  "4d9e6eeac1f75c3f": "Lässt den Schreibtisch weich gezeichnet hinter dem macOS-Fenster und der Seitenleiste durchscheinen. Funktioniert mit Standard- und Plus-App-Themes."
 }

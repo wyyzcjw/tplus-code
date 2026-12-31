@@ -13570,5 +13570,7 @@
   "800c150f0de50afc": "Atalho de ditado com Command direito",
   "01c00604b157d960": "Toque ou segure apenas a tecla Command direita no macOS para iniciar e parar o ditado por voz.",
   "f7195995ce9ef383": "Vincular worktrees criados pelo agente",
-  "04b34727a4be4a50": "Detecta worktrees git criados pelo agente no terminal, mostra a prévia imediatamente e os vincula quando o turno terminar."
+  "04b34727a4be4a50": "Detecta worktrees git criados pelo agente no terminal, mostra a prévia imediatamente e os vincula quando o turno terminar.",
+  "bd8e8221463c2ded": "Translucidez da janela no macOS",
+  "4d9e6eeac1f75c3f": "Deixa a mesa suavemente desfocada atrás da janela e da barra lateral no macOS. Funciona com o tema padrão e o Plus App."
 }
