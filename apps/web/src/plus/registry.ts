@@ -164,6 +164,26 @@ export const PLUS_SWITCHES: ReadonlyArray<PlusSwitch> = [
     feature: "T39",
   },
   {
+    id: "plus.composer.skillQueueGuard",
+    pack: "composer",
+    label: msg("Queue skill messages for next turn"),
+    description: msg(
+      "Keep queued messages that invoke a skill until the active turn ends instead of offering Send now.",
+    ),
+    defaultValue: true,
+    feature: "Plus",
+  },
+  {
+    id: "plus.composer.rightCommandDictation",
+    pack: "composer",
+    label: msg("Right Command dictation shortcut"),
+    description: msg(
+      "Tap or hold the right Command key alone on macOS to start and stop voice dictation.",
+    ),
+    defaultValue: true,
+    feature: "Plus",
+  },
+  {
     id: "plus.usage.dataLayer",
     pack: "usage",
     label: msg("Usage data layer"),
@@ -364,6 +384,36 @@ export const PLUS_SWITCHES: ReadonlyArray<PlusSwitch> = [
     description: msg("Red/green syntax-highlighted diffs in the conversation, folded by default."),
     defaultValue: true,
     feature: "E7",
+  },
+  {
+    id: "plus.chat.activitySmoothing",
+    pack: "chat",
+    label: msg("Activity label smoothing"),
+    description: msg(
+      "Keep each live tool status readable for at least a second and delay brief thinking flashes between tools.",
+    ),
+    defaultValue: true,
+    feature: "Plus",
+  },
+  {
+    id: "plus.chat.smoothStreaming",
+    pack: "chat",
+    label: msg("Smooth streaming & timeline motion"),
+    description: msg(
+      "Reveal streamed assistant replies progressively with smooth scrolling and row transitions. Respects reduced motion.",
+    ),
+    defaultValue: true,
+    feature: "Plus",
+  },
+  {
+    id: "plus.chat.imageExperience",
+    pack: "chat",
+    label: msg("Enhanced image viewing"),
+    description: msg(
+      "Show compact thumbnails of agent-viewed images on tool and fold rows, animate lightbox transitions, and stabilize pasted image height.",
+    ),
+    defaultValue: true,
+    feature: "Plus",
   },
   {
     id: "plus.workspace.rememberSettings",
@@ -621,6 +671,16 @@ export const PLUS_SWITCHES: ReadonlyArray<PlusSwitch> = [
     label: msg("Project folder color background"),
     description: msg(
       "When Group color background is on, tint project folders using the project's icon color or an automatic color from its name.",
+    ),
+    defaultValue: true,
+    feature: "Plus",
+  },
+  {
+    id: "plus.workspace.agentWorktreeSync",
+    pack: "workspace",
+    label: msg("Auto-attach agent worktrees"),
+    description: msg(
+      "Detect git worktrees created by the agent in the terminal, preview them immediately, and attach them when the turn ends.",
     ),
     defaultValue: true,
     feature: "Plus",

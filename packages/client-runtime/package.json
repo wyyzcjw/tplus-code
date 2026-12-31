@@ -312,7 +312,9 @@
     "./plus/draftSync": "./src/plus/draftSync.ts",
     "./plus/safeCleanup": "./src/plus/safeCleanup.ts",
     "./plus/folderMultilineLayout": "./src/plus/folderMultilineLayout.ts",
-    "./plus/topShelves": "./src/plus/topShelves.ts"
+    "./plus/topShelves": "./src/plus/topShelves.ts",
+    "./plus/activitySmoothing": "./src/plus/activitySmoothing.ts",
+    "./plus/agentWorktree": "./src/plus/agentWorktree.ts"
   },
   "dependencies": {
     "@pierre/diffs": "catalog:",
