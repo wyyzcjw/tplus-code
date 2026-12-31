@@ -30,6 +30,18 @@ describe("plus registry", () => {
     expect(isPlusEnabled(undefined, "plus.workspace.providerOrder")).toBe(true);
     expect(isPlusEnabled(undefined, "plus.workspace.multiRemoteMatch")).toBe(true);
     expect(isPlusEnabled(undefined, "plus.workspace.hideHostedPromptLinks")).toBe(true);
+    for (const id of [
+      "plus.chat.activitySmoothing",
+      "plus.chat.smoothStreaming",
+      "plus.chat.imageExperience",
+      "plus.workspace.agentWorktreeSync",
+      "plus.composer.skillQueueGuard",
+      "plus.composer.rightCommandDictation",
+    ]) {
+      expect(isPlusEnabled(undefined, id)).toBe(true);
+      expect(isPlusEnabled(presetValues("full"), id)).toBe(true);
+      expect(isPlusEnabled(presetValues("vanilla"), id)).toBe(false);
+    }
   });
 
   it("requires opt-in for local Chrome even in Full", () => {

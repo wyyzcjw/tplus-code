@@ -7,6 +7,10 @@ affiliated with or endorsed by T3 Tools, Inc. Versions are named
 
 ## Unreleased
 
+- Add **Activity label smoothing** (`plus.chat.activitySmoothing`), **Smooth streaming & timeline motion** (`plus.chat.smoothStreaming`, progressive `CSS.highlights` reveal + WAAPI row transitions + critically damped scroll follow, respecting reduced motion), and **Enhanced image viewing** (`plus.chat.imageExperience`, compact viewed-image thumbnails on tool and turn-fold rows + FLIP lightbox transitions, swipe navigation, and bottom image strip).
+- Add **Auto-attach agent worktrees** (`plus.workspace.agentWorktreeSync`) to detect `git worktree add` commands executed by agents, preview the worktree immediately in the branch toolbar, and attach it automatically once the turn completes.
+- Add **Queue skill messages for next turn** (`plus.composer.skillQueueGuard`) across web, desktop, and both mobile clients to prevent mid-turn Send now on queued skill prompts, and **Right Command dictation shortcut** (`plus.composer.rightCommandDictation`) on macOS.
+- Add optional persistent local macOS code signing (`pnpm build:local:mac --local-sign`) backed by `~/.tplus/local-codesign.keychain-db` so local rebuilds retain macOS Keychain and system permissions.
 - Add **Mobile compact model sheet** (T40, `plus.mobile.modelSelectorSheet`): half-height Liquid Glass provider tab strip, swipeable pager, compact tap-to-apply rows, and bottom reasoning/permissions deck on `apps/mobile` (falls back to upstream sheet when off).
 - Unify top **Completed** and **Working** shelves across web, desktop, and mobile (`plus.workspace.workingThreadsTop`): prioritizes pending attention and errors before unread completions and drafts while preserving manual thread groups intact, and places desktop unsent drafts between Completed and Working.
 - Distinguish **Add to side chat** vs **Ask in side chat** across assistant messages, HTML previews, files, diffs, and terminals (`plus.chat.unifiedCitations`), and allow selecting text inside a side chat to fork a sibling side chat under the same parent.

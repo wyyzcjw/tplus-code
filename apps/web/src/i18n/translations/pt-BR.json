@@ -13554,5 +13554,21 @@
   "8824e8e4400279fd": "Fundo colorido para pastas de projeto",
   "8e988f5755a6aceb": "Quando «Fundo com a cor do grupo» estiver ativado, colore as pastas de projeto usando a cor do ícone do projeto ou uma cor automática a partir do nome.",
   "0cea24d0cd1cad27": "Folha compacta de modelos móvel",
-  "7a34ec09ba37282b": "Usa a folha de seleção de modelos Liquid Glass de meia altura com abas de provedores, navegação por deslize, aplicação com um toque e painel inferior de raciocínio."
+  "7a34ec09ba37282b": "Usa a folha de seleção de modelos Liquid Glass de meia altura com abas de provedores, navegação por deslize, aplicação com um toque e painel inferior de raciocínio.",
+  "cfe2ccd47d3924b8": "Concluídas",
+  "5d73755b12304ac8": "Envia quando este turno terminar",
+  "c0b9baae93a92dfb": "Suavização de rótulos de atividade",
+  "405c199ad4e6e6e4": "Mantém cada status de ferramenta legível por pelo menos um segundo e atrasa breves flashes de pensamento entre ferramentas.",
+  "d0f87d3e105f1606": "Streaming suave e movimento na linha do tempo",
+  "f935ab899ba9bcf6": "Revela respostas em streaming progressivamente com rolagem suave e transições de linha. Respeita movimento reduzido.",
+  "88f3b526a3e5e40f": "Visualização de imagens aprimorada",
+  "844a2df220cca22b": "Mostra miniaturas compactas das imagens lidas pelo agente nas linhas de ferramenta e dobra, anima o visualizador e estabiliza imagens coladas.",
+  "f4b19214615dda39": ["Imagem ", ["number"]],
+  "9d4edea07b86f0b8": "Setas ou deslize para alternar · Esc para fechar",
+  "edf29caa108c978b": "Aguardar fim do turno para skills na fila",
+  "0a1427aca45306a7": "Mantém mensagens na fila que invocam uma skill até o fim do turno ativo em vez de oferecer Enviar agora.",
+  "800c150f0de50afc": "Atalho de ditado com Command direito",
+  "01c00604b157d960": "Toque ou segure apenas a tecla Command direita no macOS para iniciar e parar o ditado por voz.",
+  "f7195995ce9ef383": "Vincular worktrees criados pelo agente",
+  "04b34727a4be4a50": "Detecta worktrees git criados pelo agente no terminal, mostra a prévia imediatamente e os vincula quando o turno terminar."
 }

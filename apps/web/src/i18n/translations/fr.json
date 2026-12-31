@@ -13653,5 +13653,21 @@
   "8824e8e4400279fd": "Fond coloré des dossiers de projet",
   "8e988f5755a6aceb": "Lorsque « Fond à la couleur du groupe » est activé, teinte les dossiers de projet avec la couleur de l’icône du projet ou une couleur automatique dérivée de son nom.",
   "0cea24d0cd1cad27": "Feuille compacte des modèles mobile",
-  "7a34ec09ba37282b": "Utilise la feuille Liquid Glass mi-hauteur avec onglets fournisseurs, balayage latéral, application en un toucher et panneau inférieur de raisonnement."
+  "7a34ec09ba37282b": "Utilise la feuille Liquid Glass mi-hauteur avec onglets fournisseurs, balayage latéral, application en un toucher et panneau inférieur de raisonnement.",
+  "cfe2ccd47d3924b8": "Terminés",
+  "5d73755b12304ac8": "Partira à la fin du tour",
+  "c0b9baae93a92dfb": "Lissage des libellés d'activité",
+  "405c199ad4e6e6e4": "Garde chaque statut d'outil lisible au moins une seconde et retarde les brefs flashs de réflexion entre deux outils.",
+  "d0f87d3e105f1606": "Affichage fluide et mouvements du fil",
+  "f935ab899ba9bcf6": "Dévoile progressivement les réponses diffusées avec défilement doux et transitions de lignes. Respecte la réduction des animations.",
+  "88f3b526a3e5e40f": "Visionneuse d'images améliorée",
+  "844a2df220cca22b": "Affiche les miniatures des images lues sur les lignes d'outils et de tours repliés, anime la visionneuse et stabilise le collage.",
+  "f4b19214615dda39": ["Image ", ["number"]],
+  "9d4edea07b86f0b8": "Flèches ou balayage pour changer · Esc pour fermer",
+  "edf29caa108c978b": "Attendre la fin du tour pour les skills en file",
+  "0a1427aca45306a7": "Conserve les messages en attente citant un skill jusqu'à la fin du tour actif au lieu de proposer Envoyer maintenant.",
+  "800c150f0de50afc": "Dictée avec Commande droite",
+  "01c00604b157d960": "Appuyez ou maintenez la touche Commande droite seule sur macOS pour démarrer et arrêter la dictée vocale.",
+  "f7195995ce9ef383": "Rattacher les worktrees créés par l'agent",
+  "04b34727a4be4a50": "Détecte les worktrees git créés par l'agent au terminal, les affiche aussitôt et les rattache au fil en fin de tour."
 }

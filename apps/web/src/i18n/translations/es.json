@@ -13594,5 +13594,21 @@
   "8824e8e4400279fd": "Fondo de color para carpetas de proyecto",
   "8e988f5755a6aceb": "Cuando «Fondo con el color del grupo» está activado, colorea las carpetas de proyecto usando el color del icono del proyecto o un color automático según su nombre.",
   "0cea24d0cd1cad27": "Hoja compacta de modelos móvil",
-  "7a34ec09ba37282b": "Usa la hoja de selección de modelos Liquid Glass de media altura con pestañas de proveedores, paginación deslizante, filas de aplicación directa y panel inferior de razonamiento."
+  "7a34ec09ba37282b": "Usa la hoja de selección de modelos Liquid Glass de media altura con pestañas de proveedores, paginación deslizante, filas de aplicación directa y panel inferior de razonamiento.",
+  "cfe2ccd47d3924b8": "Completados",
+  "5d73755b12304ac8": "Se envía al terminar este turno",
+  "c0b9baae93a92dfb": "Suavizado de etiquetas de actividad",
+  "405c199ad4e6e6e4": "Mantiene legible cada estado de herramienta al menos un segundo y retrasa breves destellos de pensamiento entre herramientas.",
+  "d0f87d3e105f1606": "Streaming suave y movimiento de línea de tiempo",
+  "f935ab899ba9bcf6": "Muestra progresivamente las respuestas en streaming con desplazamiento suave y transiciones de filas. Respeta el movimiento reducido.",
+  "88f3b526a3e5e40f": "Visualización de imágenes mejorada",
+  "844a2df220cca22b": "Muestra miniaturas compactas de imágenes leídas en filas de herramientas y pliegues, anima el visor y estabiliza imágenes pegadas.",
+  "f4b19214615dda39": ["Imagen ", ["number"]],
+  "9d4edea07b86f0b8": "Flechas o deslizar para cambiar · Esc para cerrar",
+  "edf29caa108c978b": "Esperar fin de turno para skills en cola",
+  "0a1427aca45306a7": "Retiene los mensajes en cola que invocan una skill hasta que termine el turno activo en lugar de mostrar Enviar ahora.",
+  "800c150f0de50afc": "Atajo de dictado con Comando derecho",
+  "01c00604b157d960": "Pulsa o mantén solo la tecla Comando derecha en macOS para iniciar y detener el dictado por voz.",
+  "f7195995ce9ef383": "Asociar worktrees creados por el agente",
+  "04b34727a4be4a50": "Detecta los worktrees de git creados por el agente en la terminal, los previsualiza al instante y los vincula al terminar el turno."
 }

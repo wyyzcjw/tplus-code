@@ -5,7 +5,7 @@
 TPlus Code 是基于 T3 Code 源码的非官方 fork（unofficial fork, not affiliated
 with or endorsed by T3 Tools, Inc.），在上游基线之上叠加一组可开关的增强。
 特性来源包括 Barometer-2002/t3code-enhancer（E1–E11）和 [imetn/t4code](https://github.com/imetn/t4code/tree/8f8e3699) 确认项（T1–T40）。
-Plus 自有增强包括 macOS Chrome 标签页共享、iOS 内置浏览器入口、移动端双行文件夹列表、项目文件夹颜色背景、对话任务列表自动展开和 Antigravity 下一条提示词建议。T6 为开发期同步保护，见 [SYNC.md](SYNC.md)，不进入用户预设。
+Plus 自有增强包括 macOS Chrome 标签页共享、iOS 内置浏览器入口、移动端双行文件夹列表、项目文件夹颜色背景、对话任务列表自动展开、Antigravity 下一条提示词建议、工具活动防闪烁、流式平滑揭示与时间线微动效、图片查看体验增强、代理终端工作树自动关联、技能排队等待下一轮及 macOS 右 Command 听写快捷键。T6 为开发期同步保护，见 [SYNC.md](SYNC.md)，不进入用户预设。
 **2026-12-21 起长期规划完全去除 zds-xiaoxin/stardust（S 组，含 S3/S5 等全部特性）复刻**，
 A 组其他衍生仓库亦不纳入。商标与归属红线见 [AGENTS.md](../../AGENTS.md) 的 Plus 增补区与
 [NOTICE](../../NOTICE)。
@@ -90,6 +90,12 @@ A 组其他衍生仓库亦不纳入。商标与归属红线见 [AGENTS.md](../..
 | Plus | 移动端实验功能「按项目分组」下的双行文件夹列表开关（复用 Appearance 卡片项）                                                                 | `plus.mobile.folderMultilineRows`                                                                   | 开         |
 | Plus | 项目文件夹颜色背景（复用实验功能「分组颜色背景」，优先图标色，否则按项目名自动分配 17 色，覆盖 Web/桌面/双移动）                             | `plus.workspace.projectFolderTint`                                                                  | 开         |
 | Plus | 对话任务列表自动展开                                                                                                                         | `plus.chat.expandTasks`                                                                             | 开         |
+| Plus | 工具活动防闪烁（单条工具最少停留 1 秒，工具间短暂思考延迟 1 秒）                                                                             | `plus.chat.activitySmoothing`                                                                       | 开         |
+| Plus | 流式平滑揭示与时间线微动效（CSS Highlight 渐进尾迹、平滑滚底与行过渡，遵守减少动态效果）                                                     | `plus.chat.smoothStreaming`                                                                         | 开         |
+| Plus | 图片查看体验增强（工具行/折叠行迷你读图缩略图、大图 FLIP 飞入过渡与横向滑动切换）                                                            | `plus.chat.imageExperience`                                                                         | 开         |
+| Plus | 代理终端工作树自动关联（识别 `git worktree add` 即时预览，本轮结束后自动绑定）                                                               | `plus.workspace.agentWorktreeSync`                                                                  | 开         |
+| Plus | 含技能的排队消息等待下一轮（引用技能时不展示 Send now，提示本轮结束后发送，覆盖 Web/双移动）                                                 | `plus.composer.skillQueueGuard`                                                                     | 开         |
+| Plus | macOS 右 Command 语音听写快捷键（单独按放右 `⌘` 启停听写，防组合键误触）                                                                     | `plus.composer.rightCommandDictation`                                                               | 开         |
 
 联动定版：E5 独占 `plus.usage.dataLayer` 数据层与底栏双环/上下文/`tok/s` 展示（顶栏去重，仅保留可选负载三环）；
 E6 独立负责时间线折叠去重与整轮改动卡；

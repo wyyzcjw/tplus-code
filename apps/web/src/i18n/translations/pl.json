@@ -14408,5 +14408,21 @@
   "8824e8e4400279fd": "Kolorowe tło folderów projektów",
   "8e988f5755a6aceb": "Gdy opcja „Tło w kolorze grupy” jest włączona, zabarwia foldery projektów kolorem ikony projektu lub automatycznym kolorem na podstawie jego nazwy.",
   "0cea24d0cd1cad27": "Kompaktowy arkusz modeli mobilny",
-  "7a34ec09ba37282b": "Używa arkusza wyboru modeli Liquid Glass o połowie wysokości z kartami dostawców, przesuwaniem, natychmiastowym wyborem i dolnym panelem rozumowania."
+  "7a34ec09ba37282b": "Używa arkusza wyboru modeli Liquid Glass o połowie wysokości z kartami dostawców, przesuwaniem, natychmiastowym wyborem i dolnym panelem rozumowania.",
+  "cfe2ccd47d3924b8": "Ukończone",
+  "5d73755b12304ac8": "Zostanie wysłane po zakończeniu tej tury",
+  "c0b9baae93a92dfb": "Wygładzanie etykiet aktywności",
+  "405c199ad4e6e6e4": "Utrzymuje każdy aktywny status narzędzia przez co najmniej sekundę i opóźnia krótkie mignięcia myślenia między narzędziami.",
+  "d0f87d3e105f1606": "Płynne strumieniowanie i ruch osi czasu",
+  "f935ab899ba9bcf6": "Stopniowo odsłania strumieniowane odpowiedzi z płynnym przewijaniem i przejściami wierszy. Respektuje ograniczenie ruchu.",
+  "88f3b526a3e5e40f": "Ulepszony podgląd obrazów",
+  "844a2df220cca22b": "Pokazuje miniatury obrazów odczytanych przez agenta w wierszach narzędzi i zwinięć oraz animuje przejścia podglądu.",
+  "f4b19214615dda39": ["Obraz ", ["number"]],
+  "9d4edea07b86f0b8": "Strzałki lub przesunięcie, aby przełączyć · Esc, aby zamknąć",
+  "edf29caa108c978b": "Kolejkuj wiadomości ze skillem na następną turę",
+  "0a1427aca45306a7": "Wstrzymuje zakolejkowane wiadomości wywołujące skill do końca aktywnej tury zamiast wyświetlać Wyślij teraz.",
+  "800c150f0de50afc": "Skrót dyktowania prawym Command",
+  "01c00604b157d960": "Naciśnij lub przytrzymaj sam prawy klawisz Command na macOS, aby rozpocząć i zatrzymać dyktowanie głosowe.",
+  "f7195995ce9ef383": "Automatyczne podpinanie worktree agenta",
+  "04b34727a4be4a50": "Wykrywa worktree git utworzone przez agenta w terminalu, pokazuje je od razu i przypina po zakończeniu tury."
 }

@@ -207,3 +207,12 @@ T39 只省略唯一可用且含全部模型的非空分组标题。移动端同�
 - **侧栏搜索点击外部收起与防路由回漂（E10/T4）**：开启 E10 侧栏搜索时，点击搜索框、结果项与历史记录外区域即收起搜索返回列表（Electron 下激活态对 `.drag-region` 临时解除拖拽）；手动切换机器/项目筛选时结束待决的路由滚动定位，避免延迟加载覆盖筛选。
 - **Antigravity 小组件跟随用量页勾选（T36）**：移除硬编码的仅 Gemini 过滤，优先展示 Gemini 并按用量页单账号勾选渲染 Claude & GPT 5h/周额度，遵守小组件周期过滤。
 - **移动端紧凑模型半屏面板（T40，`plus.mobile.modelSelectorSheet`）**：`apps/mobile` 提供 `0.58–0.9` 半屏 Liquid Glass 标签栏 + 横向滑动翻页 + 38pt 轻点即用行 + 底部思考深度与权限操作区，复用 T28 收藏排序、T31 思考滑块与 T39 单分组简化；关闭开关或 Vanilla 立即退回上游 `ThreadSettingsSheet`。iOS 同步加入 `T3TabBarVisibilityGuardView` 防止系统 `UITabBar` 在切 tab 或详情 push/pop 后重现。
+
+### 流式阅读、图片交互、工作树追踪与听写增强（Plus 自有）
+
+- **工具活动防闪烁（`plus.chat.activitySmoothing`）**：运行中工具标签至少保持 1000ms 可读，工具间短暂思考状态延迟 1000ms 显示；切换时仅执行一次性微位移淡入淡出（`[data-plus-activity-motion]`），尊重 `prefers-reduced-motion`；关闭后直接渲染上游 `LiveActivityRow`。
+- **流式平滑揭示与时间线微动效（`plus.chat.smoothStreaming`）**：通过 `CSS.highlights`（`tplus-reveal-wait`、`tplus-reveal-fade-1..3`）在已排版文本上渐进揭示，做到文本零重排、React 零重算；配合 WAAPI 行位移与临界阻尼平滑滚底，仅在流式期间或尾迹未结束时运行 `rAF`，播完、后台隐藏或切换会话立即释放，开启减少动态效果或关闭开关时零挂载。
+- **图片查看体验增强（`plus.chat.imageExperience`）**：Agent 读取图片后在工具行及折叠轮次右侧以紧凑缩略图（36×22px）展示，已删除文件静默隐藏不留空框；大图预览开启时从缩略图 FLIP 飞入、支持左右边界导航、触控板横向轻扫、离场残影与底部图片名胶囊条；关闭开关恢复上游独立 `viewed-images` 行与原版灯箱。
+- **代理终端工作树自动关联（`plus.workspace.agentWorktreeSync`）**：解析已完成的 `git worktree add` 命令并在分支工具栏即时预览唯一匹配的活跃工作树，运行中禁止切回冲突分支，本轮结束后自动调用线程元数据更新绑定；用户手动选择其他分支时永久取消该工作树追踪。
+- **技能排队保护（`plus.composer.skillQueueGuard`）**：Web/桌面与双移动端排队消息命中已注册技能时隐藏/禁用「立即发送（Send now）」，Web 端提示「本轮结束后发送」。
+- **macOS 右 Command 语音听写（`plus.composer.rightCommandDictation`）**：仅在 macOS 上响应单独按放右侧 `⌘`（`MetaRight`）启停听写，按下其他键、点击鼠标或窗口失焦立即取消防误触，关闭开关恢复上游听写快捷键。

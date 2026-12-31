@@ -90,6 +90,12 @@ Enhancements are organized into **E-group** (adapted from
 | Plus | Two-line project folder rows in mobile Labs                                                           | `plus.mobile.folderMultilineRows`         |
 | Plus | Project folder color background (extends Group color background on web, desktop, and mobile)          | `plus.workspace.projectFolderTint`        |
 | Plus | Auto-expand task lists in the conversation                                                            | `plus.chat.expandTasks`                   |
+| Plus | Activity label smoothing (1s minimum tool dwell, delayed brief thinking flashes)                      | `plus.chat.activitySmoothing`             |
+| Plus | Smooth streaming reveal (`CSS.highlights`), row transitions & damped scroll follow                    | `plus.chat.smoothStreaming`               |
+| Plus | Enhanced image viewing (inline viewed-image thumbnails, FLIP lightbox transitions & swipe gallery)    | `plus.chat.imageExperience`               |
+| Plus | Auto-attach agent-created git worktrees from terminal commands                                        | `plus.workspace.agentWorktreeSync`        |
+| Plus | Keep queued skill messages for the next turn across web, desktop, and mobile                          | `plus.composer.skillQueueGuard`           |
+| Plus | macOS right Command key voice dictation shortcut                                                      | `plus.composer.rightCommandDictation`     |
 | Plus | [Antigravity prompt suggestions](docs/user/composer.md#suggested-next-prompt) (Beta, off by default)  | `plus.agent.antigravityPromptSuggestions` |
 
 Switches live in Settings → TPlus Code, grouped by pack, with

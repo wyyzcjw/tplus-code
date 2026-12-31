@@ -185,7 +185,7 @@ iOS 会话输入框轻点 `+` 弹出原生菜单，长按才打开 T30 快捷选
 T39 简化单一模型分组，仅在唯一分组可用、非空且包含全部模型时省略分组。保留 E4 双视图。
 T40（`plus.mobile.modelSelectorSheet`，默认开）在 `apps/mobile` 提供半屏 Liquid Glass 模型选择面板（记忆页签存于 `plusModelPickerLastTab`，关闭或 Vanilla 退回上游 `ThreadSettingsSheet`）；iOS 原生 `T3TabBarVisibilityGuardView` 防止系统 `UITabBar` 切 tab/详情返回后逃逸；T29 扩展为跨端统一顶部 `Completed` + `Working` 优先级分区（共用 `packages/client-runtime/src/plus/topShelves.ts`，不拆散手动分组）；T5 区分「追加侧聊」与「新建同级侧聊」；T36 Antigravity 小组件跟随用量页单账号勾选。
 E8 刷新后优先恢复用户阅读位置。iOS 本地与 CI 打包共用 Expo 原生模块校验。
-Plus 自有增强含对话任务列表自动展开和 Antigravity 下一条提示词建议。后者默认关闭，须与「建议下一条提示词」同时启用，仅允许同实例、无工具的独立预测，不写入主会话。优先 Hydrogen Low，回退到 Flash 或当前模型，过滤纯客套回复。
+Plus 自有增强含对话任务列表自动展开、Antigravity 下一条提示词建议，以及工具活动防闪烁（`plus.chat.activitySmoothing`）、流式平滑揭示与时间线微动效（`plus.chat.smoothStreaming`，基于 `CSS.highlights` 仅在流式期间运行且严格遵守减少动态效果）、图片查看体验增强（`plus.chat.imageExperience`，工具/折叠行读图缩略图与大图 FLIP 飞入）、代理终端工作树自动关联（`plus.workspace.agentWorktreeSync`）、跨端技能排队等待下一轮（`plus.composer.skillQueueGuard`）和 macOS 右 Command 语音听写（`plus.composer.rightCommandDictation`）；本地打包支持 `pnpm build:local:mac --local-sign` 复用 `~/.tplus/local-codesign.keychain-db` 稳定自签。Antigravity 下一条提示词建议默认关闭，须与「建议下一条提示词」同时启用，仅允许同实例、无工具的独立预测，不写入主会话。优先 Hydrogen Low，回退到 Flash 或当前模型，过滤纯客套回复。
 T7 默认关闭，仅提醒，禁止自动终止、自动重试或操作用户终端。T20 仅在用户主动删除会话时执行安全预检与弹窗确认，禁止后台自动强杀会话（附带子项 `plus.agent.hideSenderNote` 默认关闭）。T3 为默认关闭的 Beta，复用当前主机，禁止静默同步附件或跨环境转发。用户功能全部开关化，T6 仅用于开发与 CI；
 明确不再复刻或纳入 stardust（S 组）及 A 组其他衍生仓库。
 仓库 wyyzcjw/tplus-code（公开）；Vanilla 预设必须等同上游原版。

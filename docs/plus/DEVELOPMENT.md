@@ -16,7 +16,7 @@
 
 ## 本地测试包（macOS DMG / iOS IPA）
 
-- macOS ARM64 DMG：在 Mac 上运行 `pnpm build:local:mac`。
+- macOS ARM64 DMG：在 Mac 上运行 `pnpm build:local:mac`（可选加 `--local-sign` 使用 `~/.tplus/local-codesign.keychain-db` 中的持久化本地自签证书对 `.app` 签名并重新封装 DMG，避免每次本地重装重复触发 macOS Keychain / 权限弹窗）。
 - iOS ARM64 未签名 IPA：在 Mac 上运行 `pnpm build:local:ios`（若原生工程与 Pods 已就绪，可加 `--skip-prebuild --skip-pod-install` 跳过重新生成）。
 
 两条命令均使用当前工作区（含未提交改动）和 `.env.example` 的公开云配置，并通过
@@ -222,3 +222,8 @@ T37 复用页面时间和额度快照，不新增轮询。每组账号和窗口�
 
 - `T3TabBarVisibilityGuardView` 与 `preferredWidth` 位于 `apps/mobile/modules/t3-native-controls/ios/T3SidebarTabBarView.swift` 及 `T3NativeControlsModule.swift`，需重建 iOS 原生客户端生效；JS 侧通过 `try { requireNativeView(...) } catch { return null }` 兼容旧原生包。
 - `PlusThreadSettingsRoute.tsx` 通过 `useMobileFlag("plus.mobile.modelSelectorSheet")` 动态切换 `PlusThreadSettingsSheet` 与上游 `ThreadSettingsSheet`，并使用 `navigation.setOptions({ sheetAllowedDetents: [0.58, 0.9] })` 保持 Vanilla 预设零残留。
+
+### 流式动效、图片体验与本地自签联调
+
+- `plus.chat.smoothStreaming` 依赖浏览器原生 `CSS.highlights`；在不支持的环境中自动安全降级，不报错不阻断渲染。切换会话时由 `useTimelineMotion` 自动触发 `forget()` 清除上一会话的残影与高亮，避免闪现旧内容。
+- `scripts/lib/local-mac-codesign.ts` 仅在显式传 `--local-sign` 给 `pnpm build:local:mac` 时创建并复用 `~/.tplus/local-codesign.keychain-db`（`0o600`），不影响未签名 CI 发布链路。

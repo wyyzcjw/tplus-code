@@ -13334,5 +13334,21 @@
   "8824e8e4400279fd": "Färgbakgrund för projektmappar",
   "8e988f5755a6aceb": "När «Gruppfärg som bakgrund» är på färgas projektmappar med projektikonens färg eller en automatisk färg från projektnamnet.",
   "0cea24d0cd1cad27": "Kompakt mobil modellvy",
-  "7a34ec09ba37282b": "Använder Liquid Glass-modellväljaren i halvhöjd med leverantörsflikar, svepväxling, direktval och nedre resonemangspanel."
+  "7a34ec09ba37282b": "Använder Liquid Glass-modellväljaren i halvhöjd med leverantörsflikar, svepväxling, direktval och nedre resonemangspanel.",
+  "cfe2ccd47d3924b8": "Slutförda",
+  "5d73755b12304ac8": "Skickas när den här rundan slutar",
+  "c0b9baae93a92dfb": "Utjämning av aktivitetsetiketter",
+  "405c199ad4e6e6e4": "Håller varje aktiv verktygsstatus läsbar i minst en sekund och fördröjer korta tänkblinkningar mellan verktyg.",
+  "d0f87d3e105f1606": "Mjuk strömning och tidslinjerörelse",
+  "f935ab899ba9bcf6": "Visar strömmade svar gradvis med mjuk rullning och radövergångar. Respekterar minskad rörelse.",
+  "88f3b526a3e5e40f": "Förbättrad bildvisning",
+  "844a2df220cca22b": "Visar kompakta miniatyrer av bilder som agenten läst på verktygs- och vikrader samt animerar bildvisaren.",
+  "f4b19214615dda39": ["Bild ", ["number"]],
+  "9d4edea07b86f0b8": "Piltangenter eller svep för att byta · Esc för att stänga",
+  "edf29caa108c978b": "Köa skill-meddelanden till nästa runda",
+  "0a1427aca45306a7": "Håller köade meddelanden som anropar en skill tills aktuell runda slutar i stället för att visa Skicka nu.",
+  "800c150f0de50afc": "Höger Command för diktering",
+  "01c00604b157d960": "Tryck eller håll ned höger Command-tangent ensam på macOS för att starta och stoppa röstdiktering.",
+  "f7195995ce9ef383": "Koppla agentens worktrees automatiskt",
+  "04b34727a4be4a50": "Upptäcker git-worktrees som agenten skapat i terminalen, förhandsvisar dem direkt och kopplar dem när rundan slutar."
 }

@@ -13848,5 +13848,21 @@
   "8824e8e4400279fd": "Projektordner-Farbhintergrund",
   "8e988f5755a6aceb": "Wenn „Gruppenfarbe als Hintergrund“ aktiviert ist, werden Projektordner mit der Farbe des Projektsymbols oder einer automatischen Farbe aus dem Projektnamen eingefärbt.",
   "0cea24d0cd1cad27": "Kompaktes mobiles Modellblatt",
-  "7a34ec09ba37282b": "Verwendet das halbhohe Liquid-Glass-Modellauswahlblatt mit Anbieter-Tabs, Wisch-Seitenwechsel, Sofortauswahl und unterem Reasoning-Deck."
+  "7a34ec09ba37282b": "Verwendet das halbhohe Liquid-Glass-Modellauswahlblatt mit Anbieter-Tabs, Wisch-Seitenwechsel, Sofortauswahl und unterem Reasoning-Deck.",
+  "cfe2ccd47d3924b8": "Abgeschlossen",
+  "5d73755b12304ac8": "Wird am Ende dieser Runde gesendet",
+  "c0b9baae93a92dfb": "Glättung der Aktivitätsanzeige",
+  "405c199ad4e6e6e4": "Hält jeden aktiven Tool-Status mindestens eine Sekunde lesbar und verzögert kurzes Denkflackern zwischen Tools.",
+  "d0f87d3e105f1606": "Sanftes Streaming & Timeline-Bewegung",
+  "f935ab899ba9bcf6": "Zeigt gestreamte Antworten schrittweise mit sanftem Scrollen und Zeilenübergängen an. Respektiert reduzierte Bewegung.",
+  "88f3b526a3e5e40f": "Erweiterte Bildansicht",
+  "844a2df220cca22b": "Zeigt kompakte Vorschaubilder gelesener Bilder in Tool- und Faltzeilen, animiert Lightbox-Übergänge und stabilisiert eingefügte Bilder.",
+  "f4b19214615dda39": ["Bild ", ["number"]],
+  "9d4edea07b86f0b8": "Pfeiltasten oder Wischen zum Wechseln · Esc zum Schließen",
+  "edf29caa108c978b": "Skill-Nachrichten für nächste Runde einreihen",
+  "0a1427aca45306a7": "Hält eingereihte Nachrichten mit Skill-Aufruf bis zum Rundenende zurück, statt Sofort senden anzubieten.",
+  "800c150f0de50afc": "Rechte Befehlstaste für Diktat",
+  "01c00604b157d960": "Auf macOS die rechte Befehlstaste allein tippen oder halten, um die Spracheingabe zu starten oder zu stoppen.",
+  "f7195995ce9ef383": "Agent-Worktrees automatisch zuordnen",
+  "04b34727a4be4a50": "Erkennt vom Agent im Terminal erstellte Git-Worktrees, zeigt sie sofort an und verknüpft sie am Ende der Runde."
 }

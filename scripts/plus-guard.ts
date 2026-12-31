@@ -74,9 +74,51 @@ const wiring: Record<string, readonly string[]> = {
     "<SideChatQuoteContext",
     "<CommandAlert",
     "usePlusCyberPolicyRecoveryBannerItem(",
+    "useAgentWorktreeSync(",
+    "plus.workspace.agentWorktreeSync",
   ],
-  "apps/web/src/components/BranchToolbar.tsx": ["<PlusDraftSettings"],
-  "apps/web/src/components/BranchToolbarBranchSelector.tsx": ["<PlusDraftBranch"],
+  "apps/web/src/components/BranchToolbar.tsx": ["<PlusDraftSettings", "useTrackedAgentWorktree("],
+  "apps/web/src/components/BranchToolbarBranchSelector.tsx": [
+    "<PlusDraftBranch",
+    "useTrackedAgentWorktree(",
+    "dismissTrackedAgentWorktree(",
+  ],
+  "apps/web/src/components/chat/TimelineWorkGroupRows.tsx": [
+    "<ReadableActivity",
+    "plus.chat.activitySmoothing",
+  ],
+  "apps/web/src/components/chat/MessagesTimeline.tsx": [
+    "useTimelineMotion(",
+    "plus.chat.smoothStreaming",
+    "plus.chat.imageExperience",
+    "<ViewedImageThumbnails",
+  ],
+  "apps/web/src/components/chat/MessagesTimeline.logic.ts": [
+    "compactViewedImages",
+    "attachViewedImages(",
+  ],
+  "apps/web/src/components/chat/ExpandedImageDialog.tsx": [
+    "plus.chat.imageExperience",
+    "createImageFlight(",
+    "<ImageGalleryHeader",
+  ],
+  "apps/web/src/components/chat/QueuedRunsControl.tsx": [
+    "plus.composer.skillQueueGuard",
+    "mentionsQueuedSkill(",
+  ],
+  "apps/web/src/speech/useDictationShortcut.ts": [
+    "plus.composer.rightCommandDictation",
+    "isBareRightCommandPress(",
+  ],
+  "apps/mobile/src/features/threads/ThreadQueueControl.tsx": [
+    "plus.composer.skillQueueGuard",
+    "mentionsQueuedSkill(",
+  ],
+  "apps/mobile-nitro/src/features/thread/QueueSheet.tsx": [
+    "plus.composer.skillQueueGuard",
+    "mentionsQueuedSkill(",
+  ],
+  "scripts/build-local-mac.ts": ["signLocalMacAppBundle("],
   "apps/server/src/ws.ts": [
     "WS_METHODS.plusDraftSave",
     "WS_METHODS.plusDraftSubscribe",

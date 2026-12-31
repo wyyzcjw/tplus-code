@@ -13060,5 +13060,21 @@
   "8824e8e4400279fd": "Project folder color background",
   "8e988f5755a6aceb": "When Group color background is on, tint project folders using the project's icon color or an automatic color from its name.",
   "0cea24d0cd1cad27": "Mobile compact model sheet",
-  "7a34ec09ba37282b": "Use the half-height Liquid Glass model selector sheet with provider tabs, swipe pager, tap-to-apply rows, and bottom reasoning deck."
+  "7a34ec09ba37282b": "Use the half-height Liquid Glass model selector sheet with provider tabs, swipe pager, tap-to-apply rows, and bottom reasoning deck.",
+  "cfe2ccd47d3924b8": "Completed",
+  "5d73755b12304ac8": "Sends when this turn ends",
+  "c0b9baae93a92dfb": "Activity label smoothing",
+  "405c199ad4e6e6e4": "Keep each live tool status readable for at least a second and delay brief thinking flashes between tools.",
+  "d0f87d3e105f1606": "Smooth streaming & timeline motion",
+  "f935ab899ba9bcf6": "Reveal streamed assistant replies progressively with smooth scrolling and row transitions. Respects reduced motion.",
+  "88f3b526a3e5e40f": "Enhanced image viewing",
+  "844a2df220cca22b": "Show compact thumbnails of agent-viewed images on tool and fold rows, animate lightbox transitions, and stabilize pasted image height.",
+  "f4b19214615dda39": ["Image ", ["number"]],
+  "9d4edea07b86f0b8": "Arrow keys or swipe to switch · Esc to close",
+  "edf29caa108c978b": "Queue skill messages for next turn",
+  "0a1427aca45306a7": "Keep queued messages that invoke a skill until the active turn ends instead of offering Send now.",
+  "800c150f0de50afc": "Right Command dictation shortcut",
+  "01c00604b157d960": "Tap or hold the right Command key alone on macOS to start and stop voice dictation.",
+  "f7195995ce9ef383": "Auto-attach agent worktrees",
+  "04b34727a4be4a50": "Detect git worktrees created by the agent in the terminal, preview them immediately, and attach them when the turn ends."
 }
