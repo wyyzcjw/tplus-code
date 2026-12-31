@@ -4273,7 +4273,10 @@ export default function Sidebar({ routeReveal }: { routeReveal: SidebarRouteReve
                           thread={thread}
                           variant={rowVariant}
                           alignWithFolder={
-                            section === "working" &&
+                            rowVariant === "card" &&
+                            (section === "working" ||
+                              section === "pinned" ||
+                              completedThreadKeys.has(threadKey)) &&
                             workingShelfPosition === "top" &&
                             projectFolders !== null
                           }

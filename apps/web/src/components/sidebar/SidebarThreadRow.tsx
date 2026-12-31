@@ -1862,8 +1862,10 @@ export const SidebarThreadRow = memo(function SidebarThreadRow(props: SidebarThr
   // A hidden time leaves the status in the corner, so a status never goes missing.
   const statusInSlot = timeInStatusSlot || props.layout.hidden.some((token) => token.id === "time");
   const topTokens = tokensFor("top").filter((token) => token !== slotTime);
-  // The pin sits after a leading project icon, where it sat before the line could be arranged.
-  const leadingTopTokens = topTokens[0]?.id === "projectIcon" ? 1 : 0;
+  // In folder view the project name shares its starting edge with the title below.
+  const iconCount = topTokens[0]?.id === "projectIcon" ? 1 : 0;
+  const leadingTopTokens =
+    props.alignWithFolder && topTokens[iconCount]?.id === "projectName" ? iconCount + 1 : iconCount;
   const folderInset = (line: "top" | "middle" | "bottom") =>
     props.alignWithFolder && tokensFor(line)[0]?.id !== "projectIcon" && "ps-6.5";
   const metaLine = bottomFolds ? null : (
