@@ -1,6 +1,7 @@
 import { isDuoDevice } from "../../../lib/device-type";
 import { Platform } from "react-native";
 import { NATIVE_LIQUID_GLASS_SUPPORTED } from "../../../native/native-glass";
+import { useCollapsibleNativeTabBar } from "../../../plus/tab-bar/PlusCollapsibleTabBar";
 import { useAdaptiveWorkspaceLayout } from "../adaptive-workspace-context";
 import { useDeviceType, useNativeLayoutMetrics } from "../../../native/native-layout-metrics";
 import { useWorkspaceTabControls, useWorkspaceTabsSelector } from "./WorkspaceTabsContext";
@@ -30,6 +31,9 @@ export function useSidebarWorkspaceTabs(): "picker" | "toolbar" | null {
 export function useCompactWorkspaceTabs() {
   const { layout } = useAdaptiveWorkspaceLayout();
   const deviceType = useDeviceType();
+  const collapsibleNativeTabBar = useCollapsibleNativeTabBar();
+  // When iOS 26/27 native collapsible tab bar is active, UIKit's Tabs.Host draws the floating bar.
+  if (collapsibleNativeTabBar) return false;
   // The compact glass picker reserves the trailing edge for a separate compose button.
   return (
     Platform.OS === "ios" &&
@@ -45,9 +49,10 @@ export function useFloatingWorkspaceTabs() {
   const { layout } = useAdaptiveWorkspaceLayout();
   const deviceType = useDeviceType();
   const compactTabs = useCompactWorkspaceTabs();
+  const collapsibleNativeTabBar = useCollapsibleNativeTabBar();
   return (
     NATIVE_LIQUID_GLASS_SUPPORTED &&
-    (compactTabs || (deviceType === "pad" && !layout.usesSplitView))
+    (collapsibleNativeTabBar || compactTabs || (deviceType === "pad" && !layout.usesSplitView))
   );
 }
 

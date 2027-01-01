@@ -16,7 +16,12 @@ import {
   type SetStateAction,
 } from "react";
 import { View, type NativeSyntheticEvent, type ViewProps } from "react-native";
-import { Tabs, type TabSelectedEvent, type TabSelectionRejectedEvent } from "react-native-screens";
+import {
+  Tabs,
+  type TabSelectedEvent,
+  type TabSelectionPreventedEvent,
+  type TabSelectionRejectedEvent,
+} from "react-native-screens";
 
 import { WorkspaceTabsContext, useWorkspaceTabs } from "./WorkspaceTabsContext";
 import type { NavigationTab } from "./navigation-tab-order";
@@ -38,6 +43,11 @@ import { useDeviceType } from "../../../native/native-layout-metrics";
 import { WorkspaceTabDock } from "./WorkspaceTabDock";
 import { useAdaptiveWorkspaceLayout, useWorkspacePaneState } from "../AdaptiveWorkspaceLayout";
 import { useSelectWorkspaceTab } from "./useSelectWorkspaceTab";
+import { useWorkspaceCompose } from "./useWorkspaceCompose";
+import {
+  PLUS_COMPOSE_TAB_SCREEN_KEY,
+  useCollapsibleNativeTabBar,
+} from "../../../plus/tab-bar/PlusCollapsibleTabBar";
 
 const PULL_REQUEST_ICON = require("../../../../assets/icons/pull-request.png");
 const ISSUE_ICON = require("../../../../assets/icons/issue.png");
@@ -184,6 +194,9 @@ export function WorkspaceNativeTabs(props: {
   const selectTab = useSelectWorkspaceTab();
   const [provenance, setProvenance] = useState(0);
   const systemTabBar = useSystemWorkspaceTabBar();
+  const collapsibleTabBar = useCollapsibleNativeTabBar();
+  const compose = useWorkspaceCompose();
+  const composeTabEnabled = collapsibleTabBar && compose !== null;
   const deviceType = useDeviceType();
   const compactTabs = useCompactWorkspaceTabs();
   const { layout } = useAdaptiveWorkspaceLayout();
@@ -239,12 +252,21 @@ export function WorkspaceNativeTabs(props: {
       tabBarHidden={hostTabBarHidden}
       ios={{
         tabBarControllerMode: "tabBar",
-        tabBarMinimizeBehavior: "never",
+        tabBarMinimizeBehavior: collapsibleTabBar ? "onScrollDown" : "never",
+        prominentScreenKey: composeTabEnabled ? PLUS_COMPOSE_TAB_SCREEN_KEY : undefined,
         tabBarTintColor: colors["--color-primary"],
       }}
       onTabSelectionRejected={({ nativeEvent }: NativeSyntheticEvent<TabSelectionRejectedEvent>) =>
         setProvenance(nativeEvent.provenance)
       }
+      onTabSelectionPrevented={({
+        nativeEvent,
+      }: NativeSyntheticEvent<TabSelectionPreventedEvent>) => {
+        setProvenance(nativeEvent.provenance);
+        if (nativeEvent.preventedScreenKey === PLUS_COMPOSE_TAB_SCREEN_KEY) {
+          compose?.onPress();
+        }
+      }}
       onTabSelected={({ nativeEvent }: NativeSyntheticEvent<TabSelectedEvent>) => {
         setProvenance(nativeEvent.provenance);
         if (nativeEvent.actionOrigin === "programmaticJs") return;
@@ -261,7 +283,9 @@ export function WorkspaceNativeTabs(props: {
             // Stable slot controllers keep UIKit's stacks attached when a section moves into Settings.
             key={slot}
             screenKey={slot}
-            title=""
+            title={
+              collapsibleTabBar ? (settings ? gt`Settings` : m(WORKSPACE_TAB_LABELS[tab])) : ""
+            }
             tabBarItemAccessibilityLabel={settings ? gt`Settings` : m(WORKSPACE_TAB_LABELS[tab])}
             ios={{
               prewarmRequest: prewarmRequests.get(slot) ?? 0,
@@ -301,12 +325,29 @@ export function WorkspaceNativeTabs(props: {
           </Tabs.Screen>
         );
       })}
+      {composeTabEnabled ? (
+        <Tabs.Screen
+          key={PLUS_COMPOSE_TAB_SCREEN_KEY}
+          screenKey={PLUS_COMPOSE_TAB_SCREEN_KEY}
+          title={compose.label}
+          tabBarItemAccessibilityLabel={compose.label}
+          preventNativeSelection
+          ios={{
+            icon: { type: "sfSymbol", name: "square.and.pencil" },
+            role: "search",
+            automaticallyActivatesSearch: false,
+            overrideScrollViewContentInsetAdjustmentBehavior: false,
+          }}
+        >
+          <View style={{ flex: 1 }} />
+        </Tabs.Screen>
+      ) : null}
     </Tabs.Host>
   );
   return (
     <View style={{ flex: 1 }}>
       <WorkspaceColumnMetricsContext value={sharedColumnMetrics}>
-        {TabBarVisibilityGuard ? (
+        {TabBarVisibilityGuard && !systemTabBar ? (
           <TabBarVisibilityGuard
             tabBarHidden={hostTabBarHidden}
             tabsKey={visibilityGuardKey}
