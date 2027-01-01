@@ -13810,5 +13810,7 @@
   "48f84d1e9a268072": ["Mixte · connecté sur ", ["count"], " sur ", ["total"]],
   "e093287cf174e3bb": "Pas d'autorisation de le modifier",
   "ce10c93218c1a0df": "Teinte un groupe de fils et ses fils avec la couleur de l'icône du groupe.",
-  "76d55f86413808ad": "Fond à la couleur du groupe"
+  "76d55f86413808ad": "Fond à la couleur du groupe",
+  "ce4031ad723ea420": "Barre d'onglets Liquid Glass rétractable sur iOS",
+  "eca3c44e08401f02": "Utilise la réduction au défilement de la barre d'onglets native d'iOS 26/27 avec un bouton Nouveau chat mis en avant sur iPhone."
 }

@@ -13711,5 +13711,7 @@
   "48f84d1e9a268072": ["Misto · conectado em ", ["count"], " de ", ["total"]],
   "e093287cf174e3bb": "Sem permissão para alterar",
   "ce10c93218c1a0df": "Tinge um grupo de threads e suas threads com a cor do ícone do grupo.",
-  "76d55f86413808ad": "Fundo com a cor do grupo"
+  "76d55f86413808ad": "Fundo com a cor do grupo",
+  "ce4031ad723ea420": "Barra de abas Liquid Glass retrátil no iOS",
+  "eca3c44e08401f02": "Use a minimização ao rolar da barra de abas nativa do iOS 26/27 com um botão destacado de novo chat no iPhone."
 }

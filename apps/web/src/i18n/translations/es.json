@@ -13757,5 +13757,7 @@
   "48f84d1e9a268072": ["Mixto · sesión iniciada en ", ["count"], " de ", ["total"]],
   "e093287cf174e3bb": "Sin permiso para cambiarlo",
   "ce10c93218c1a0df": "Tiñe un grupo de hilos y sus hilos con el color del icono del grupo.",
-  "76d55f86413808ad": "Fondo con el color del grupo"
+  "76d55f86413808ad": "Fondo con el color del grupo",
+  "ce4031ad723ea420": "Barra de pestañas Liquid Glass plegable en iOS",
+  "eca3c44e08401f02": "Usa la minimización al desplazarse de la barra de pestañas nativa de iOS 26/27 con un botón destacado de nuevo chat en iPhone."
 }

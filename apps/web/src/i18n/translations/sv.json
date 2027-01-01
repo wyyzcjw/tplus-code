@@ -13497,5 +13497,7 @@
   "48f84d1e9a268072": ["Blandat · inloggad på ", ["count"], " av ", ["total"]],
   "e093287cf174e3bb": "Ingen behörighet att ändra",
   "ce10c93218c1a0df": "Tonar en trådgrupp och dess trådar med gruppikonens färg.",
-  "76d55f86413808ad": "Gruppfärg som bakgrund"
+  "76d55f86413808ad": "Gruppfärg som bakgrund",
+  "ce4031ad723ea420": "Hopfällbart Liquid Glass-flikfält på iOS",
+  "eca3c44e08401f02": "Använd inbyggd rullningsminimering för flikfältet i iOS 26/27 med en framträdande knapp för ny chatt på iPhone."
 }

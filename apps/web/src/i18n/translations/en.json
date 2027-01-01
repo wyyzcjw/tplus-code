@@ -13223,5 +13223,7 @@
   "48f84d1e9a268072": ["Mixed · signed in on ", ["count"], " of ", ["total"]],
   "e093287cf174e3bb": "No permission to change it",
   "ce10c93218c1a0df": "Tint a thread group and its threads with the group's icon color.",
-  "76d55f86413808ad": "Group color background"
+  "76d55f86413808ad": "Group color background",
+  "ce4031ad723ea420": "iOS collapsible Liquid Glass tab bar",
+  "eca3c44e08401f02": "Use iOS 26/27 native tab bar scroll minimization with a prominent New Chat button on iPhone."
 }

@@ -23,6 +23,8 @@ describe("plus registry", () => {
     expect(isPlusEnabled(presetValues("vanilla"), "plus.mobile.composerBrowser")).toBe(false);
     expect(isPlusEnabled(presetValues("full"), "plus.mobile.folderMultilineRows")).toBe(true);
     expect(isPlusEnabled(presetValues("vanilla"), "plus.mobile.folderMultilineRows")).toBe(false);
+    expect(isPlusEnabled(presetValues("full"), "plus.mobile.collapsibleTabBar")).toBe(true);
+    expect(isPlusEnabled(presetValues("vanilla"), "plus.mobile.collapsibleTabBar")).toBe(false);
     expect(isPlusEnabled(undefined, "plus.agent.recoveryAndSafety")).toBe(true);
     expect(isPlusEnabled(undefined, "plus.workspace.safeThreadCleanup")).toBe(true);
     expect(isPlusEnabled(undefined, "plus.chat.citationRows")).toBe(true);

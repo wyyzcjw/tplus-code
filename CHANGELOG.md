@@ -7,6 +7,7 @@ affiliated with or endorsed by T3 Tools, Inc. Versions are named
 
 ## Unreleased
 
+- Add **iOS collapsible Liquid Glass tab bar** (`plus.mobile.collapsibleTabBar`): uses native iOS 26/27 `UITabBarController` scroll-down minimization (`tabBarMinimizeBehavior: "onScrollDown"`) with a prominent New Chat action button (`prominentScreenKey: "compose"`) on compact iPhones in `apps/mobile` (falls back to upstream `WorkspaceTabDock` when off).
 - Add optional breathing status icons in Working (`plus.workspace.workingBreath`) while keeping elapsed time visible.
 - Add **Activity label smoothing** (`plus.chat.activitySmoothing`), **Smooth streaming & timeline motion** (`plus.chat.smoothStreaming`, progressive `CSS.highlights` reveal + WAAPI row transitions + critically damped scroll follow, respecting reduced motion), and **Enhanced image viewing** (`plus.chat.imageExperience`, compact viewed-image thumbnails on tool and turn-fold rows + FLIP lightbox transitions, swipe navigation, and bottom image strip).
 - Add **Auto-attach agent worktrees** (`plus.workspace.agentWorktreeSync`) to detect `git worktree add` commands executed by agents, preview the worktree immediately in the branch toolbar, and attach it automatically once the turn completes.

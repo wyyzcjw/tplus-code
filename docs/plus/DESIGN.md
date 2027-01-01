@@ -208,6 +208,7 @@ T39 只省略唯一可用且含全部模型的非空分组标题。移动端同�
 - **侧栏搜索点击外部收起与防路由回漂（E10/T4）**：开启 E10 侧栏搜索时，点击搜索框、结果项与历史记录外区域即收起搜索返回列表（Electron 下激活态对 `.drag-region` 临时解除拖拽）；手动切换机器/项目筛选时结束待决的路由滚动定位，避免延迟加载覆盖筛选。
 - **Antigravity 小组件跟随用量页勾选（T36）**：移除硬编码的仅 Gemini 过滤，优先展示 Gemini 并按用量页单账号勾选渲染 Claude & GPT 5h/周额度，遵守小组件周期过滤。
 - **移动端紧凑模型半屏面板（T40，`plus.mobile.modelSelectorSheet`）**：`apps/mobile` 提供 `0.58–0.9` 半屏 Liquid Glass 标签栏 + 横向滑动翻页 + 38pt 轻点即用行 + 底部思考深度与权限操作区，复用 T28 收藏排序、T31 思考滑块与 T39 单分组简化；关闭开关或 Vanilla 立即退回上游 `ThreadSettingsSheet`。iOS 同步加入 `T3TabBarVisibilityGuardView` 防止系统 `UITabBar` 在切 tab 或详情 push/pop 后重现。
+- **iOS 滚动收折 Liquid Glass 标签栏（`plus.mobile.collapsibleTabBar`）**：在支持 Liquid Glass 的紧凑 iPhone 上，通过 `Tabs.Host` 原生 `UITabBarController` 启用 `tabBarMinimizeBehavior: "onScrollDown"` 与 iOS 27 `prominentScreenKey: "compose"`（iOS 26.1+ 搭配 `role: "search"`、`automaticallyActivatesSearch: false` 与 `preventNativeSelection`）；展开态展示带本地化标签的 4 项主导航药丸 + 右侧独立圆形新建按钮，向下滚动自动收折为左下角当前 Tab 圆形图标球 + 右下角新建按钮，顶栏通过 `useFloatingWorkspaceTabs()` 保持去重；关闭开关或切回 Vanilla 后立即退回上游 `WorkspaceTabDock`。
 
 ### 流式阅读、图片交互、工作树追踪与听写增强（Plus 自有）
 

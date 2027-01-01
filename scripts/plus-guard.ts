@@ -302,6 +302,13 @@ const wiring: Record<string, readonly string[]> = {
   "apps/mobile/src/features/settings/ThreadSettingsSections.tsx": [
     "plus.mobile.folderMultilineRows",
   ],
+  "apps/mobile/src/features/layout/workspace/useSystemWorkspaceTabBar.ts": [
+    "useCollapsibleNativeTabBar(",
+  ],
+  "apps/mobile/src/features/layout/workspace/WorkspaceNativeTabs.ios.tsx": [
+    "useCollapsibleNativeTabBar(",
+    "PLUS_COMPOSE_TAB_SCREEN_KEY",
+  ],
   "apps/mobile/src/plus/thread-list/useOrganization.ts": ["plus.mobile.threadGrouping"],
   "apps/desktop/src/ipc/DesktopIpcHandlers.ts": [
     "ipc.handle(pairChrome)",
@@ -327,6 +334,7 @@ const wiring: Record<string, readonly string[]> = {
     "plus.mobile.lowPowerMode",
     "plus.mobile.threadGrouping",
     "plus.mobile.folderMultilineRows",
+    "plus.mobile.collapsibleTabBar",
     "plus.workspace.cliVersions",
     "plus.workspace.machineLoad",
     "plus.workspace.newChatLayout",

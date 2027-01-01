@@ -94,21 +94,22 @@
 
 ### Plus 自有增强
 
-| 编号 | 特性                         | 开关 ID                                   | 涉及模块                                                                                     | 冲突风险 | 状态         |
-| ---- | ---------------------------- | ----------------------------------------- | -------------------------------------------------------------------------------------------- | -------- | ------------ |
-| Plus | macOS Chrome 交互与元素标注  | `plus.workspace.chromeTab`                | 桌面端扩展与本机连接、Web 预览面板                                                           | 中       | Beta，默认关 |
-| Plus | iOS 内置浏览器入口           | `plus.mobile.composerBrowser`             | 会话附件菜单、`ThreadLocalPreview`                                                           | 低       | 未发布       |
-| Plus | 移动端双行文件夹列表         | `plus.mobile.folderMultilineRows`         | `packages/client-runtime/src/plus/folderMultilineLayout.ts`、双移动端设置与列表行            | 低–中    | 未发布       |
-| Plus | 工作中图标呼吸动效           | `plus.workspace.workingBreath`            | Web、双移动 `plus/sidebar/WorkingBreath.tsx`                                                 | 低       | 未发布       |
-| Plus | 项目文件夹颜色背景           | `plus.workspace.projectFolderTint`        | `packages/shared/src/plus/projectFolderTint.ts`、`threadListLayout.ts`、Web/双移动           | 低–中    | 未发布       |
-| Plus | Antigravity 下一条提示词建议 | `plus.agent.antigravityPromptSuggestions` | `apps/server/src/plus/antigravity/promptSuggestion.ts`、ACP 适配器                           | 中       | Beta，默认关 |
-| Plus | 对话任务列表展开             | `plus.chat.expandTasks`                   | Web 时间线任务列表渲染                                                                       | 低       | 已落地       |
-| Plus | 工具活动防闪烁               | `plus.chat.activitySmoothing`             | `packages/client-runtime/src/plus/activitySmoothing.ts`、`ReadableActivity.tsx`              | 低       | 已落地       |
-| Plus | 流式平滑揭示与时间线微动效   | `plus.chat.smoothStreaming`               | `apps/web/src/plus/chat-motion/`、`MessagesTimeline.tsx`、`tokens.css`                       | 中       | 已落地       |
-| Plus | 图片查看体验增强             | `plus.chat.imageExperience`               | `apps/web/src/plus/image-experience/`、`ExpandedImageDialog.tsx`、`TimelineWorkEntryRow.tsx` | 中       | 已落地       |
-| Plus | 代理终端工作树自动关联       | `plus.workspace.agentWorktreeSync`        | `packages/client-runtime/src/plus/agentWorktree.ts`、`useAgentWorktreeSync.ts`               | 低–中    | 已落地       |
-| Plus | 技能排队消息等待下一轮       | `plus.composer.skillQueueGuard`           | `packages/shared/src/plus/queuedSkillGuard.ts`、Web/双移动端队列控制                         | 低       | 已落地       |
-| Plus | macOS 右 Command 语音听写    | `plus.composer.rightCommandDictation`     | `apps/web/src/plus/dictation/rightCommandDictation.ts`、`useDictationShortcut.ts`            | 低       | 已落地       |
+| 编号 | 特性                             | 开关 ID                                   | 涉及模块                                                                                      | 冲突风险 | 状态         |
+| ---- | -------------------------------- | ----------------------------------------- | --------------------------------------------------------------------------------------------- | -------- | ------------ |
+| Plus | macOS Chrome 交互与元素标注      | `plus.workspace.chromeTab`                | 桌面端扩展与本机连接、Web 预览面板                                                            | 中       | Beta，默认关 |
+| Plus | iOS 内置浏览器入口               | `plus.mobile.composerBrowser`             | 会话附件菜单、`ThreadLocalPreview`                                                            | 低       | 未发布       |
+| Plus | 移动端双行文件夹列表             | `plus.mobile.folderMultilineRows`         | `packages/client-runtime/src/plus/folderMultilineLayout.ts`、双移动端设置与列表行             | 低–中    | 未发布       |
+| Plus | iOS 滚动收折 Liquid Glass 底部栏 | `plus.mobile.collapsibleTabBar`           | `apps/mobile/src/plus/tab-bar/`、`WorkspaceNativeTabs.ios.tsx`、`useSystemWorkspaceTabBar.ts` | 低       | 已落地       |
+| Plus | 工作中图标呼吸动效               | `plus.workspace.workingBreath`            | Web、双移动 `plus/sidebar/WorkingBreath.tsx`                                                  | 低       | 未发布       |
+| Plus | 项目文件夹颜色背景               | `plus.workspace.projectFolderTint`        | `packages/shared/src/plus/projectFolderTint.ts`、`threadListLayout.ts`、Web/双移动            | 低–中    | 未发布       |
+| Plus | Antigravity 下一条提示词建议     | `plus.agent.antigravityPromptSuggestions` | `apps/server/src/plus/antigravity/promptSuggestion.ts`、ACP 适配器                            | 中       | Beta，默认关 |
+| Plus | 对话任务列表展开                 | `plus.chat.expandTasks`                   | Web 时间线任务列表渲染                                                                        | 低       | 已落地       |
+| Plus | 工具活动防闪烁                   | `plus.chat.activitySmoothing`             | `packages/client-runtime/src/plus/activitySmoothing.ts`、`ReadableActivity.tsx`               | 低       | 已落地       |
+| Plus | 流式平滑揭示与时间线微动效       | `plus.chat.smoothStreaming`               | `apps/web/src/plus/chat-motion/`、`MessagesTimeline.tsx`、`tokens.css`                        | 中       | 已落地       |
+| Plus | 图片查看体验增强                 | `plus.chat.imageExperience`               | `apps/web/src/plus/image-experience/`、`ExpandedImageDialog.tsx`、`TimelineWorkEntryRow.tsx`  | 中       | 已落地       |
+| Plus | 代理终端工作树自动关联           | `plus.workspace.agentWorktreeSync`        | `packages/client-runtime/src/plus/agentWorktree.ts`、`useAgentWorktreeSync.ts`                | 低–中    | 已落地       |
+| Plus | 技能排队消息等待下一轮           | `plus.composer.skillQueueGuard`           | `packages/shared/src/plus/queuedSkillGuard.ts`、Web/双移动端队列控制                          | 低       | 已落地       |
+| Plus | macOS 右 Command 语音听写        | `plus.composer.rightCommandDictation`     | `apps/web/src/plus/dictation/rightCommandDictation.ts`、`useDictationShortcut.ts`             | 低       | 已落地       |
 
 ### S 组 · zds-xiaoxin/stardust（已从长期规划移除）
 

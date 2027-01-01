@@ -14005,5 +14005,7 @@
   "48f84d1e9a268072": ["Gemischt · angemeldet auf ", ["count"], " von ", ["total"]],
   "e093287cf174e3bb": "Keine Berechtigung zum Ändern",
   "ce10c93218c1a0df": "Eine Thread-Gruppe und ihre Threads in der Farbe des Gruppensymbols einfärben.",
-  "76d55f86413808ad": "Gruppenfarbe als Hintergrund"
+  "76d55f86413808ad": "Gruppenfarbe als Hintergrund",
+  "ce4031ad723ea420": "Einklappbare Liquid-Glass-Tableiste unter iOS",
+  "eca3c44e08401f02": "Native iOS-26/27-Tableiste mit Scroll-Minimierung und hervorgehobener Taste für neuen Chat auf dem iPhone verwenden."
 }

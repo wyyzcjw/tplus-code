@@ -14624,5 +14624,7 @@
   "48f84d1e9a268072": ["Różnie · zalogowano na ", ["count"], " z ", ["total"]],
   "e093287cf174e3bb": "Brak uprawnień do zmiany",
   "ce10c93218c1a0df": "Zabarwia grupę wątków i jej wątki kolorem ikony grupy.",
-  "76d55f86413808ad": "Tło w kolorze grupy"
+  "76d55f86413808ad": "Tło w kolorze grupy",
+  "ce4031ad723ea420": "Zwijany pasek kart Liquid Glass w iOS",
+  "eca3c44e08401f02": "Używaj natywnego minimalizowania paska kart podczas przewijania w iOS 26/27 z wyróżnionym przyciskiem nowego czatu na iPhonie."
 }

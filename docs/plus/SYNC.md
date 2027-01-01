@@ -203,3 +203,4 @@
 
 - 核查 `plus.chat.activitySmoothing`（`ReadableActivity` 最小停留 1 秒 + 思考延迟 1 秒）、`plus.chat.smoothStreaming`（`useTimelineMotion` / `CSS.highlights` 渐进揭示与平滑滚底，且切会话无残影、遵守 `prefers-reduced-motion`）、`plus.chat.imageExperience`（工具行/折叠行迷你缩略图 + `ExpandedImageDialog` FLIP 飞入与名称胶囊条）、`plus.workspace.agentWorktreeSync`（终端 `git worktree add` 预览与回合结束自动绑定 + 手动切分支取消追踪）、`plus.composer.skillQueueGuard`（Web/Mobile/Nitro 三端排队技能消息禁用立即发送）及 `plus.composer.rightCommandDictation`（macOS 右 `⌘` 单独按放启停听写）；关闭任一开关或切回 Vanilla 后均完整退回上游原版零残留。
 - 核查 `scripts/build-local-mac.ts --local-sign` 保持与无签名默认构建兼容，且所有新增接线已登记在 `scripts/plus-guard.ts` 锁表中。
+- iOS 滚动收折 Liquid Glass 标签栏（`plus.mobile.collapsibleTabBar`）：在 iOS 26/27 紧凑 iPhone 上核查展开态 4 项主导航药丸 + 右侧独立圆形新建按钮、向下滚动收折为左下/右下双圆球、点击新建按钮直接发起新对话而不切换 Tab、进出详情页底部栏原生显隐过渡；关闭开关或切回 Vanilla 后还原 `WorkspaceTabDock` 且 `T3TabBarVisibilityGuardView` 正常接管。
