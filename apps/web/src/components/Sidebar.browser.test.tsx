@@ -1001,12 +1001,23 @@ describe("sidebar rename", () => {
       routeDraftId: null,
       routeThreadRef: null,
     });
+    const registry = AtomRegistry.make({
+      initialValues: [
+        Atom.initialValue(primaryServerSettingsAtom, {
+          ...DEFAULT_SERVER_SETTINGS,
+          plus: { "plus.workspace.workingThreadsTop": false },
+        }),
+      ],
+    });
+    using _registry = { [Symbol.dispose]: () => registry.dispose() };
     const show = (...threads: EnvironmentThreadShell[]) => {
       vi.mocked(useQuietThreadShells).mockReturnValue(threads);
       return (
-        <SidebarProvider>
-          <Sidebar routeReveal={{ observedKey: null, pendingKey: null }} />
-        </SidebarProvider>
+        <RegistryContext value={registry}>
+          <SidebarProvider>
+            <Sidebar routeReveal={{ observedKey: null, pendingKey: null }} />
+          </SidebarProvider>
+        </RegistryContext>
       );
     };
     await using screen = await render(show(idle, other));

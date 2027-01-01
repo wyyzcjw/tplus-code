@@ -596,8 +596,11 @@ it.each(["new", "existing"] as const)(
 );
 
 it("the attachment search keeps focus for consecutive picks and returns to the composer on Enter", async () => {
-  const thread = threadWithHistory("attach-search", 1);
-  using _environment = installFakeEnvironment([thread]);
+  const attachProjectId = ProjectId.make("attach-search-project");
+  const thread = { ...threadWithHistory("attach-search", 1), projectId: attachProjectId };
+  using _environment = installFakeEnvironment([thread], {
+    extraProjects: [{ id: attachProjectId, title: "attach-search" }],
+  });
   using _paths = answerRpc(WS_METHODS.projectsSearchEntries, ({ query }: { query: string }) =>
     Effect.succeed({
       entries: ["AGENTS.md", "README.md"]
@@ -629,8 +632,11 @@ it("the attachment search keeps focus for consecutive picks and returns to the c
 });
 
 it("a file picked after the phone composer collapses still attaches", async () => {
-  const thread = threadWithHistory("thread-40993", 1);
-  using _environment = installFakeEnvironment([thread]);
+  const phoneProjectId = ProjectId.make("phone-attach-project");
+  const thread = { ...threadWithHistory("thread-40993", 1), projectId: phoneProjectId };
+  using _environment = installFakeEnvironment([thread], {
+    extraProjects: [{ id: phoneProjectId, title: "phone-attach" }],
+  });
   await page.viewport(390, 844);
   await using _app = await openApp(`/${ENVIRONMENT_ID}/${thread.id}`);
   using _uploads = acceptAttachmentUploads();
@@ -1811,7 +1817,7 @@ it("the context meter drops Claude's limit when Codex is picked, before any mess
   await expect.element(claudeContext).toBeVisible();
 
   await page.getByRole("button", { name: "Claude Opus 4.6", exact: true }).click();
-  await userEvent.type(page.getByPlaceholder("Search models..."), "GPT-5.4");
+  await page.getByRole("button", { name: /Codex/ }).click();
   await page.getByRole("option", { name: "GPT-5.4", exact: false }).click();
   await expect.element(page.getByRole("button", { name: "GPT-5.4", exact: true })).toBeVisible();
   // Using the picker dismissed the details popover.
@@ -1979,7 +1985,9 @@ it("opening the sidebar sheet with its shortcut closes the composer model picker
     [Symbol.asyncDispose]: () => page.viewport(viewport.width, viewport.height),
   };
   const thread = threadWithHistory("thread-65493", 1);
-  using _environment = installFakeEnvironment([thread]);
+  using _environment = installFakeEnvironment([thread], {
+    settings: { plus: { "plus.composer.thinkingSlider": false } },
+  });
   await page.viewport(700, 800);
   await using _app = await openApp(`/${ENVIRONMENT_ID}/${thread.id}`);
   await expect.element(page.getByText(`Answer 0 for ${thread.id}.`)).toBeVisible();
@@ -2156,7 +2164,9 @@ it("the Cite shortcut quotes HTML preview text when the last input in the chat w
     await cdp().send("Input.dispatchKeyEvent", { ...chord, type: "keyUp" });
   }
 
-  await expect.element(page.getByTestId("composer-editor")).toHaveTextContent("Revenue");
+  await expect
+    .poll(() => page.getByTestId("composer-editor").element().textContent)
+    .toContain("Revenue");
   // regression: #67468
   await expect.element(page.getByPlaceholder("Add an optional comment...")).toBeVisible();
 });
