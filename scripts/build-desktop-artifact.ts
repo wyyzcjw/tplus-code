@@ -3011,7 +3011,7 @@ export function resolvePackageManagerUserAgent(packageManager: string): string {
 
 export function resolveDesktopProductName(version: string): string {
   return resolveDesktopUpdateChannel(version) === "nightly"
-    ? "T3 Code (Nightly)"
+    ? "TPlus Code (Nightly)"
     : (desktopPackageJson.productName ?? "TPlus Code");
 }
 
@@ -3107,9 +3107,9 @@ export const createBuildConfig = Effect.fn("createBuildConfig")(function* (
         {
           from: path.join(
             repoRoot,
-            "assets",
-            updateChannel === "nightly" ? "nightly" : "prod",
-            "Assets.car",
+            updateChannel === "nightly"
+              ? BRAND_ASSET_PATHS.nightlyMacAssetsCar
+              : BRAND_ASSET_PATHS.productionMacAssetsCar,
           ),
           to: "Assets.car",
         },

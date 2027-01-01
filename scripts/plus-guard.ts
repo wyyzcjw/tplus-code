@@ -560,6 +560,37 @@ export const checkBranding = Effect.fn("Plus.checkBranding")(function* () {
       'scripts/build-desktop-artifact.ts missing DESKTOP_APP_ID = "com.wyyzcjw.tpluscode"',
     );
   }
+  if (desktopArtifactScript.includes("T3 Code (Nightly)")) {
+    errors.push('scripts/build-desktop-artifact.ts still contains upstream "T3 Code (Nightly)"');
+  }
+  for (const marker of [
+    "BRAND_ASSET_PATHS.productionMacAssetsCar",
+    "BRAND_ASSET_PATHS.nightlyMacAssetsCar",
+  ] as const) {
+    if (!desktopArtifactScript.includes(marker)) {
+      errors.push(`scripts/build-desktop-artifact.ts missing ${marker}`);
+    }
+  }
+
+  // Compiled macOS asset catalogs must use the T+ artwork layer and stay synced across channels
+  const canonicalAssetsCar = "assets/codeplus/Assets.car";
+  if (!(yield* fs.exists(canonicalAssetsCar))) {
+    errors.push(`${canonicalAssetsCar} is missing`);
+  } else {
+    const canonicalCarBytes = Buffer.from(yield* fs.readFile(canonicalAssetsCar));
+    if (canonicalCarBytes.includes("app-icon_Assets/text")) {
+      errors.push(`${canonicalAssetsCar} still contains upstream T3 vector asset marker`);
+    }
+    if (!canonicalCarBytes.includes("app-icon_Assets/artwork")) {
+      errors.push(`${canonicalAssetsCar} missing T+ artwork asset marker`);
+    }
+    for (const mirrorCar of ["assets/prod/Assets.car", "assets/nightly/Assets.car"] as const) {
+      const equal = yield* filesByteEqual(canonicalAssetsCar, mirrorCar);
+      if (!equal) {
+        errors.push(`${mirrorCar} differs from ${canonicalAssetsCar} (recompile with actool)`);
+      }
+    }
+  }
 
   const nitroInfoPlist = yield* fs.readFileString("apps/mobile-nitro/ios/ReactNitro/Info.plist");
   for (const marker of [
