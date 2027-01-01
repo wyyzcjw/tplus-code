@@ -69,12 +69,17 @@ export function createLocalApi(): LocalApi {
         if (window.desktopBridge && window.desktopBridge.getClientPlatform() !== "darwin") {
           const { isFrostedContextMenuEnabled } =
             await import("./plus/context-menu/frostedContextMenu");
-          if (!isFrostedContextMenuEnabled()) {
-            return window.desktopBridge.showContextMenu(
-              items,
-              position,
-              source,
-            ) as Promise<T | null>;
+          const nativeShowContextMenu = (
+            window.desktopBridge as {
+              showContextMenu?: <U extends string>(
+                menuItems: readonly ContextMenuItem<U>[],
+                pos?: { x: number; y: number },
+                src?: ContextMenuSource,
+              ) => Promise<U | null>;
+            }
+          ).showContextMenu;
+          if (!isFrostedContextMenuEnabled() && nativeShowContextMenu) {
+            return nativeShowContextMenu(items, position, source);
           }
         }
         return showContextMenuFallback(items, position, source, m, options?.minWidth);

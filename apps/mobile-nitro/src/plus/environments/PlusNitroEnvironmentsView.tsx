@@ -1,5 +1,5 @@
 import { useAtomValue } from "@effect/atom-react";
-import { hasRelayRoute } from "@t3tools/client-runtime/connection";
+import { type EnvironmentPresentation, hasRelayRoute } from "@t3tools/client-runtime/connection";
 import {
   createMobileEnvironmentPrefsStore,
   ENVIRONMENT_PREFS_FILE,
@@ -15,14 +15,11 @@ import {
   useMemo,
   useState,
   useSyncExternalStore,
-  type ComponentProps,
+  type ReactNode,
 } from "react";
 import { Text, View } from "nitro-ui-renderer";
 
-import {
-  CloudEnvironmentRows,
-  ConnectionEnvironmentRow,
-} from "../../features/settings/EnvironmentRows.tsx";
+import { CloudEnvironmentRows } from "../../features/settings/EnvironmentRows.tsx";
 import { useMessages } from "../../i18n/messages.ts";
 import { environmentPresentations } from "../../state/environments.ts";
 import { t3Platform } from "../../platform/native.ts";
@@ -30,8 +27,6 @@ import { useAnyNitroPlusFlag } from "../useNitroPlusFlag.ts";
 import { Icon } from "../../ui/Icon.tsx";
 import { Pressable } from "../../ui/Pressable.tsx";
 import { useTheme } from "../../ui/theme.ts";
-
-type EnvironmentPresentation = ComponentProps<typeof ConnectionEnvironmentRow>["presentation"];
 
 const PREFS_STORAGE_KEY = "tplus.mobile.environmentPrefs.v1";
 const store = createMobileEnvironmentPrefsStore({
@@ -80,6 +75,7 @@ export function applyNitroEnvironmentCandidatePrefs<
 export function PlusNitroUnifiedEnvironments(props: {
   readonly presentations: ReadonlyArray<EnvironmentPresentation>;
   readonly onOpenEnvironment: (environmentId: EnvironmentId) => void;
+  readonly renderRow: (presentation: EnvironmentPresentation) => ReactNode;
 }) {
   const theme = useTheme();
   const m = useMessages();
@@ -188,14 +184,7 @@ export function PlusNitroUnifiedEnvironments(props: {
                       />
                     )}
                     <View layout={{ flexDirection: "row", alignItems: "center" }}>
-                      <View layout={{ flex: 1, minWidth: 0 }}>
-                        <ConnectionEnvironmentRow
-                          presentation={presentation}
-                          expanded={false}
-                          opensDetails
-                          onToggle={() => props.onOpenEnvironment(envId)}
-                        />
-                      </View>
+                      <View layout={{ flex: 1, minWidth: 0 }}>{props.renderRow(presentation)}</View>
                       {unified.length > 1 ? (
                         <View
                           layout={{
@@ -247,7 +236,7 @@ export function PlusNitroUnifiedEnvironments(props: {
               })}
             </View>
           )}
-          <CloudEnvironmentRows connected={[]} onOpenEnvironment={props.onOpenEnvironment} />
+          <CloudEnvironmentRows connected={[]} />
         </>
       ) : (
         <View layout={{ gap: 14 }}>

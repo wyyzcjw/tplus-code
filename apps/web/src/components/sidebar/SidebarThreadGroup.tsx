@@ -93,6 +93,7 @@ interface Outline {
 const HEADING_STATUS_RANK: Partial<Record<ThreadListStatus, number>> = {
   input: 0,
   approval: 1,
+  action: 2,
   request: 2,
   limited: 2,
   failed: 3,
@@ -263,7 +264,7 @@ export function SidebarThreadGroup(props: {
   /** Read when the menu opens: the projects and machines a new thread in the group can start in. */
   newThreadDestinations: () => readonly ThreadGroupDestination[];
   onNewThread: (projectRef: ScopedProjectRef) => void;
-  tint: ProjectIconColor | undefined;
+  tint?: ProjectIconColor | undefined;
 }) {
   const gt = useGT();
   const { group, active, collapsed, members, id, section } = props.outline;

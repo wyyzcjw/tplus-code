@@ -75,10 +75,10 @@ import {
   buildModelOptions,
   groupByProvider,
   serverConfigForCwd,
-  withStoredThreadModelOptions,
   type ModelOption,
   type ProviderGroup,
 } from "../../lib/modelOptions";
+import { withStoredModelOptions } from "@t3tools/client-runtime/model-option-memory";
 import {
   applyProviderOptionSelection,
   resolveProviderOptionDescriptors,
@@ -2170,12 +2170,13 @@ export function PlusExistingThreadSettingsRouteScreen({
       prompt={prompt}
       onPromptChange={(text) => setComposerDraftText(draftKey, text)}
       reportedModelSelection={reportedModelSelection}
-      onSelectModel={(option) => {
-        const selection = withStoredThreadModelOptions(option, selectedThread.modelSelection);
+      onSelectModel={({ selection }) => {
         rememberModelOptions(selection);
         updateModelSelection(selection);
       }}
-      restoreSelection={withRememberedModelOptions}
+      restoreSelection={(pick) =>
+        withStoredModelOptions(withRememberedModelOptions(pick), selectedThread.modelSelection)
+      }
       onUpdateOptionSelections={(options) => {
         const nextSelection = { ...modelSelection, options };
         rememberModelOptions(nextSelection);

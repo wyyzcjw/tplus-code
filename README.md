@@ -104,7 +104,8 @@ Full / Lite / Privacy / Theme / Vanilla presets. Full uses the registry defaults
 so optional features such as Antigravity suggestions stay off. See
 [docs/plus/README.md](docs/plus/README.md) for the full registry,
 [docs/plus/ARCHITECTURE.md](docs/plus/ARCHITECTURE.md) for the extension
-contract, and [docs/plus/SYNC.md](docs/plus/SYNC.md) for upstream sync.
+contract, [docs/plus/SYNC.md](docs/plus/SYNC.md) for upstream sync, and
+[docs/user/README.md](docs/user/README.md) for user guides.
 
 On web and desktop, [choose a model and adjust reasoning](docs/user/composer.md#choose-a-model-and-adjust-reasoning)
 from the composer. To use the original picker while keeping the attachment

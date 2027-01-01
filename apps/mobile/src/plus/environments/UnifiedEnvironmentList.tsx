@@ -33,7 +33,7 @@ import { environmentPresentations } from "../../state/presentation";
 import type { ConnectedEnvironmentSummary } from "../../state/remote-runtime-types";
 import { serverEnvironment } from "../../state/server";
 import { environmentSession } from "../../state/session";
-import { availableCloudEnvironmentPresentation } from "../../features/cloud/cloudEnvironmentPresentation";
+import { availableCloudEnvironmentPresentation } from "@t3tools/client-runtime/cloud-environment-presentation";
 import { hasCloudPublicConfig } from "../../features/cloud/publicConfig";
 import { PullRequestGlyph } from "../../features/pull-requests/pullRequestGlyphs";
 import { SettingsSection } from "../../features/settings/components/SettingsSection";

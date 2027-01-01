@@ -96,7 +96,7 @@ describe("threadGroupRowLayout", () => {
       }) as unknown as EnvironmentThreadShell;
     const t1 = makeThread("t1");
     const t2 = makeThread("t2");
-    const row = threadGroupRows([t1, t2], new Map()).get(t1)!;
+    const row = threadGroupRows([t1, t2]).get(t1)!;
 
     const defaultLayout = resolveSidebarRowLayout({}, MOBILE_DEFAULT_STORED_LAYOUT);
     const withTerminals = threadGroupRowLayout(row.differences, defaultLayout);

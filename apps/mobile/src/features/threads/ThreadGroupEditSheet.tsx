@@ -64,7 +64,6 @@ export function ThreadGroupTint(props: {
     />
   ) : null;
 }
-
 export function ThreadGroupIcon({ icon, size }: { icon: ProjectIconOverride; size: number }) {
   return icon.kind === "lucide" ? (
     <SvgXml xml={groupIconSvg(icon)} width={size} height={size} />

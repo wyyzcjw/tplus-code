@@ -36,7 +36,13 @@ import { useAtomQueryRunner } from "../../state/use-atom-query-runner";
 import { stackedThreadToast, toastManager } from "../ui/toast";
 import { Tooltip, TooltipPopup, TooltipTrigger } from "../ui/tooltip";
 import { canCopyFiles, copyFileToClipboard } from "../files/useFileCopy";
-import { downloadMedia, readMediaBlob, readMediaPng } from "./mediaContent";
+import {
+  canCopyVideoFrame,
+  downloadMedia,
+  mediaPng,
+  readMediaBlob,
+  readMediaPng,
+} from "./mediaContent";
 import { focusedClipboard } from "../../threadPopoutStore";
 
 export interface MediaActionSource {
@@ -108,23 +114,28 @@ export function useMediaActions(source: MediaActionSource) {
   const save = async () => {
     await downloadMedia(await actionUrl(), mediaFileName(source));
   };
-  const copyImage = async () => {
+  const copyImage = async (video: HTMLVideoElement | null = null) => {
     assertCanReadMedia();
     const desktop = typeof window === "undefined" ? undefined : window.desktopBridge;
-    if (desktop) {
-      const png = await readMediaPng(source.copyImageSrc ?? (await actionUrl()));
-      await desktop.writeClipboardPng(new Uint8Array(await png.arrayBuffer()));
-      return;
-    }
-    if (!focusedClipboard()?.write || typeof ClipboardItem === "undefined") {
+    if (!desktop && (!focusedClipboard()?.write || typeof ClipboardItem === "undefined")) {
       throw new Error(
         m(msg("Image copying is unavailable. Use a secure browser connection or save the image.")),
       );
     }
+    if (source.kind === "video" && !canCopyVideoFrame(video)) {
+      throw new Error(m(msg("This media is unavailable. Try reopening the preview.")));
+    }
+    const png = video
+      ? mediaPng(video, m)
+      : source.copyImageSrc
+        ? readMediaPng(source.copyImageSrc)
+        : actionUrl().then(readMediaPng);
+    if (desktop) {
+      const blob = await png;
+      await desktop.writeClipboardPng(new Uint8Array(await blob.arrayBuffer()));
+      return;
+    }
     // Start the clipboard write in the user gesture; fetching/decoding may finish later.
-    const png = source.copyImageSrc
-      ? readMediaPng(source.copyImageSrc)
-      : actionUrl().then(readMediaPng);
     await focusedClipboard().write([new ClipboardItem({ "image/png": png })]);
   };
   const readAttachmentFile = async () => {
@@ -183,13 +194,12 @@ export function MediaActions({
   const tooltip = reference?.kind === "file" ? reference.path : (reference?.url ?? source.name);
 
   const showMenu = async (
+    target: HTMLElement,
     position: { x: number; y: number },
     menuSource: ContextMenuSource,
-    targetElement: HTMLElement | null,
   ) => {
     const api = readLocalApi();
     if (!api || menuOpen.current) return;
-    menuOpen.current = true;
     setTooltipOpen(false);
     let failureTitle = m(msg("Could not open media menu"));
     let progressToast: ReturnType<typeof toastManager.add> | undefined;
@@ -197,13 +207,15 @@ export function MediaActions({
       const isImage = source.kind === "image";
       const unavailable = !canReadMedia || (source.src === null && source.asset === undefined);
       const canCopyImage =
-        typeof navigator !== "undefined" &&
-        Boolean(focusedClipboard()?.write) &&
-        typeof ClipboardItem !== "undefined";
+        (typeof window !== "undefined" && Boolean(window.desktopBridge)) ||
+        (typeof navigator !== "undefined" &&
+          Boolean(focusedClipboard()?.write) &&
+          typeof ClipboardItem !== "undefined");
+      const video = isImage ? null : target.querySelector("video");
       const canCiteAssistantImage =
         isImage &&
         citeAssistantImage !== null &&
-        targetElement?.closest("[data-assistant-citation-source]") !== null;
+        target.closest("[data-assistant-citation-source]") !== null;
       const items: ContextMenuItem<MediaActionId | "cite" | "cite-side" | "cite-image">[] = [];
       if (canCiteAssistantImage) {
         items.push({ id: "cite-image", label: m(msg("Cite image")) });
@@ -237,21 +249,22 @@ export function MediaActions({
         label: isImage ? m(msg("Save image")) : m(msg("Save video")),
         disabled: unavailable,
       });
-      if (source.kind === "image") {
-        items.push({
-          id: "copy-image",
-          label: m(msg("Copy image")),
-          disabled: unavailable || !canCopyImage,
-        });
-      }
+      items.push({
+        id: isImage ? "copy-image" : "copy-video-frame",
+        label: isImage ? m(msg("Copy image")) : m(msg("Copy video frame")),
+        disabled: unavailable || !canCopyImage || (!isImage && !canCopyVideoFrame(video)),
+      });
       if (canCopyFile) {
         items.push({ id: "copy-file", label: m(msg("Copy file")), disabled: unavailable });
       }
 
-      const action = await api.contextMenu.show(items, position, menuSource);
+      menuOpen.current = true;
+      const action = await api.contextMenu.show(items, position, menuSource).finally(() => {
+        menuOpen.current = false;
+      });
       if (!action) return;
       if (action === "cite-image") {
-        if (targetElement && citeAssistantImage) {
+        if (citeAssistantImage) {
           const imageReference =
             reference?.kind === "file"
               ? (reference.relativePath ?? reference.path)
@@ -259,7 +272,7 @@ export function MediaActions({
                 ? reference.url
                 : undefined;
           const built = buildImageCitationFromElement({
-            element: targetElement,
+            element: target,
             label: source.name,
             reference: imageReference,
           });
@@ -291,7 +304,9 @@ export function MediaActions({
                     : m(msg("Could not save video"))
                   : action === "copy-image"
                     ? m(msg("Could not copy image"))
-                    : m(msg("Could not complete media action"));
+                    : action === "copy-video-frame"
+                      ? m(msg("Could not copy video frame"))
+                      : m(msg("Could not complete media action"));
       const text =
         action === "copy-full-path" && reference?.kind === "file"
           ? reference.path
@@ -322,7 +337,7 @@ export function MediaActions({
         source.onOpenFile?.();
       } else if (action === "copy-file") {
         void copyFile();
-      } else if (action === "save" || action === "copy-image") {
+      } else if (action === "save" || action === "copy-image" || action === "copy-video-frame") {
         progressToast = toastManager.add({
           type: "loading",
           title:
@@ -332,7 +347,7 @@ export function MediaActions({
                 : m(msg("Preparing video download…"))
               : m(msg("Copying image…")),
         });
-        await (action === "save" ? save() : copyImage());
+        await (action === "save" ? save() : copyImage(video));
         toastManager.close(progressToast);
       }
     });
@@ -346,7 +361,6 @@ export function MediaActions({
       if (progressToast) toastManager.update(progressToast, toast);
       else toastManager.add(toast);
     }
-    menuOpen.current = false;
   };
 
   return (
@@ -360,13 +374,11 @@ export function MediaActions({
           event.stopPropagation();
           const bounds = event.currentTarget.getBoundingClientRect();
           void showMenu(
+            event.currentTarget,
             event.clientX === 0 && event.clientY === 0
               ? { x: bounds.left, y: bounds.bottom }
               : { x: event.clientX, y: event.clientY },
             contextMenuSourceOf(event),
-            typeof HTMLElement !== "undefined" && event.currentTarget instanceof HTMLElement
-              ? event.currentTarget
-              : null,
           );
         }}
         onKeyDown={(event) => {
@@ -378,13 +390,7 @@ export function MediaActions({
           event.preventDefault();
           event.stopPropagation();
           const bounds = event.currentTarget.getBoundingClientRect();
-          void showMenu(
-            { x: bounds.left, y: bounds.bottom },
-            "keyboard",
-            typeof HTMLElement !== "undefined" && event.currentTarget instanceof HTMLElement
-              ? event.currentTarget
-              : null,
-          );
+          void showMenu(event.currentTarget, { x: bounds.left, y: bounds.bottom }, "keyboard");
         }}
       />
       <TooltipPopup variant={reference?.kind === "file" ? "path" : "code"}>{tooltip}</TooltipPopup>

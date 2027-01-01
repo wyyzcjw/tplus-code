@@ -23,14 +23,7 @@ import type { PreviewSessionSnapshot } from "@t3tools/contracts/preview";
 import type { PullRequestState } from "@t3tools/contracts/pullRequest";
 import { getTerminalLabel } from "@t3tools/shared/terminalLabelsCopy";
 import { formatSubagentDisplayTitle } from "@t3tools/client-runtime/state/subagent-display";
-import {
-  closestCenter,
-  DndContext,
-  type DragEndEvent,
-  PointerSensor,
-  useSensor,
-  useSensors,
-} from "@dnd-kit/core";
+import { closestCenter, DndContext, type DragEndEvent, useSensor, useSensors } from "@dnd-kit/core";
 import { restrictToFirstScrollableAncestor, restrictToHorizontalAxis } from "@dnd-kit/modifiers";
 import {
   horizontalListSortingStrategy,
@@ -123,6 +116,7 @@ import { preventThumbButtonFocus, takeThumbButtonNavigation } from "./preview/th
 import { PierreEntryIcon } from "./chat/PierreEntryIcon";
 import { resolvePullRequestState } from "./pullRequest/pullRequestPresentation";
 import { resolvePullRequestReferenceHost } from "./pullRequest/pullRequestDetail.logic";
+import { SidebarPointerSensor } from "./Sidebar.pointer";
 import { PullRequestGlyph } from "~/components/pullRequest/pullRequestIcons";
 import { observeResize } from "~/lib/observeResize";
 import { isElementOfAnyWindow, useOwnerWindow } from "~/lib/ownerWindow";
@@ -415,7 +409,8 @@ function RightPanelEmptyState(props: {
 }) {
   const gt = useGT();
   const messages = useMessages();
-  const [highlight, setHighlight] = useState(-1);
+  const [highlight, setHighlight] = useState<string | null>(null);
+  const rows = useRef(new Map<string, HTMLElement>());
   const [launcherQuery, setLauncherQuery] = useState("");
   const [showUnavailable, setShowUnavailable] = useState(false);
 
@@ -532,6 +527,12 @@ function RightPanelEmptyState(props: {
     props.launcherEnabled && !showUnavailable && !launcherQuery.trim()
       ? availableActions
       : orderedActions;
+  const rowIndex = (target: EventTarget | null) =>
+    visibleActions.findIndex((action) => rows.current.get(action.shortcut) === target);
+  const setRow = (shortcut: string, row: HTMLElement | null) => {
+    if (row) rows.current.set(shortcut, row);
+    else rows.current.delete(shortcut);
+  };
   const launch = (run: () => void) => () => {
     props.onLaunched?.();
     run();
@@ -568,8 +569,6 @@ function RightPanelEmptyState(props: {
       launch(() => props.onAddBrowserUrl?.(target.url))();
     }
   };
-  const highlightIndex =
-    availableActions.length === 0 ? -1 : Math.min(highlight, availableActions.length - 1);
 
   // The panel's own window: a thread pop-out's panel must not take the main window's keys.
   const view = useOwnerWindow();
@@ -603,31 +602,31 @@ function RightPanelEmptyState(props: {
       return;
     }
     if (availableActions.length === 0) return;
-    if (event.key === "ArrowDown" || event.key === "ArrowRight") {
+    const forward = event.key === "ArrowDown" || event.key === "ArrowRight";
+    if (forward || event.key === "ArrowUp" || event.key === "ArrowLeft") {
+      const onLauncher = event.target === event.currentTarget;
+      const current = onLauncher
+        ? visibleActions.findIndex((action) => action.shortcut === highlight)
+        : rowIndex(event.target);
+      // Leave the profile trigger and its portaled menu in charge of their own keys.
+      if (current === -1 && !onLauncher) return;
       event.preventDefault();
-      setHighlight((highlightIndex + 1) % availableActions.length);
-      return;
-    }
-    if (event.key === "ArrowUp" || event.key === "ArrowLeft") {
-      event.preventDefault();
-      setHighlight(
-        highlightIndex === -1
-          ? availableActions.length - 1
-          : (highlightIndex - 1 + availableActions.length) % availableActions.length,
-      );
+      const next = forward
+        ? (visibleActions.slice(current + 1).find((action) => action.available) ??
+          availableActions[0])
+        : (visibleActions.slice(0, Math.max(current, 0)).findLast((action) => action.available) ??
+          availableActions.at(-1));
+      if (next) rows.current.get(next.shortcut)?.focus();
       return;
     }
     if (event.key === "Enter") {
       if (event.target !== event.currentTarget) return;
-      const action = availableActions[highlightIndex];
+      const action = availableActions.find((candidate) => candidate.shortcut === highlight);
       if (!action) return;
       event.preventDefault();
       launch(action.onClick)();
     }
   };
-
-  const isHighlighted = (action: SurfaceAction) =>
-    highlightIndex !== -1 && availableActions[highlightIndex] === action;
 
   const actionIcon = (action: SurfaceAction, iconClassName = "size-4") => {
     const Icon = action.icon;
@@ -643,6 +642,7 @@ function RightPanelEmptyState(props: {
       data-workspace-focus-default
       tabIndex={0}
       onKeyDown={handleKeyDown}
+      onBlur={() => setHighlight(null)}
       role="group"
       aria-label={gt`Open a surface`}
       data-surface-launcher-keys={
@@ -710,29 +710,33 @@ function RightPanelEmptyState(props: {
               <div
                 key={action.label}
                 className="group relative"
-                onMouseEnter={() => setHighlight(availableActions.indexOf(action))}
-                onMouseLeave={() =>
-                  setHighlight((current) =>
-                    current === availableActions.indexOf(action) ? -1 : current,
-                  )
-                }
+                onMouseEnter={() => {
+                  if (rowIndex(view.document.activeElement) === -1) setHighlight(action.shortcut);
+                }}
+                onMouseLeave={() => {
+                  if (rowIndex(view.document.activeElement) === -1) setHighlight(null);
+                }}
               >
                 <button
+                  ref={(row) => setRow(action.shortcut, row)}
                   type="button"
                   onPointerEnter={"onPreload" in action ? action.onPreload : undefined}
-                  onFocus={"onPreload" in action ? action.onPreload : undefined}
+                  onFocus={() => {
+                    setHighlight(action.shortcut);
+                    if ("onPreload" in action) action.onPreload();
+                  }}
                   onClick={launch(action.onClick)}
                   className={cn(
                     props.launcherEnabled
                       ? cn(
                           launcherCardClass,
                           "cursor-pointer hover:border-border hover:bg-(--plus-selected) motion-safe:hover:-translate-y-px motion-safe:active:translate-y-0",
-                          isHighlighted(action) &&
+                          highlight === action.shortcut &&
                             "border-border bg-(--plus-selected) [&>kbd]:opacity-100",
                         )
                       : "flex h-8 w-full cursor-pointer items-center gap-2.5 rounded-(--control-radius) px-2.5 text-left text-sm transition-colors group-hover:bg-accent/60",
                     !props.launcherEnabled &&
-                      isHighlighted(action) &&
+                      highlight === action.shortcut &&
                       "bg-accent/60 forced-colors:outline-2 forced-colors:outline-solid forced-colors:-outline-offset-2",
                   )}
                 >
@@ -780,6 +784,7 @@ function RightPanelEmptyState(props: {
                 reason={action.disabledReason}
                 trigger={
                   <div
+                    ref={(row) => setRow(action.shortcut, row)}
                     role="button"
                     tabIndex={0}
                     aria-disabled="true"
@@ -1149,6 +1154,16 @@ function tabSortingStrategy(selectionStart: number, selectionLength: number): So
   };
 }
 
+// `touchNone` keeps the same start distance for a finger as for a mouse.
+const TAB_SENSOR_OPTIONS = {
+  distance: 6,
+  touchNone: true,
+  ignoreLoneMove: true,
+  commitReleasePosition: true,
+  onAttach: () => {},
+  onFinish: () => {},
+};
+
 function SortableTabList(props: {
   surfaces: readonly RightPanelSurface[];
   selectedIds: readonly string[];
@@ -1156,7 +1171,7 @@ function SortableTabList(props: {
   onMove: RightPanelTabsProps["onMoveSurfaces"];
   children: ReactNode;
 }) {
-  const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 6 } }));
+  const sensors = useSensors(useSensor(SidebarPointerSensor, TAB_SENSOR_OPTIONS));
   const mounted = useRef(false);
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- the document-level pointer sensor can finish after this list unmounts
   useLayoutEffect(() => {
@@ -1984,7 +1999,16 @@ export function RightPanelTabs({ ref, ...props }: RightPanelTabsProps) {
               clearSelection();
             }}
           >
-            <div className="flex h-full w-max min-w-full items-center gap-1 in-data-dragging-selection:overflow-x-clip">
+            <div
+              className={cn(
+                "flex h-full w-max min-w-full items-center gap-1 in-data-dragging-selection:overflow-x-clip",
+                // Native horizontal panning cancels a finger drag even when there's nothing to scroll.
+                props.onMoveSurfaces &&
+                  props.surfaces.length > 1 &&
+                  !tabScrollState.hasOverflow &&
+                  "touch-pan-y touch-pinch-zoom",
+              )}
+            >
               <SortableTabList
                 key={props.selectionScope}
                 surfaces={props.surfaces}

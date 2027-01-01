@@ -11,12 +11,14 @@ export function PlusNewChatHero({
   draftId,
   machineLabel,
   serverVersion,
+  connected,
 }: {
   project: string | null;
   group: string | null;
   draftId: DraftId | null;
   machineLabel: string | null;
   serverVersion: string | null;
+  connected: boolean;
 }) {
   const gt = useGT();
   const triage = useComposerDraftStore((store) =>
@@ -27,7 +29,11 @@ export function PlusNewChatHero({
   return (
     <div className="flex min-h-0 flex-1 select-none flex-col items-center justify-center gap-3 overflow-hidden px-6 pt-6 pb-8 [@media(max-height:28rem)]:invisible">
       {triage ? (
-        <TriageDraftHero machineLabel={machineLabel} serverVersion={serverVersion} />
+        <TriageDraftHero
+          machineLabel={machineLabel}
+          serverVersion={serverVersion}
+          connected={connected}
+        />
       ) : (
         <>
           <svg

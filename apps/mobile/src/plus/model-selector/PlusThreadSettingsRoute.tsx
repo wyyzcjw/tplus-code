@@ -32,8 +32,20 @@ export function SwitchableThreadSettingsPickerScreen(
   props: ComponentProps<typeof ThreadSettingsPickerScreen>,
 ) {
   const enabled = useMobileFlag("plus.mobile.modelSelectorSheet", props.environmentId);
-  if (enabled) {
-    return <PlusThreadSettingsPickerScreen {...props} />;
+  if (
+    enabled &&
+    props.runtimeMode !== undefined &&
+    props.onUpdateRuntimeMode !== undefined &&
+    !props.noModel &&
+    !props.textGeneration
+  ) {
+    return (
+      <PlusThreadSettingsPickerScreen
+        {...props}
+        runtimeMode={props.runtimeMode}
+        onUpdateRuntimeMode={props.onUpdateRuntimeMode}
+      />
+    );
   }
   return <ThreadSettingsPickerScreen {...props} />;
 }
