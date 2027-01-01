@@ -469,6 +469,16 @@ export const PLUS_SWITCHES: ReadonlyArray<PlusSwitch> = [
     defaultValue: true,
   },
   {
+    id: "plus.mobile.collapsibleTabBar",
+    pack: "workspace",
+    label: msg("iOS collapsible Liquid Glass tab bar"),
+    description: msg(
+      "Use iOS 26/27 native tab bar scroll minimization with a prominent New Chat button on iPhone.",
+    ),
+    feature: "Plus",
+    defaultValue: true,
+  },
+  {
     id: "plus.workspace.cliVersions",
     pack: "workspace",
     label: msg("Agent CLI versions"),
